@@ -14,7 +14,7 @@ class SaleOrderv1(models.Model):
     _inherit = 'sale.order'
 
     down_pay = fields.Float(string="Down Payment")
-    stat_download = fields.Boolean(default=False)
+    stat_download = fields.Boolean(default=False, copy=False)
 
     def set_download(self):
         self.stat_download = True
@@ -55,8 +55,10 @@ class SaleOrderv1(models.Model):
     def action_confirm(self):
         res = super(SaleOrderv1, self).action_confirm()
         for w in self.order_line:
-            if 'MESIN' in w.name and not self.stat_download:
-                return self.action_wizard_commit()
+            # if 'MESIN' in w.name and not self.stat_download:
+            if w.product_id.nrs_product_mesin and not self.stat_download:
+                if self.payment_term_id.line_ids.filtered(lambda x:x.value == 'balance').days >=90:
+                    return self.action_wizard_commit()
         return res
 
 
@@ -101,7 +103,7 @@ class Showcmt(models.TransientModel):
         #   'export_file_create_date':self.export_file_create_date
         #   })
 
-class SaleOrderv1(models.Model):
+class SaleOrderv2(models.Model):
     _inherit = 'purchase.order.line'
 
     nrs_qty_received_fixed = fields.Boolean()

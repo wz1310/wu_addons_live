@@ -20,13 +20,15 @@
         <t t-call="web.html_container">
             <t t-call="web.basic_layout">
                 <div class="header">
-                  <img class="img-fluid" src="/web/image/23434/header.png"/>
+                  <img class="img-fluid" t-att-src="'/web/image/%s/header.png' % (request.env['ir.config_parameter'].search([('key','=','header_commit')]).value)"/>
+                  <!-- <img class="img-fluid" src="/web/image/23391/header.png"/> -->
                 </div>
                   <style>
                     .td-2{
                       text-align:center;
                     }
                   </style>
+                  <!-- <img t-att-src="'data:image/png;base64,%s' % to_text(docs.person_signature)"/> -->
                   <table style="width:100%;">
                     <tr>
                       <td  style="text-align:center;font-size:18px;"><b><u>SURAT KOMITMEN PEMBAYARAN TEMPO</u></b></td>
@@ -45,12 +47,12 @@
                     <tr>
                       <td style="width:10%;padding-left:105px;">Nama</td>
                       <td style="width:1%;padding-left:0px !important;padding-right:0px !important;">:</td>
-                      <td style="width:50%;padding-left:2px;"><span t-field="docs.user_id.name"/></td>
+                      <td style="width:50%;padding-left:2px;text-transform: uppercase;"><span t-field="docs.user_id.name"/></td>
                     </tr>
                     <tr>
                       <td style="width:10%;padding-left:105px;">Alamat</td>
                       <td style="width:1%;padding-left:0px !important;padding-right:0px !important;">:</td>
-                      <td style="width:50%;padding-left:2px;">Pergudangan Indoserena blok C1, Waru – Sidoarjo</td>
+                      <td style="width:50%;padding-left:2px;text-transform: uppercase;">Pergudangan Indoserena blok C1, Waru – Sidoarjo</td>
                     </tr>
                   </table>
                 </div>
@@ -68,12 +70,12 @@
                     <tr>
                       <td style="width:10%;padding-left:105px;">Nama</td>
                       <td style="width:1%;padding-left:0px !important;padding-right:0px !important;">:</td>
-                      <td style="width:50%;padding-left:2px;"><span t-field="docs.partner_id.name"/></td>
+                      <td style="width:50%;padding-left:2px;text-transform: uppercase;"><span t-field="docs.partner_id.name"/></td>
                     </tr>
                     <tr>
                       <td style="width:10%;padding-left:105px;">Alamat</td>
                       <td style="width:1%;padding-left:0px !important;padding-right:0px !important;">:</td>
-                      <td style="width:50%;padding-left:2px;"><span t-field="docs.partner_id.street"/>ddddd dddd dd</td>
+                      <td style="width:50%;padding-left:2px;text-transform: uppercase;"><span t-field="docs.partner_id.street"/></td>
                     </tr>
                   </table>
                 </div>
@@ -129,11 +131,19 @@
                             border-bottom: 1px solid black;
                             border-left: 1px solid black;
                             border-right: 1px solid black;
+                            text-align:center;
+                        }
+
+                        .td-3-1 {
+                            border-top: 1px solid black;
+                            border-bottom: 1px solid black;
+                            border-left: 1px solid black;
+                            border-right: 1px solid black;
                         }
 
                         .td-4 {
                             border-top: 1px solid black;
-                            border-bottom: none !important;
+                            border-bottom: 1px solid black;
                             border-left: 1px solid black;
                             border-right: 1px solid black;
                         }
@@ -164,7 +174,7 @@
                                   Harga (Rp)
                               </th>
                               <th class="th-0" style="width: 10%;">
-                                  PPN/non
+                                  PPN
                               </th>
                           </tr>
                       </thead>
@@ -268,31 +278,53 @@
 
                   <table style="width:100%;">
                     <tr>
-                      <td style="padding-left:105px;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">a) Melunasi hutang dengan tempo sebagaimana keterangan diatas dengan masa pembayaran terhitung dari 1 bulan setelah dilakukan Instalasi ;</td>
+                      <td style="padding-left:100px;padding-right:0px;text-align:justify;padding-bottom: 10px !important;">a)</td>
+                      <td style="padding-left: 4px !important;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">Melunasi hutang dengan tempo sebagaimana keterangan diatas dengan masa pembayaran terhitung dari 1 bulan setelah dilakukan open invoice;</td>
                     </tr>
+
                     <tr>
-                      <td style="padding-left:105px;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">b) Selama masa perjanjian ini berjalan, Barang tersebut tidak dapat dipindah tangankan oleh PIHAK KEDUA (II) kepada PIHAK LAIN ;</td>
+                      <td style="padding-left:100px;padding-right:0px;text-align:justify;padding-bottom: 10px !important;">b)</td>
+                      <td style="padding-left: 4px !important;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">Selama masa perjanjian ini berjalan, Barang tersebut tidak dapat dipindah tangankan oleh PIHAK KEDUA (II) kepada PIHAK LAIN ;</td>
                     </tr>
+
                     <tr>
-                      <td style="padding-left:105px;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">c) PIHAK KEDUA (II) Berkewajiban untuk memelihara dan merawat peralatan mesin tersebut ;</td>
+                      <td style="padding-left:100px;padding-right:0px;text-align:justify;padding-bottom: 10px !important;">c)</td>
+                      <td style="padding-left: 4px !important;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">PIHAK KEDUA (II) Berkewajiban untuk memelihara dan merawat peralatan mesin tersebut ;</td>
                     </tr>
+
                     <tr>
-                      <td style="padding-left:105px;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">d) Apabila PIHAK KEDUA (II) tidak dapat memenuhi sebagian dari isi perjanjian ini maka PIHAK PERTAMA (I) dapat menarik Barang tersebut tanpa adanya tuntutan apapun dari PIHAK KEDUA (II) ;</td>
+                      <td style="padding-left:100px;padding-right:0px;text-align:justify;padding-bottom: 10px !important;">d)</td>
+                      <td style="padding-left: 4px !important;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">Apabila PIHAK KEDUA (II) tidak dapat memenuhi sebagian dari isi perjanjian ini maka PIHAK PERTAMA (I) dapat menarik Barang tersebut tanpa adanya tuntutan apapun dari PIHAK KEDUA (II) ;</td>
                     </tr>
+
                     <tr>
-                      <td style="padding-left:105px;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">e) Pada saat terjadi penarikan Barang, maka PIHAK PERTAMA (I) tidak bertanggung jawab jika terjadi kerusakan apapun di tempat PIHAK KEDUA (II) ;</td>
+                      <td style="padding-left:100px;padding-right:0px;text-align:justify;padding-bottom: 10px !important;">e)</td>
+                      <td style="padding-left: 4px !important;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">Pada saat terjadi penarikan Barang, maka PIHAK PERTAMA (I) tidak bertanggung jawab jika terjadi kerusakan apapun di tempat PIHAK KEDUA (II) ;</td>
                     </tr>
+
                     <tr>
-                      <td style="padding-left:105px;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">f) Apabila PIHAK KEDUA (II) tidak bisa membayar sisa pembayaran Barang tersebut selama 3 bulan dan telah diberikan peringatan sebanyak tiga kali (3x), maka PIHAK PERTAMA (I) akan menarik kembali Barang tersebut tanpa ada tuntutan apapun dari PIHAK KEDUA (II) ;</td>
+                      <td style="padding-left:100px;padding-right:0px;text-align:justify;padding-bottom: 10px !important;">f)</td>
+                      <td style="padding-left: 4px !important;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">Apabila PIHAK KEDUA (II) tidak bisa membayar sisa pembayaran Barang tersebut selama 3 bulan dan telah diberikan peringatan sebanyak tiga kali (3x), maka PIHAK PERTAMA (I) akan menarik kembali Barang tersebut tanpa ada tuntutan apapun dari PIHAK KEDUA (II) ;</td>
                     </tr>
+
                     <tr>
-                      <td style="padding-left:105px;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">g) Mengacu pada komitmen huruf (d) dan huruf (f) diatas, maka uang pembayaran DP dan atau uang pembayaran lain-lain yang sudah dibayarkan PIHAK KEDUA (II) kepada PIHAK PERTAMA (I) dinyatakan hangus ;</td>
+                      <td style="padding-left:100px;padding-right:0px;text-align:justify;padding-bottom: 10px !important;">g)</td>
+                      <td style="padding-left: 4px !important;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">Mengacu pada komitmen huruf (d) dan huruf (f) diatas, maka uang pembayaran DP dan atau uang pembayaran lain-lain yang sudah dibayarkan PIHAK KEDUA (II) kepada PIHAK PERTAMA (I) dinyatakan hangus ;</td>
                     </tr>
+
                     <tr>
-                      <td style="padding-left:105px;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">h) Apabila PIHAK KEDUA (II) telah memenuhi komitmen, perjanjian ini dan menyelesaikan pelunasan pembelian maka Barang tersebut menjadi hak milik PIHAK KEDUA (II).</td>
+                      <td style="padding-left:100px;padding-right:0px;text-align:justify;padding-bottom: 10px !important;">h)</td>
+                      <td style="padding-left: 4px !important;padding-right:100px;text-align:justify;padding-bottom: 10px !important;">Apabila PIHAK KEDUA (II) telah memenuhi komitmen perjanjian ini dan menyelesaikan pelunasan pembelian maka Barang tersebut menjadi hak milik PIHAK KEDUA (II).</td>
                     </tr>
-                    <tr>
+
+                    <!-- <tr>
                       <td style="padding-left:80px;padding-right:100px;text-align:justify;">Demikian surat komitmen ini dibuat dan disepakati bersama dengan kesadaran diri dan tanpa adanya paksaan dari pihak manapun.</td>
+                      <td></td>
+                    </tr> -->
+                  </table>
+                  <table style="width:100%;"><tr>
+                      <td style="padding-left:80px;padding-right:100px;text-align:justify;">Demikian surat komitmen ini dibuat dan disepakati bersama dengan kesadaran diri dan tanpa adanya paksaan dari pihak manapun.</td>
+                      <td></td>
                     </tr>
                   </table>
 
@@ -309,18 +341,29 @@
                       <th class="th-0" style="width:50%;">TTD PIHAK KEDUA</th>
                     </tr>
                     <tr>
-                      <td class="td-3"><br/><br/><br/><br/><br/><br/></td>
-                      <td class="td-3"><br/><br/><br/><br/><br/><br/></td>
+                      <td class="td-3"><br/>Ttd Digital<br/><span t-field="docs.user_id.name"/><br/><span t-esc="docs.date_order.strftime('%d %B %Y')"/><br/><br/><br/></td>
+                      <td class="td-3" style="color:#ebeae8;"><br/><br/>Ttd Manual<br/><br/><br/><br/></td>
+                      <!-- <td class="td-3"><br/><br/><br/><br/><br/><br/></td> -->
                     </tr>
                     <tr>
-                      <td class="td-3" style="padding-left:5px !important;">Nama : <span t-field="docs.user_id.name"/></td>
-                      <td class="td-3" style="padding-left:5px !important;">Nama : <span t-field="docs.partner_id.name"/></td>
+                      <td class="td-3-1" style="padding-left:5px !important;text-transform: uppercase;">Nama : <span t-field="docs.user_id.name"/></td>
+                      <td class="td-3-1" style="padding-left:5px !important;text-transform: uppercase;">Nama : <span t-field="docs.partner_id.name"/></td>
+                    </tr>
+                  </table>
+                </div>
+
+                  <div style="padding-left:150px;padding-right:150px;">
+                  <table style="width:100%;">
+                    <tr>
+                      <td style="width:6%;font-size:13px;padding-left:0px !important;padding-right:0px !important;"><b>Note :</b></td>
+                      <td style="width:92%;font-size:13px;padding-left:0px !important;">Ttd digital ini dicetak melalui sistem ERP Odoo CV Wujud Unggul dan menggantikan ttd manual seharusnya</td>
                     </tr>
                   </table>
                 </div>
 
                 <div class="footer" style="font-size: 11px;">
-                    <img class="img-fluid" src="/web/image/23435/footers.png"/>
+                    <!-- <img class="img-fluid" src="/web/image/23392/footers.png"/> -->
+                  <img class="img-fluid" t-att-src="'/web/image/%s/footers.png' % (request.env['ir.config_parameter'].search([('key','=','footer_commit')]).value)"/>
                 </div>
                 <!-- <span t-esc="docs.set_download()"/> -->
             </t>
