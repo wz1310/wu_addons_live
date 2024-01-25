@@ -1,0 +1,14 @@
+<odoo>
+
+        <record id="wz_customer_form_inherit" model="ir.ui.view">
+            <field name="name">wz_customer_form_inherit</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='phone_sanitized']" position="before">
+                     <field name="pic"/>
+                </xpath>
+            </field>
+        </record>
+
+</odoo>
