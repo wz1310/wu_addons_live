@@ -42,7 +42,7 @@ class DOApiPr(http.Controller):
         before_date = (datetime.strptime(str(payload['date']), "%d/%m/%Y").date()-timedelta(days=1)).strftime("%Y-%m-%d")
         till_date = (datetime.strptime(str(payload['date']), "%d/%m/%Y").date().strftime("%Y-%m-%d"))
         if payload and validates:
-            query ="""WITH cek_do AS (SELECT sp.date_done::DATE,sp.name AS "no_do",sp.origin,rp.name AS "customer",sw.name AS nama_warehouse,sw.id AS id_warehouse, sp.titip AS titipan
+            query ="""WITH cek_do AS (SELECT sp.date_done::DATE,sp.name AS "no_do",sp.origin,rp.name AS "customer",sw.name AS nama_warehouse,sw.id AS id_warehouse
             FROM stock_picking sp
             LEFT JOIN res_partner rp ON rp.id = sp.partner_id
             LEFT JOIN stock_picking_type spt ON spt.id = sp.picking_type_id
