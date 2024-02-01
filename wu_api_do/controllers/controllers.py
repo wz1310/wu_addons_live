@@ -22,7 +22,7 @@ def alternative_json_response(self, result=None, error=None):
          headers=[('Content-Type', mime), ('Content-Length', len(body))]
          )
 
-class NewApiPr(http.Controller):
+# class NewApiPr(http.Controller):
 
     # @http.route("/api/status_do", type="json",auth='none', methods=["POST"], csrf=False)
     # def set_status_do(self, **payload):
