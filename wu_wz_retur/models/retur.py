@@ -18,6 +18,7 @@ class inherit_retur(models.TransientModel):
         res = super(inherit_retur, self).create_returns()
         if self.retur == True and self.batal == True:
             raise UserError(_("Silahkan centang salah satu retur atau pembatalan nota . . ."))
+        return res
 
     def _create_returns(self):
         picking_id , picking_type = super(inherit_retur, self)._create_returns()
