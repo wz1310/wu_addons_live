@@ -11,4 +11,19 @@
             </field>
         </record>
 
+        <record id="wu_statement_form_inherit" model="ir.ui.view">
+            <field name="name">wu_am_form_inherit</field>
+            <field name="model">account.bank.statement</field>
+            <field name="inherit_id" ref="account.view_bank_statement_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='button_cancel_reconciliation']" position="attributes">
+                    <attribute name="groups">wu_wz_invoice.group_reverse_access_reconcil</attribute>
+                </xpath>
+            </field>
+        </record>    
+
+    <record id="group_reverse_access_reconcil" model="res.groups">
+        <field name="name">Access Reverse Reconcile</field>
+    </record>
+
 </odoo>
