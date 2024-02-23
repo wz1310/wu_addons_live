@@ -1,0 +1,14 @@
+<odoo>
+
+        <record id="wu_payment_inherit" model="ir.ui.view">
+            <field name="name">wu_payment_inherit</field>
+            <field name="model">account.payment</field>
+            <field name="inherit_id" ref="account.view_account_payment_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='amount']" position="after">
+                    <field name="amount_due" optional="hide"/>
+                </xpath>
+            </field>
+        </record>
+
+</odoo>
