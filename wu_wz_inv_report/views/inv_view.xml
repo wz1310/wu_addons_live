@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="inv_report_wizard_form_view">
+        <field name="name">Wizard Inv Report</field>
+        <field name="model">wizard.inv</field>
+        <field name='priority'>10</field>
+        <field name="arch" type="xml">
+            <form string="Form">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="start_date" />
+                            <field name="end_date" />
+                            <field name="vendor_ids" widget='many2many_tags'/>
+                            <field name="sales" widget='many2many_tags'/>
+                            <field name="warehouse" />
+                            <field name="product_msn" />
+                            <field name="company_id" options="{'no_open': True, 'no_create': True}"/>
+                            <!-- <field name="group_by" /> -->
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Generate Excel" type="object" name="button_print" class="oe_highlight" />
+                    <button string="Cancel" class="btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_inv_report" model="ir.actions.act_window">
+        <field name="name">Report Faktur Belum Lunas</field>
+        <field name="res_model">wizard.inv</field>
+        <field name="view_mode">form</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_id" ref="inv_report_wizard_form_view"/>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ======================================VBILL================================= -->
+
+    <record model="ir.ui.view" id="vbill_report_wizard_form_view">
+        <field name="name">Wizard Vbill Report</field>
+        <field name="model">wizard.vbill</field>
+        <field name='priority'>10</field>
+        <field name="arch" type="xml">
+            <form string="Form">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="start_date" />
+                            <field name="end_date" />
+                            <field name="vendor_ids" widget='many2many_tags'/>
+                            <field name="company_id" options="{'no_open': True, 'no_create': True}"/>
+                            <!-- <field name="group_by" /> -->
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Generate Excel" type="object" name="button_print" class="oe_highlight" />
+                    <button string="Cancel" class="btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_vbill_report" model="ir.actions.act_window">
+        <field name="name">Vendor Bill Report</field>
+        <field name="res_model">wizard.vbill</field>
+        <field name="view_mode">form</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_id" ref="vbill_report_wizard_form_view"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="vbill_report_menu" name="Report Vendor Bill" action="action_vbill_report" parent="account.menu_finance_payables" sequence="201"/>
+
+    <menuitem id="inv_report_menu" name="Report Faktur Belum Lunas" action="action_inv_report" parent="account.menu_finance_receivables" sequence="111"/>
+
+    <template id="inherit_report_ayat_jurnal" inherit_id="nurosoft_wu_ayat_jurnal.report_ayat_jurnal">
+        <xpath expr="//div[@class='clearfix']" position="inside">
+                            <style>
+                            .non-border {
+                                border-right: none !important;
+                                border-left: none !important;
+                                border-top: none !important;
+                                border-bottom: none !important;
+                                color:black !important;
+                                background-color:white !important;
+                            }
+                            .table-non-border {
+                                border-right: none !important;
+                                border-left: none !important;
+                                border-top: none !important;
+                                border-bottom: none !important;
+                                color:black !important;
+                                background-color:white !important;
+                            }
+                            .table-non-borderx {
+                                padding-top: 35px !important;
+                                border-right: none !important;
+                                border-left: none !important;
+                                border-top: none !important;
+                                border-bottom: none !important;
+                                color:black !important;
+                                background-color:white !important;
+                            }
+                            </style>
+            <div style="float:left;" id="sign" class="row">
+                <div t-attf-class="#{'col-4' if report_type != 'html' else 'col-sm-7 col-md-5'}">
+                    <table style="width: 350px;" class="non-border">
+                        <tr class="non-border">
+                            <td class="table-non-border">Kasir</td>
+                            <td class="table-non-border">Disetujui</td>
+                            <!-- <td class="table-non-border">Diketahui</td> -->
+                            <!-- <td class="table-non-border">Penerima</td> -->
+                        </tr>
+                        <tr class="non-border">
+                            <td class="table-non-borderx">_________________</td>
+                            <td class="table-non-borderx">_________________</td>
+                            <!-- <td class="table-non-borderx">_________________</td> -->
+                            <!-- <td class="table-non-borderx">_________________</td> -->
+                        </tr>
+                        <tr class="non-border">
+                            <td class="table-non-border">Tgl.</td>
+                            <td class="table-non-border">Tgl.</td>
+                            <!-- <td class="table-non-border">Tgl.</td> -->
+                            <!-- <td class="table-non-border">Tgl.</td> -->
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </xpath>
+
+        <xpath expr="//div[@id='informations']" position="inside">
+            <div class="col-auto mw-100 mb-2" t-if="o.ref" name="tanggal">
+                <strong style="color:black;">Type:</strong>
+                <p class="m-0" t-field="o.types"/>
+            </div>
+        </xpath>
+
+
+    </template>
+
+</odoo>
