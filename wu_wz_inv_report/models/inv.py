@@ -312,12 +312,14 @@ class WizardCustomerInvReport(models.TransientModel):
             'ir.actions.act_url',
             'name':
             filename,
-            'url':
-            '/web/content/%s/%s/data_file/%s' % (
-                self._name,
-                self.id,
-                filename,
-            ),
+            'url':'/web/content?model=wizard.inv&field=data_file&filename_field=name&id=%s&download=true&filename=%s' % (self.id, filename,),
+            # 'url':
+            # '/web/content/%s/%s/data_file/%s' % (
+            #     self._name,
+            #     self.id,
+            #     filename,
+            # ),
+            'target': 'self'
         }
 
 class WizardVbillReport(models.TransientModel):
@@ -604,10 +606,12 @@ class WizardVbillReport(models.TransientModel):
             'ir.actions.act_url',
             'name':
             filename,
-            'url':
-            '/web/content/%s/%s/data_file/%s' % (
-                self._name,
-                self.id,
-                filename,
-            ),
+            'url':'/web/content?model=wizard.vbill&field=data_file&filename_field=name&id=%s&download=true&filename=%s' % (self.id, filename,),
+            # 'url':
+            # '/web/content/%s/%s/data_file/%s' % (
+            #     self._name,
+            #     self.id,
+            #     filename,
+            # ),
+            'target': 'self'
         }
