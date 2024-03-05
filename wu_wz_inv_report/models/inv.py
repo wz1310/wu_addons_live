@@ -368,7 +368,7 @@ class WizardVbillReport(models.TransientModel):
         # ,('amount_residual_signed','>',0)
         ]
         if self.start_date and self.end_date:
-            domain += [('invoice_date_due','>=',self.start_date),('invoice_date_due','<=',self.end_date)]
+            domain += [('invoice_date_due','>=',self.start_date),('invoice_date_due','<=',self.end_date),('amount_residual_signed','>',0)]
         if self.company_id:
             domain+=[('company_id','=',self.company_id.id)]
         res = self.env['account.move'].search(domain, order='invoice_partner_display_name,invoice_date_due asc')
