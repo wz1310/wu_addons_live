@@ -365,7 +365,7 @@ class WizardVbillReport(models.TransientModel):
         domain += [
         ('type', '=', 'in_invoice'),
         ('state','=','posted')
-        # ,('amount_residual_signed','>',0)
+        ,('amount_residual_signed','!=',0)
         ]
         if self.start_date and self.end_date:
             domain += [('invoice_date_due','>=',self.start_date),('invoice_date_due','<=',self.end_date)]
