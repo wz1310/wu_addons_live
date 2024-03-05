@@ -364,8 +364,7 @@ class WizardVbillReport(models.TransientModel):
             product_filter = (" AND po_line.product_id IN %s") % (str(product_tuple))
         domain += [
         ('type', '=', 'in_invoice'),
-        ('state','=','posted'),
-        ('amount_residual_signed','>',0)
+        ('state','=','posted')
         # ,('amount_residual_signed','>',0)
         ]
         if self.start_date and self.end_date:
