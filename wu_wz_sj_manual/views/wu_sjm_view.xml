@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2018-2019 ForgeFlow, S.L.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0) -->
+<odoo>
+
+    <record id="view_sj_manual_form" model="ir.ui.view">
+        <field name="name">sj.manual.form</field>
+        <field name="model">sj.manual</field>
+        <field name="arch" type="xml">
+            <form string="Surat Jalan Manual">
+            <header>
+                <!-- <button name="button_draft"
+                        states="to_approve,approved,rejected,done"
+                        string="Reset"
+                        type="object"
+                        groups="purchase_request.group_purchase_request_manager"/> -->
+                <button name="button_to_approve"
+                        states="draft"
+                        string="Submit"
+                        type="object"
+                        class="oe_highlight"/>
+
+                <button name="button_approved"
+                        string="Approve"
+                        attrs="{'invisible':['|',('state', '!=', 'to_approve'),('mg_apv', '=', True)]}"
+                        groups="wu_wz_sj_manual.group_approve_sjm_mgr"
+                        type="object"
+                        class="oe_highlight"
+                        />
+                <button name="button_acc_approved"
+                        attrs="{'invisible':['|',('mg_apv', '=', False),('state', 'in', ['approved','done','cancel'])]}"
+                        string="Approve"
+                        groups="wu_wz_sj_manual.group_approve_sjm_acc"
+                        type="object"
+                        class="oe_highlight"
+                        />
+                <button name="button_done"
+                        states="approved"
+                        string="Validate"
+                        type="object"
+                        class="oe_highlight"
+                        />
+                <!-- <button name="button_rejected"
+                        states="to_approve,approved"
+                        string="Reject"
+                        type="object"
+                        groups="purchase_request.group_purchase_request_manager"/> -->
+                <field name="state"
+                       widget="statusbar"
+                       statusbar_visible="draft,to_approve,approved,done,rejected"
+                       statusbar_colors='{"approved":"blue"}'/>
+                <field name="mg_apv" invisible="1"/>
+            </header>
+            <sheet>
+                <div class="oe_button_box" name="button_box">
+                    <!-- <button type="object"
+                            name="action_view_purchase_request_line"
+                            class="oe_stat_button"
+                            attrs="{'invisible':[('line_count', '=', 0)]}"
+                            icon="fa-list">
+                        <field name="line_count" widget="statinfo" string="Lines"/>
+                    </button>
+                    <button type="object"
+                            name="action_view_purchase_order"
+                            class="oe_stat_button"
+                            attrs="{'invisible':[('purchase_count', '=', 0)]}"
+                            icon="fa-shopping-cart">
+                        <field name="purchase_count" widget="statinfo" string="Purchase Orders"/>
+                    </button>
+                    <button type="object"
+                            name="action_view_stock_move"
+                            class="oe_stat_button"
+                            attrs="{'invisible':[('move_count', '=', 0)]}"
+                            groups="stock.group_stock_manager"
+                            icon="fa-truck">
+                        <field name="move_count" widget="statinfo" string="Stock Moves"/>
+                    </button> -->
+                    <!-- ////////////////////////////////////////// -->
+                    <button type="object"
+                            name="action_view_so_sjm"
+                            class="oe_stat_button"
+                            attrs="{'invisible':[('so_ids_count', '=', 0)]}"
+                            icon="fa-list">
+                        <field name="so_ids_count" widget="statinfo" string="Lines" invisible="1"/>
+                    </button>
+                    <!-- <button type="object"
+                            name="action_view_purchase_order"
+                            class="oe_stat_button"
+                            icon="fa-shopping-cart"> -->
+                        <!-- <field name="purchase_count" widget="statinfo" string="Purchase Orders"/> -->
+                    <!-- </button> -->
+                    <!-- <button type="object"
+                            name="action_view_stock_move"
+                            class="oe_stat_button"
+                            groups="stock.group_stock_manager"
+                            icon="fa-truck"> -->
+                        <!-- <field name="move_count" widget="statinfo" string="Stock Moves"/> -->
+                    <!-- </button> -->
+                </div>
+                <div class="oe_edit_only">
+                    <label for="name" class="oe_inline"/>
+                </div>
+                <h1>
+                    <!-- <field name="is_editable" invisible="1"/> -->
+                    <field name="name" class="oe_inline" attrs="{'readonly': True}"/>
+                </h1>
+                <group>
+                    <group>
+                        <field name="partner_id" attrs="{'readonly': [('state','!=','draft')]}" required="1"/>
+                    </group>
+                    <group>
+                        <field name="date_done" attrs="{'readonly': True}"/>
+                        <field name="company_id" attrs="{'readonly': True}"/>
+                        <field name="warehouse_id" attrs="{'readonly': [('state','!=','draft')]}" required="1"/>
+                    </group>
+                    <!-- <group>
+                        <field name="date_start" attrs="{'readonly': [('is_editable','=', False)]}"/>
+                        <field name="picking_type_id" attrs="{'readonly': [('is_editable','=', False)]}"/>
+                        <field name="company_id" groups="base.group_multi_company" widget="selection"
+                               attrs="{'readonly': [('is_editable','=', False)]}"/>
+                    </group> -->
+                </group>
+                <notebook>
+                    <page string="Products">
+                        <field name="sj_line_ids"
+                            widget="section_and_note_one2many"
+                            mode="tree,kanban"
+                            attrs="{'readonly': [('state','!=','draft')]}"
+                            >
+                            <tree editable="bottom">
+                                <field name="product_id"/>
+                                <field name="sj_manual_id" invisible="1"/>
+                                <field name="name"/>
+                                <field name="product_uom_qty"/>
+                                <field name="product_uom"/>
+                                <field name="product_uom_category_id" invisible="1"/>
+                            </tree>
+                        </field>
+                    </page>
+                </notebook>
+            </sheet>
+            <div class="oe_chatter">
+              <field name="message_follower_ids" widget="mail_followers"/>
+              <field name="activity_ids" widget="mail_activity"/>
+              <field name="message_ids" widget="mail_thread"/>
+            </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sj_manual_tree" model="ir.ui.view">
+        <field name="name">sj.manual.tree</field>
+        <field name="model">sj.manual</field>
+        <field name="arch" type="xml">
+            <tree string="Surat Jalan Manual">
+                <field name="message_needaction" invisible="1"/>
+                <field name="name"/>
+                <!-- <field name="date_start"/>
+                <field name="requested_by"/>
+                <field name="company_id" groups="base.group_multi_company" widget="selection"/>
+                <field name="origin"/> -->
+                <field name="state"/>
+            </tree>
+      </field>
+    </record>
+
+    <!-- <record id="view_purchase_request_search" model="ir.ui.view">
+        <field name="name">purchase.request.list.select</field>
+        <field name="model">purchase.request</field>
+        <field name="arch" type="xml">
+            <search string="Search Purchase Request">
+                <field name="name" string="Purchase Request"/>
+                <separator/>
+                <field name="product_id"/>
+                <field name="state"/>
+                <filter name="unassigned" string="Unassigned"
+                        domain="[('assigned_to','=', False)]"
+                        help="Unassigned Request"/>
+                <filter name="state_draft" string="Draft"
+                        domain="[('state','=','draft')]"
+                        help="Request is to be approved"/>
+                <filter name="state_to_approve" string="To Approve"
+                        domain="[('state','=','to_approve')]"
+                        help="Request is to be approved"/>
+                <filter name="state_approved" string="Approved"
+                        domain="[('state','=','approved')]"
+                        help="Request is approved"/>
+                <filter name="state_rejected" string="Rejected"
+                        domain="[('state','=','rejected')]"
+                        help="Request is rejected"/>
+                <filter name="state_done" string="Done"
+                        domain="[('state','=','done')]"
+                        help="Request is done"/>
+                <filter string="Unread Messages"
+                        name="message_needaction"
+                        domain="[('message_needaction','=',True)]"/>
+                <filter name="assigned_to_me"
+                        domain="[('assigned_to','=', uid)]"
+                        help="Assigned to me"/>
+                <filter name="my_requests"
+                        domain="[('requested_by','=', uid)]"
+                        help="My requests"/>
+                <field name="requested_by" />
+                <field name="assigned_to" />
+                <field name="picking_type_id"/>
+                <group expand="0" string="Group By...">
+                    <filter name="requested_by" string="Requested by" icon="fa-user"
+                            domain="[]"
+                            context="{'group_by':'requested_by'}"/>
+                    <filter name="assigned_to"
+                            string="Assigned to" icon="fa-user"
+                            domain="[]"
+                            context="{'group_by':'assigned_to'}"/>
+                    <filter name="source" string="Source" icon="fa-caret-square-o-left" domain="[]" context="{'group_by':'origin'}"/>
+                    <filter name="start_date" string="Start Date" icon="fa-calendar" domain="[]" context="{'group_by':'date_start'}"/>
+                </group>
+            </search>
+        </field>
+    </record> -->
+
+
+    <record model="ir.actions.act_window" id="sj_manual_form_action">
+        <field name="name">Surat Jalan Manual</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sj.manual</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{"search_default_requested_by":uid}</field>
+        <!-- <field name="search_view_id" ref="view_purchase_request_search"/> -->
+        <!-- <field name="help" type="html">
+          <p class="oe_view_nocontent_create">
+            Click to start a new purchase request process.
+          </p><p>
+            A purchase request is an instruction to Purchasing to procure
+            a certain quantity of materials services, so that they are
+            available at a certain point in time.
+          </p>
+        </field> -->
+    </record>
+
+    <record id="group_access_sjm" model="res.groups">
+        <field name="name">Akses Surat Jalan Manual</field>
+    </record>
+
+    <menuitem
+        id="menu_sj_manual"
+        parent="sale.sale_order_menu"
+        sequence="200"
+        action="sj_manual_form_action"
+        groups="wu_wz_sj_manual.group_access_sjm"/>
+
+        <record id="sj_manual_line_view_form" model="ir.ui.view">
+            <field name="name">sj.manual.line.form</field>
+            <field name="model">sj.manual.line</field>
+            <field name="arch" type="xml">
+                <form string="SJ Manual Product Item">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="product_id"/>
+                                <field name="sj_manual_id" invisible="1"/>
+                                <field name="name"/>
+                            </group>
+                            <group>
+                                <field name="product_uom_qty"/>
+                                <field name="product_uom"/>
+                                <field name="product_uom_category_id"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+    <record id="view_sj_manual_line_tree" model="ir.ui.view">
+        <field name="name">sj.manual.line.tree</field>
+        <field name="model">sj.manual.line</field>
+        <field name="arch" type="xml">
+            <tree string="Surat Jalan Manual Items">
+                <field name="product_id"/>
+                <field name="sj_manual_id" invisible="1"/>
+                <field name="name"/>
+                <field name="product_uom_qty"/>
+                <field name="product_uom"/>
+                <field name="product_uom_category_id" />
+            </tree>
+      </field>
+    </record>
+
+    <!-- ////////////////////////inherit so//////////////////// -->
+
+  <record model="ir.ui.view" id="inherited_view_order_sale_sjm_form">
+    <field name="name">Inherited View Order Sale Sjm Form</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_form" />
+    <field name="arch" type="xml">
+
+    <xpath expr="//field[@name='ns_manually_confirmed_overdue']" position="after">
+        <field name="no_sj_manual" readonly="1"/>
+    </xpath>
+
+  </field>
+  </record>
+
+  <!-- ////////////////////////////printout sj manual////////////////// -->
+
+    <template id="report_sjm_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <!-- <t t-foreach="docs" t-as="o"> -->
+                    <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang)"/>
+                <div style="margin-left:70%;">
+                    <span t-field="o.partner_id.name"/>
+                    <br><span t-field="o.partner_id.street"/></br>
+                    <br><span t-field="o.partner_id.phone"/></br>
+                </div>
+
+                <div class="page">
+                    <h2>
+                        <span t-field="o.name"/>
+                    </h2>
+                    <div class="row mt32 mb32">
+                        <!-- <div t-if="o.origin" class="col-auto" name="div_origin">
+                            <strong>Order:</strong>
+                            <p t-field="o.origin"/>
+                        </div> -->
+                        <div t-if="o.state" class="col-auto" name="div_sched_date">
+                            <strong>Date:</strong>
+                            <t t-if="o.state in ['done','approved']">
+                                <p t-field="o.date_done"/>
+                            </t>
+                            <!-- <t t-if="o.state != 'done'">
+                                <p t-field="o.scheduled_date"/>
+                           </t> -->
+                        </div>
+                    </div>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th name="th_sm_product"><strong>Product</strong></th>
+                                <th name="th_sm_quantity"><strong>Quantity</strong></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="lines" t-value="o.sj_line_ids.filtered(lambda x: x.product_uom_qty)"/>
+                            <tr t-foreach="lines" t-as="move">
+                                <td>
+                                    <span t-field="move.product_id.name"/>
+                                </td>
+                                <td>
+                                    <span t-field="move.product_uom_qty"/>
+                                    <span t-field="move.product_uom"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div name="ttd_table">
+                <table style="width: 1030px;text-decoration: underline;text-align: center;border-collapse:separate;border:solid black 1px;border-radius:6px;">
+                    <tr style="width: 100%;">
+                        <td style="border-top: none;width: 33%;">Prepared By:<br/><br/><br/><br/><br/></td>
+                        <td style="border-top: none;border-left:solid black 1px;width: 33%;">Deliver By:<br/><br/><br/><br/><br/></td>
+                        <td style="border-top: none;border-left:solid black 1px;width: 34%;">Received By:<br/><br/><br/><br/><br/></td>
+                    </tr>
+                    <tr style="width: 100%;">
+                        <td style="border-bottom: none;border-top: none;border-top:solid black 1px;width: 33%;"><span t-field="user.name"/></td>
+                        <td style="border-bottom: none;border-top: none;border-left:solid black 1px;border-top:solid black 1px;width: 33%;"/>
+                        <td style="border-bottom: none;border-top: none;border-left:solid black 1px;border-top:solid black 1px;width: 34%;"/>
+                    </tr>
+                </table>
+                <!-- <td class="signature-title text-right">
+                        <span t-esc="user.name"/>
+                            <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%m/%d/%Y %H:%M:%S')"/>&#160;
+                            PRINT #
+                </td> -->
+                <br></br>
+                <br></br>
+                <br></br>
+                <br></br>
+            <!-- <div class="border" >
+                <p t-field= "o.note"></p>
+            </div> -->
+            </div>
+
+            </t>
+         </t>
+     <!-- </t> -->
+    </template>
+
+    <template id="report_sjm">
+        <t t-foreach="docs" t-as="o">
+            <t t-if="o.state in ['approved','done']">
+                <t t-call="wu_wz_sj_manual.report_sjm_document" t-lang="o.partner_id.lang"/>
+        </t>
+            <t t-else="">
+                <t t-call="web.html_container">
+                    <t t-call="web.basic_layout">
+                    Data not exist!
+                    </t>
+                </t>
+            </t>
+    </t>
+    </template>
+
+    <report
+            string="Surat Jalan Manual"
+            id="action_report_sjm"
+            model="sj.manual"
+            report_type="qweb-pdf"
+            name="wu_wz_sj_manual.report_sjm"
+            file="wu_wz_sj_manual.report_sjm"
+            print_report_name="'Surat jalan Manual - %s - %s' % (object.partner_id.name or '', object.name)"
+        />    
+
+    <record id="group_approve_sjm_mgr" model="res.groups">
+        <field name="name">Surat Jalan Manual Manager Approver</field>
+    </record>
+
+    <record id="group_approve_sjm_acc" model="res.groups">
+        <field name="name">Surat Jalan Manual Accounting Approver</field>
+    </record>
+
+    <record id="group_access_edi_barcode" model="res.groups">
+        <field name="name">Akses Edit Data Barcode</field>
+    </record>
+
+</odoo>
