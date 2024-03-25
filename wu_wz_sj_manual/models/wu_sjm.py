@@ -65,10 +65,24 @@ class SJManual(models.Model):
     # @api.model
     # def create(self, vals):
     #     if vals.get('name', _('New')) == _('New'):
-    #     	vals['name'] = self.env['ir.sequence'].with_context(force_company=self.env.company.id).next_by_code(
-    #     		'wu.sjm') or _('New')
+    #       vals['name'] = self.env['ir.sequence'].with_context(force_company=self.env.company.id).next_by_code(
+    #           'wu.sjm') or _('New')
     #     result = super(SJManual, self).create(vals)
     #     return result
+
+    def unlink(self):
+        if self.state not in ('draft','rejected'):
+            raise UserError(_('You cannot delete this record'))
+        return super(SJManual, self).unlink()
+
+    def copy(self, default=None):
+        new_sjm = super(SJManual, self).copy(default=default)
+        new_sjm.state = 'draft'
+        new_sjm.date_done = False
+        new_sjm.name ='New'
+        new_sjm.mg_apv = False
+        new_sjm.sj_line_ids = self.sj_line_ids
+        return new_sjm
 
     def get_overdue(self):
         query = """SELECT name FROM "sj_manual" WHERE date_done::DATE < NOW()::DATE AND state in ('approved') AND create_uid ="""+str(int(self.env.user.id))+""" """
@@ -83,7 +97,7 @@ class SJManual(models.Model):
             rec.so_ids_count = len(rec.env['sale.order'].search([('no_sj_manual', '=', self.id)]))
 
     def button_to_approve(self):
-    	self.state = 'to_approve'
+        self.state = 'to_approve'
 
     def button_approved(self):
         self.mg_apv = True
@@ -114,15 +128,15 @@ class SJManual(models.Model):
         self.state = 'done'
 
     def action_view_so_sjm(self):
-    	self.ensure_one()
-    	return {
-    	'type': 'ir.actions.act_window',
-    	'name': 'Sale Order',
-    	'view_mode': 'tree,form',
-    	'res_model': 'sale.order',
-    	'domain': [('no_sj_manual', '=', self.id)],
-    	'context': "{'create': False}"
-    	}
+        self.ensure_one()
+        return {
+        'type': 'ir.actions.act_window',
+        'name': 'Sale Order',
+        'view_mode': 'tree,form',
+        'res_model': 'sale.order',
+        'domain': [('no_sj_manual', '=', self.id)],
+        'context': "{'create': False}"
+        }
 
 
 class SJManualLine(models.Model):
@@ -142,10 +156,10 @@ class SJManualLine(models.Model):
 
     @api.onchange('product_id')
     def product_id_change(self):
-    	for x in self:
-    		x.name = ''
-    		if x.product_id:
-    			x.name = '['+x.product_id.default_code+']'+' '+x.product_id.name
+        for x in self:
+            x.name = ''
+            if x.product_id:
+                x.name = '['+x.product_id.default_code+']'+' '+x.product_id.name
 
 
 class InherSaleOrder(models.Model):
