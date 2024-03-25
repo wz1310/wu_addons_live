@@ -71,8 +71,9 @@ class SJManual(models.Model):
     #     return result
 
     def unlink(self):
-        if self.state not in ('draft','rejected'):
-            raise UserError(_('You cannot delete this record'))
+        for x in self:
+            if x.state not in ('draft','rejected'):
+                raise UserError(_('You cannot delete this record'))
         return super(SJManual, self).unlink()
 
     def copy(self, default=None):
