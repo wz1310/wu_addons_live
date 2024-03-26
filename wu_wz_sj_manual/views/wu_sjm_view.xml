@@ -40,6 +40,13 @@
                         type="object"
                         class="oe_highlight"
                         />
+                <button name="button_cancel"
+                        states="to_approve"
+                        string="Cancel"
+                        type="object"
+                        class="oe_highlight"
+                        groups="wu_wz_sj_manual.group_approve_sjm_mgr"
+                        />
                 <!-- <button name="button_rejected"
                         states="to_approve,approved"
                         string="Reject"
@@ -107,6 +114,7 @@
                 <group>
                     <group>
                         <field name="partner_id" attrs="{'readonly': [('state','!=','draft')]}" required="1"/>
+                        <field name="note"/>
                     </group>
                     <group>
                         <field name="date_done" attrs="{'readonly': True}"/>

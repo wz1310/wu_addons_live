@@ -43,6 +43,7 @@ class SJManual(models.Model):
     so_ids_count = fields.Integer(
         compute="_compute_so_ids_count", string="PO Count")
     mg_apv = fields.Boolean()
+    note = fields.Text(string="Note")
     # line_ids = fields.One2many('purchase.request.line', 'purchase_request_id',
     #                            string='Purchase Request Line', track_visibility='onchange')
     # company_id = fields.Many2one('res.company', string='Company', required=True,
@@ -96,6 +97,9 @@ class SJManual(models.Model):
     def _compute_so_ids_count(self):
         for rec in self:
             rec.so_ids_count = len(rec.env['sale.order'].search([('no_sj_manual', '=', self.id)]))
+
+    def button_cancel(self):
+        self.state = 'rejected'
 
     def button_to_approve(self):
         self.state = 'to_approve'
