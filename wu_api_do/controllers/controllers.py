@@ -103,7 +103,7 @@ class DOApiPr(http.Controller):
             AND sjm.state in ('approved','done'))
             SELECT * FROM cek_do"""
             # request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
-            request.env.cr.execute(query,(before_date,till_date,))
+            request.env.cr.execute(query,(before_date,till_date,before_date,till_date,))
             result  = request.env.cr.dictfetchall()
             for x in result:
                 cv_date = str(datetime.strftime(x["date_done"], "%d-%m-%Y"))
