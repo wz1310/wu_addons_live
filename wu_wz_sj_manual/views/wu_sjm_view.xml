@@ -42,10 +42,16 @@
                         />
                 <button name="button_cancel"
                         states="to_approve"
+                        confirm="Are you sure you want to cancel this record?"
                         string="Cancel"
                         type="object"
+                        class="btn btn-danger"
+                        />
+                <button name="button_draft"
+                        states="rejected"
+                        string="Reset to draft"
+                        type="object"
                         class="oe_highlight"
-                        groups="wu_wz_sj_manual.group_approve_sjm_mgr"
                         />
                 <!-- <button name="button_rejected"
                         states="to_approve,approved"
@@ -115,6 +121,7 @@
                     <group>
                         <field name="partner_id" attrs="{'readonly': [('state','!=','draft')]}" required="1"/>
                         <field name="note"/>
+                        <field name="manager" invisible="1"/>
                     </group>
                     <group>
                         <field name="date_done" attrs="{'readonly': True}"/>
@@ -294,6 +301,38 @@
       </field>
     </record>
 
+    <!-- ////////////////////////////////tre view sjm apv///////////////////// -->
+
+    <record id="view_apv_sj_manual_tree" model="ir.ui.view">
+        <field name="name">apv.sjm.tree</field>
+        <field name="model">apv.sjm</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" string="Master Approval Surat Jalan Manual">
+                <field name="name"/>
+                <field name="manager"/>
+            </tree>
+      </field>
+    </record>
+
+
+    <record model="ir.actions.act_window" id="apv_sj_manual_action">
+        <field name="name">Master Approval Surat Jalan Manual</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">apv.sjm</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <record id="group_access_apv_sjm" model="res.groups">
+        <field name="name">Akses Approval Surat Jalan Manual</field>
+    </record>
+
+    <menuitem
+        id="menu_apv_sj_manual"
+        parent="sale.sale_order_menu"
+        sequence="203"
+        action="apv_sj_manual_action"
+        groups="wu_wz_sj_manual.group_access_apv_sjm"/>
+
     <!-- ////////////////////////inherit so//////////////////// -->
 
   <record model="ir.ui.view" id="inherited_view_order_sale_sjm_form">
@@ -304,6 +343,17 @@
 
     <xpath expr="//field[@name='ns_manually_confirmed_overdue']" position="after">
         <field name="no_sj_manual" readonly="1"/>
+    </xpath>
+
+    <xpath expr="//button[@name='action_view_invoice']" position="after">
+        <button type="object"
+                name="action_view_so_sjm"
+                string="SJM"
+                class="oe_stat_button"
+                attrs="{'invisible':[('sj_ids_count', '=', 0)]}"
+                icon="fa-list">
+            <field name="sj_ids_count" widget="statinfo" string="Lines" invisible="1"/>
+        </button>
     </xpath>
 
   </field>
