@@ -93,7 +93,8 @@
                             name="action_view_so_sjm"
                             class="oe_stat_button"
                             attrs="{'invisible':[('so_ids_count', '=', 0)]}"
-                            icon="fa-list">
+                            icon="fa-list"
+                            string="Sales Order">
                         <field name="so_ids_count" widget="statinfo" string="Lines" invisible="1"/>
                     </button>
                     <!-- <button type="object"
@@ -348,7 +349,7 @@
     <xpath expr="//button[@name='action_view_invoice']" position="after">
         <button type="object"
                 name="action_view_so_sjm"
-                string="SJM"
+                string="SJ Manual"
                 class="oe_stat_button"
                 attrs="{'invisible':[('sj_ids_count', '=', 0)]}"
                 icon="fa-list">
