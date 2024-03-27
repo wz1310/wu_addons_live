@@ -92,7 +92,15 @@ class DOApiPr(http.Controller):
             LEFT JOIN stock_warehouse sw ON sw.id = so.warehouse_id
             WHERE sp.date_done::DATE BETWEEN %s AND %s
             AND spt.code = 'outgoing'
-            AND sp.state = 'done')
+            AND sp.state = 'done'
+            UNION
+            SELECT sjm.date_done::DATE,sjm.name AS "no_do",'FALSE',rp.name AS "customer",sw.name AS
+            nama_warehouse,sw.id AS id_warehouse, 'FALSE' AS titipan
+            FROM sj_manual sjm
+            LEFT JOIN res_partner rp ON rp.id = sjm.partner_id
+            LEFT JOIN stock_warehouse sw ON sw.id = sjm.warehouse_id
+            WHERE sjm.date_done::DATE BETWEEN %s AND %s
+            AND sjm.state in ('approved','done'))
             SELECT * FROM cek_do"""
             # request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
             request.env.cr.execute(query,(before_date,till_date,))
