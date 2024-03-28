@@ -94,11 +94,12 @@ class DOApiPr(http.Controller):
             AND spt.code = 'outgoing'
             AND sp.state = 'done'
             UNION
-            SELECT sjm.date_done::DATE,sjm.name AS "no_do",'FALSE',rp.name AS "customer",sw.name AS
+            SELECT sjm.date_done::DATE,sjm.name AS "no_do",so.name,rp.name AS "customer",sw.name AS
             nama_warehouse,sw.id AS id_warehouse, 'FALSE' AS titipan
             FROM sj_manual sjm
             LEFT JOIN res_partner rp ON rp.id = sjm.partner_id
             LEFT JOIN stock_warehouse sw ON sw.id = sjm.warehouse_id
+            LEFT JOIN sale_order so ON so.no_sj_manual = sjm.id
             WHERE sjm.date_done::DATE BETWEEN %s AND %s
             AND sjm.state in ('approved','done'))
             SELECT * FROM cek_do"""
