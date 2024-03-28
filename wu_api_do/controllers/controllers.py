@@ -95,7 +95,7 @@ class DOApiPr(http.Controller):
             AND sp.state = 'done'
             UNION
             SELECT sjm.date_done::DATE,sjm.name AS "no_do",so.name,rp.name AS "customer",sw.name AS
-            nama_warehouse,sw.id AS id_warehouse, 'FALSE' AS titipan
+            nama_warehouse,sw.id AS id_warehouse, NULL AS titipan
             FROM sj_manual sjm
             LEFT JOIN res_partner rp ON rp.id = sjm.partner_id
             LEFT JOIN stock_warehouse sw ON sw.id = sjm.warehouse_id
