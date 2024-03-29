@@ -44,6 +44,7 @@ class SJManual(models.Model):
         compute="_compute_so_ids_count", string="PO Count")
     mg_apv = fields.Boolean()
     note = fields.Text(string="Note")
+    manager = fields.Many2one('res.users',string="Manager")
     # line_ids = fields.One2many('purchase.request.line', 'purchase_request_id',
     #                            string='Purchase Request Line', track_visibility='onchange')
     # company_id = fields.Many2one('res.company', string='Company', required=True,
@@ -63,13 +64,12 @@ class SJManual(models.Model):
     #                                         ('lain', 'PO LAIN LAIN')
     #                                         ], string="Order Kategori")
 
-    # @api.model
-    # def create(self, vals):
-    #     if vals.get('name', _('New')) == _('New'):
-    #       vals['name'] = self.env['ir.sequence'].with_context(force_company=self.env.company.id).next_by_code(
-    #           'wu.sjm') or _('New')
-    #     result = super(SJManual, self).create(vals)
-    #     return result
+    @api.model
+    def create(self, vals):
+        if vals.get('name', _('New')) == _('New'):
+            vals['manager'] = self.env['apv.sjm'].search([('name','=',self.env.user.id)]).manager.id
+        result = super(SJManual, self).create(vals)
+        return result
 
     def unlink(self):
         for x in self:
@@ -100,6 +100,10 @@ class SJManual(models.Model):
 
     def button_cancel(self):
         self.state = 'rejected'
+
+    def button_draft(self):
+        self.state = 'draft'
+        self.mg_apv = False
 
     def button_to_approve(self):
         self.state = 'to_approve'
@@ -171,3 +175,27 @@ class InherSaleOrder(models.Model):
     _inherit = 'sale.order'
 
     no_sj_manual = fields.Many2one('sj.manual')
+    sj_ids_count = fields.Integer(compute="_compute_sj_ids_count", string="SJM Count")
+
+    def _compute_sj_ids_count(self):
+        for rec in self:
+            rec.sj_ids_count = len(rec.env['sale.order'].search([('id', '=', self.no_sj_manual.id)]))
+
+    def action_view_so_sjm(self):
+        self.ensure_one()
+        return {
+        'type': 'ir.actions.act_window',
+        'name': 'Surat Jalan Manual',
+        'view_mode': 'tree,form',
+        'res_model': 'sj.manual',
+        'domain': [('id', '=', self.no_sj_manual.id)],
+        'context': "{'create': False}"
+        }
+
+
+class MasterApvSJM(models.Model):
+    _name = 'apv.sjm'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+
+    name = fields.Many2one('res.users',string='User')
+    manager = fields.Many2one('res.users',string='Manager')
