@@ -41,7 +41,7 @@ class inherits_sp(models.Model):
     def cek_moreqty(self):
         for x in self.move_line_ids_without_package:
             if x.qty_done > x.product_uom_qty:
-                print("LEBIH BESAR===============",x.qty_done,x.product_uom_qty)
+                # print("LEBIH BESAR===============",x.qty_done,x.product_uom_qty)
                 x.qty_done = 0
                 # raise UserError(_("QTY MOREEEE"))
 
