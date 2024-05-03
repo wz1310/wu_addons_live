@@ -22,47 +22,52 @@ def alternative_json_response(self, result=None, error=None):
          headers=[('Content-Type', mime), ('Content-Length', len(body))]
          )
 
-# class NewApiPr(http.Controller):
+class NewApiPr(http.Controller):
 
-    # @http.route("/api/status_do", type="json",auth='none', methods=["POST"], csrf=False)
-    # def set_status_do(self, **payload):
+    @http.route("/api/status_do", type="json",auth='none', methods=["POST"], csrf=False)
+    def set_status_do(self, **payload):
         
-    #     request._json_response = alternative_json_response.__get__(request, JsonRequest)
-    #     db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
-    #     usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
-    #     usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
-    #     db=db_name.value
-    #     login=usr_login.value
-    #     password=usr_pass.value
-    #     request.session.authenticate(db,login,password)
-    #     payload = json.loads(request.httprequest.data)
-    #     p_state, p_name , company_id , receive_date = (payload.get("status"),payload.get("name"),payload.get("company_id"),payload.get("receive_date"))
-    #     validates = all([p_state, p_name, company_id,receive_date])
-    #     entries = False
-    #     if payload and validates:
-    #         find_do = request.env['stock.picking'].with_context(force_company=payload['company_id']).sudo().search([('name','=',payload['name']),('company_id','=',payload['company_id'])])
-    #         if find_do:
-    #             if payload['type'] == 'ex':
-    #                 find_do.schedule_wa_api_delivered_ex(
-    #                     find_do.name,
-    #                     payload['receive_date'],
-    #                     find_do.partner_id.phone,
-    #                     payload['no_resi'],
-    #                     payload['binary'])
-    #                 respond={'status_code':00,'status_msg':"Nomor DO ditemukan ..", 'id':find_do.id}
-    #             elif payload['type'] == 'in':
-    #                 find_do.schedule_wa_api_delivered_in(
-    #                     find_do.name,
-    #                     payload['receive_date'],
-    #                     find_do.partner_id.phone,
-    #                     payload['no_resi'])
-    #                 respond={'status_code':00,'status_msg':"Nomor DO ditemukan ..", 'id':find_do.id}
-    #             respond = respond
-    #         else:
-    #             respond={'status_code':-99,'status_msg':"Nomor DO tidak ditemukan .."}
-    #     elif not validates:
-    #         respond={'status_code':-99,'status_msg':'Mandatory tidak boleh kosong!'}
-    #     return respond
+        request._json_response = alternative_json_response.__get__(request, JsonRequest)
+        db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
+        usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
+        usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
+        db=db_name.value
+        login=usr_login.value
+        password=usr_pass.value
+        request.session.authenticate(db,login,password)
+        payload = json.loads(request.httprequest.data)
+        p_state, p_name , company_id , receive_date = (payload.get("status"),payload.get("name"),payload.get("company_id"),payload.get("receive_date"))
+        validates = all([p_state, p_name, company_id,receive_date])
+        entries = False
+        if payload and validates:
+            find_do = request.env['stock.picking'].with_context(force_company=payload['company_id']).sudo().search([('name','=',payload['name']),('company_id','=',payload['company_id'])])
+            if find_do:
+                if payload['type'] == 'ex':
+                    find_do.schedule_wa_api_delivered_ex(
+                        find_do.name,
+                        payload['receive_date'],
+                        find_do.partner_id.phone,
+                        payload['no_resi'],
+                        payload['binary'],
+                        payload['penerima'],
+                        payload['ekspedisi']
+                        )
+                    respond={'status_code':00,'status_msg':"Nomor DO ditemukan ..", 'id':find_do.id}
+                elif payload['type'] == 'in':
+                    find_do.schedule_wa_api_delivered_in(
+                        find_do.name,
+                        payload['receive_date'],
+                        find_do.partner_id.phone,
+                        payload['no_resi'],
+                        payload['penerima'],
+                        payload['ekspedisi'])
+                    respond={'status_code':00,'status_msg':"Nomor DO ditemukan ..", 'id':find_do.id}
+                respond = respond
+            else:
+                respond={'status_code':-99,'status_msg':"Nomor DO tidak ditemukan .."}
+        elif not validates:
+            respond={'status_code':-99,'status_msg':'Mandatory tidak boleh kosong!'}
+        return respond
 
 class DOApiPr(http.Controller):
 
@@ -250,7 +255,6 @@ class WuInheritStockPicking(models.Model):
                 if is_return == False :
                     moves = self.sale_id._create_invoices(final=True)
                     moves.write({'do_names':self.name})
-                    print("MOVE NAME", moves.id)
                     for move in moves:
                         # print("CREATE DATE : ", str(move.create_date))
                         dt = datetime.today().date()
@@ -261,7 +265,7 @@ class WuInheritStockPicking(models.Model):
                         nrs_data['nrs_installment'] = self.sale_id.nrs_installment
                         move.write(nrs_data)
                         move.action_post()
-                    # moves.schedule_wa_api()
+                    moves.schedule_wa_api_tagihan(moves.partner_id.phone,moves.partner_id.name,moves.name,moves.amount_total,moves.invoice_date_due)
             # print("ACTION DONE : ", self.env.context.get('cancel_backorder'))
             # print("Name Reference : ", self.name)
             # print("Sale ID : ", self.sale_id)
@@ -269,234 +273,587 @@ class WuInheritStockPicking(models.Model):
 
         # ===============================================================================================
 
-    # def schedule_wa_api_delivered_ex(self,do_name=None,date_do=None,hp_do=None,no_resi=None,binary=None):
-    #     my_date = datetime.combine((datetime.strptime(date_do, '%d/%m/%Y')), datetime.min.time())
-    #     sca = self.env['ir.cron'].sudo().create({
-    #         'name':'SEND WA DELIVERED DO EX %s'%do_name,
-    #         'model_id':315,
-    #         'user_id':1,
-    #         'interval_number':1,
-    #         'interval_type':'minutes',
-    #         'numbercall':1,
-    #         'priority':5,
-    #         'state':'code',
-    #         'nextcall':fields.Datetime.now()-timedelta(hours=7)+timedelta(minutes=1),
-    #         # 'nextcall':my_date-timedelta(hours=7)+timedelta(days=1,hours=8,minutes=25),
-    #         'doall':True
-    #         })
-    #     tokenx = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
-    #     datax = {
-    #     'id':sca.id,
-    #     'hp_do':hp_do,
-    #     'token':tokenx,
-    #     'do_name':do_name,
-    #     'no_resi':no_resi,
-    #     'binary':binary}
-    #     sca.sudo().write({'code':'model.post_wa_api_delivered_ex(%s)'%(datax)})
+    def schedule_wa_api_delivered_ex(self,do_name=None,date_do=None,hp_do=None,no_resi=None,binary=None,penerima=None,ekspedisi=None):
+        my_date = datetime.combine((datetime.strptime(date_do, '%d/%m/%Y')), datetime.min.time())
+        sca = self.env['ir.cron'].sudo().create({
+            'name':'SEND WA DELIVERED DO EX %s'%do_name,
+            'model_id':315,
+            'user_id':1,
+            'interval_number':1,
+            'interval_type':'minutes',
+            'numbercall':1,
+            'priority':5,
+            'state':'code',
+            'nextcall':fields.Datetime.now()-timedelta(hours=7)+timedelta(minutes=60),
+            # 'nextcall':my_date-timedelta(hours=7)+timedelta(days=1,hours=8,minutes=25),
+            'doall':True
+            })
+        tokenx = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
+        datax = {
+        'id':sca.id,
+        'hp_do':hp_do,
+        'token':tokenx,
+        'do_name':do_name,
+        'no_resi':no_resi,
+        'date_do':date_do,
+        'binary':binary,
+        'penerima':penerima,
+        'ekspedisi':ekspedisi,
+        }
+        sca.sudo().write({'code':'model.post_wa_api_delivered_ex(%s)'%(datax)})
 
 
-    # def post_wa_api_delivered_ex(self,datax=None):
-    #     if datax:
-    #         response = self.image_api(datax['binary'],datax['do_name'][15:],datax['hp_do'])
-    #         if response:
-    #             stat_respon = json.loads(response.text)
-    #             if 'Message Already Queued' in stat_respon['message']:
-    #                 print("OK TERKIRIM >>>>>>>>>>>>",stat_respon)
-    #             else:
-    #                 print("MAAF TIDAK TERKIRIM >>>>>>>>>>>>>>>>>>")
-    #         elif not response:
-    #             self.del_post_wa_api_delivered_ex()
-    #             print("BIKIN ULANG CRON",response)
-    #             date_plus = fields.Datetime.now()+timedelta(minutes=1)
-    #             sca = self.env['ir.cron'].sudo().create({
-    #                 'name':'SEND WA DELIVERED DO EX %s'%datax['do_name'],
-    #                 'model_id':315,
-    #                 'user_id':1,
-    #                 'interval_number':1,
-    #                 'interval_type':'minutes',
-    #                 'numbercall':1,
-    #                 'priority':5,
-    #                 'state':'code',
-    #                 'nextcall':date_plus-timedelta(hours=7),
-    #                 'doall':True
-    #                 })
-    #             datay = {
-    #             'id':sca.id,
-    #             'hp_do':datax['hp_do'],
-    #             'token':datax['token'],
-    #             'do_name':datax['do_name'],
-    #             'no_resi':datax['no_resi'],
-    #             'binary':datax['binary'],
-    #             }
-    #             sca.sudo().write({'code':'model.post_wa_api_delivered_ex(%s)'%(datay)})
+    def post_wa_api_delivered_ex(self,datax=None):
+        if datax:
+            response = self.image_api(datax['binary'],datax['do_name'][15:],datax['do_name'],datax['hp_do'],datax['date_do'],datax['penerima'],datax['ekspedisi'])
+            if response:
+                stat_respon = json.loads(response.text)
+                if 'success' in stat_respon['status']:
+                    print("OK TERKIRIM >>>>>>>>>>>>",stat_respon)
+                else:
+                    print("MAAF TIDAK TERKIRIM >>>>>>>>>>>>>>>>>>")
+                    self.del_post_wa_api_delivered_ex()
+                    date_plus = fields.Datetime.now()+timedelta(minutes=60)
+                    sca = self.env['ir.cron'].sudo().create({
+                        'name':'SEND WA DELIVERED DO EX %s'%datax['do_name'],
+                        'model_id':315,
+                        'user_id':1,
+                        'interval_number':1,
+                        'interval_type':'minutes',
+                        'numbercall':1,
+                        'priority':5,
+                        'state':'code',
+                        'nextcall':date_plus-timedelta(hours=7),
+                        'doall':True
+                        })
+                    datay = {
+                    'id':sca.id,
+                    'hp_do':datax['hp_do'],
+                    'token':datax['token'],
+                    'do_name':datax['do_name'],
+                    'date_do':datax['date_do'],
+                    'no_resi':datax['no_resi'],
+                    'penerima':datax['penerima'],
+                    'ekspedisi':datax['ekspedisi'],
+                    'binary':datax['binary'],
+                    }
+                    sca.sudo().write({'code':'model.post_wa_api_delivered_ex(%s)'%(datay)})
+            elif not response:
+                self.del_post_wa_api_delivered_ex()
+                print("BIKIN ULANG CRON",response)
+                date_plus = fields.Datetime.now()+timedelta(minutes=60)
+                sca = self.env['ir.cron'].sudo().create({
+                    'name':'SEND WA DELIVERED DO EX %s'%datax['do_name'],
+                    'model_id':315,
+                    'user_id':1,
+                    'interval_number':1,
+                    'interval_type':'minutes',
+                    'numbercall':1,
+                    'priority':5,
+                    'state':'code',
+                    'nextcall':date_plus-timedelta(hours=7),
+                    'doall':True
+                    })
+                datay = {
+                'id':sca.id,
+                'hp_do':datax['hp_do'],
+                'token':datax['token'],
+                'do_name':datax['do_name'],
+                'date_do':datax['date_do'],
+                'no_resi':datax['no_resi'],
+                'binary':datax['binary'],
+                'ekspedisi':datax['ekspedisi'],
+                'penerima':datax['penerima']
+                }
+                sca.sudo().write({'code':'model.post_wa_api_delivered_ex(%s)'%(datay)})
 
-    # def image_api(self,binary=None,do_name=None,hp_do=None):
-    #     url_upload_image = self.env['ir.config_parameter'].sudo().search([('key','=','url_upload_image')]).value
-    #     url_send_image = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_image')]).value
-    #     wa_token = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
-    #     tmp_msg = self.env['ir.config_parameter'].sudo().search([('key','=','template_pembelian')]).value
-    #     path = self.env['ir.config_parameter'].sudo().search([('key','=','path_image_wa')]).value
-    #     completeName = path%do_name
-    #     image_64_decode = base64.b64decode(binary)
-    #     file1 = open(completeName , "wb")
-    #     file1.write(image_64_decode)
-    #     file1.close()
-    #     url_u = url_upload_image
-    #     payload = {}
-    #     files=[('file',('08355.jpg',open(completeName,'rb'),'image/jpeg'))]
-    #     headers = {'x-access-token':wa_token}
-    #     responses = requests.request("POST", url_u,headers=headers, data=payload,files=files)
-    #     datas = json.loads(responses.text)
-    #     img_id = datas['id_message_file']
+    def image_api(self,binary=None,do_name=None,do_full=None,hp_do=None,date_do=None,penerima=None,ekspedisi=None):
+        so_name = self.env['stock.picking'].sudo().search([('name','=',do_full)]).origin
+        all_do = self.env['sale.order'].sudo().search([('name','=',so_name)])
+        url_upload_image = self.env['ir.config_parameter'].sudo().search([('key','=','url_upload_image')]).value
+        wa_token = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
+        tmp_msg = self.env['ir.config_parameter'].sudo().search([('key','=','template_pembelian_img')]).value
+        channel_id = self.env['ir.config_parameter'].sudo().search([('key','=','channel_id')]).value
+        url = url_upload_image
+        path = self.env['ir.config_parameter'].sudo().search([('key','=','path_image_wa')]).value
+        completeName = path%do_name
+        image_64_decode = base64.b64decode(binary)
+        file1 = open(completeName , "wb")
+        file1.write(image_64_decode)
+        file1.close()
+        url_u = url_upload_image
+        payload = {}
+        files=[('file',('abc.jpg',open(completeName,'rb'),'image/jpeg'))]
+        headers = {
+        'Authorization': 'Bearer '+wa_token
+        }
+        responses = requests.request("POST", url_u,headers=headers, data=payload,files=files)
+        datas = json.loads(responses.text)
+        img_id = datas['data']['url']
+        print("URL IMG", img_id)
+        if img_id:
+            print("IMAGEEE ADAAAAAAAAAAAA",img_id)
+            url = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_image')]).value
+            payload = json.dumps({
+                "to_name": all_do.partner_id.name,
+                "to_number": hp_do,
+                "message_template_id":tmp_msg,
+                "channel_integration_id":channel_id,
+                "language": {"code": "id"},
+                "parameters": {"header": {
+                "format": "IMAGE",
+                "params": [{
+                    "key": "url",
+                    "value":img_id
+                    },
+                    {
+                    "key": "filename",
+                    "value":"02707sss.jpg"
+                    }
+                    ]
+                    },
+                "body": [{
+                    "key": "1",
+                    "value_text":all_do.partner_id.name,
+                    "value": "aa"
+                    },
+                    {
+                    "key": "2",
+                    "value_text":date_do,
+                    "value": "bb"
+                    },
+                    {
+                    "key": "3",
+                    "value_text":', '.join([str(x.name) for x in all_do.picking_ids.filtered(lambda x:x.picking_type_id.code == 'outgoing')]),
+                    "value": "cc"
+                    },
+                    # {
+                    # "key": "4",
+                    # "value_text":penerima,
+                    # "value": "dd"
+                    # },
+                    {
+                    "key": "4",
+                    "value_text":ekspedisi,
+                    "value": "ee"
+                    },
+                    {
+                    "key": "5",
+                    "value_text":str("{:,.2f}".format(float(all_do.amount_total))),
+                    "value": "ff"
+                    }]}})
+            headers = {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer '+wa_token
+                }
+            response = requests.request("POST", url,headers=headers, data=payload)
+            print(response)
+            return response
 
-    #     url_s = url_send_image
-    #     payload = json.dumps({
-    #         "destination": hp_do,
-    #         "message": tmp_msg,
-    #         "id_message_file":img_id})
-    #     headers = {
-    #     'Accept': '*/*',
-    #     'Accept-Language': 'en-GB,en;q=0.9,id-ID;q=0.8,id;q=0.7,en-US;q=0.6',
-    #     'Connection': 'keep-alive',
-    #     'x-access-token':wa_token,
-    #     'sendMethod': 'direct to request body',
-    #     'Content-Type': 'application/json'}
-    #     response = requests.request("POST", url_s,headers=headers, data=payload)
-    #     return response
+        # response = requests.request("POST", url,headers=headers, data=payload)
+        # return response
 
-    # def del_post_wa_api_delivered_ex(self):
-    #     task = self.env['ir.cron'].sudo().search([('active', '=', False),('name', 'ilike', 'SEND WA DELIVERED DO EX')])
-    #     if task:
-    #         task.sudo().unlink()
-    #     else:
-    #         None
+        # //////////////////////////////////old funct/////////////////////////////////
+        # so_name = self.env['stock.picking'].sudo().search([('name','=',do_full)]).origin
+        # all_do = self.env['sale.order'].sudo().search([('name','=',so_name)])
+        # text1 = """Dear *"""+all_do.partner_id.name+"""*\nTerimakasih atas pesanannya di *WUJUD UNGGUL*\nBarang pesanan Anda sudah dikirim pada tanggal *"""+date_do+"""* dengan nomor order """+'*'+', '.join([str(x.name) for x in all_do.picking_ids.filtered(lambda x:x.picking_type_id.code == 'outgoing')])+'*'+""", dan yang menerima adalah *"""+penerima+"""* pengirim an. *""" + ekspedisi+"""* """
+        # text2 = """, dengan nominal transaksi sebesar *Rp."""+str("{:,.2f}".format(float(all_do.amount_total)))+"""*"""
+        # text3 = """\nMohon pastikan barang pesanan anda sudah sesuai & transaksi dinyatakan sah dengan adanya TTD invoice."""
+        # text4 = """\nPertanyaan lebih lanjut dapat menghubungi nomor Customer Care kami :"""
+        # text5 = """\nHotline :  0807 1 337799 (office hour)"""
+        # text6 = """\nWA CS  :  082143123173 (office hour)"""
+        # text7 = """\n\nHormat Kami,"""
+        # text8 = """\nCV Wujud Unggul"""
+        # text9 = """\n*Pesan ini dikirim secara otomatis melalui sistem ERP wujud unggul dan mohon tidak membalas pesan ini*"""
+        # full_text = text1+text2+text3+text4+text5+text6+text7+text8+text9
+        # url_send_text = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_text')]).value
+        # wa_token = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
+        # tmp_msg = self.env['ir.config_parameter'].sudo().search([('key','=','template_pembelian')]).value
+        # url = url_send_text
+        # payload = json.dumps({
+        #     "nohp": hp_do,
+        #     "pesan": full_text,
+        #     "token": wa_token,
+        #     "binary": binary
+        #     })
+        # headers = {
+        # 'Content-Type': 'application/json'
+        # }
+        # response = requests.request("POST", url,headers=headers, data=payload)
+        # return response
 
-    # # ============================================================================================================
+        # url_upload_image = self.env['ir.config_parameter'].sudo().search([('key','=','url_upload_image')]).value
+        # url_send_image = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_image')]).value
+        # wa_token = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
+        # tmp_msg = self.env['ir.config_parameter'].sudo().search([('key','=','template_pembelian')]).value
+        # path = self.env['ir.config_parameter'].sudo().search([('key','=','path_image_wa')]).value
+        # completeName = path%do_name
+        # image_64_decode = base64.b64decode(binary)
+        # file1 = open(completeName , "wb")
+        # file1.write(image_64_decode)
+        # file1.close()
+        # url_u = url_upload_image
+        # payload = {}
+        # files=[('file',('abc.jpg',open(completeName,'rb'),'image/jpeg'))]
+        # headers = {'x-access-token':wa_token}
+        # responses = requests.request("POST", url_u,headers=headers, data=payload,files=files)
+        # datas = json.loads(responses.text)
+        # img_id = datas['id_message_file']
 
-    # def schedule_wa_api_delivered_in(self,do_name=None,date_do=None,hp_do=None,no_resi=None):
-    #     my_date = datetime.combine((datetime.strptime(date_do, '%d/%m/%Y')), datetime.min.time())
-    #     sca = self.env['ir.cron'].sudo().create({
-    #         'name':'SEND WA DELIVERED DO IN %s'%do_name,
-    #         'model_id':315,
-    #         'user_id':1,
-    #         'interval_number':1,
-    #         'interval_type':'minutes',
-    #         'numbercall':1,
-    #         'priority':5,
-    #         'state':'code',
-    #         'nextcall':fields.Datetime.now()-timedelta(hours=7)+timedelta(minutes=1),
-    #         # 'nextcall':my_date-timedelta(hours=7)+timedelta(days=1,hours=8,minutes=25),
-    #         'doall':True
-    #         })
-    #     tokenx = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
-    #     datax = {
-    #     'id':sca.id,
-    #     'hp_do':hp_do,
-    #     'token':tokenx,
-    #     'do_name':do_name,
-    #     'no_resi':no_resi}
-    #     sca.sudo().write({'code':'model.post_wa_api_delivered_in(%s)'%(datax)})
+        # url_s = url_send_image
+        # payload = json.dumps({
+        #     "destination": hp_do,
+        #     "message": tmp_msg,
+        #     "id_message_file":img_id})
+        # headers = {
+        # 'Accept': '*/*',
+        # 'Accept-Language': 'en-GB,en;q=0.9,id-ID;q=0.8,id;q=0.7,en-US;q=0.6',
+        # 'Connection': 'keep-alive',
+        # 'x-access-token':wa_token,
+        # 'sendMethod': 'direct to request body',
+        # 'Content-Type': 'application/json'}
+        # response = requests.request("POST", url_s,headers=headers, data=payload)
+        # return response
 
+    def del_post_wa_api_delivered_ex(self):
+        task = self.env['ir.cron'].sudo().search([('active', '=', False),('name', 'ilike', 'SEND WA DELIVERED DO EX')])
+        if task:
+            task.sudo().unlink()
+        else:
+            None
 
-    # def post_wa_api_delivered_in(self,datax=None):
-    #     if datax:
-    #         response = self.text_api(datax['do_name'],datax['hp_do'])
-    #         if response:
-    #             stat_respon = json.loads(response.text)
-    #             if 'Message Already Queued' in stat_respon['message']:
-    #                 print("OK TERKIRIM >>>>>>>>>>>>",stat_respon)
-    #             else:
-    #                 print("MAAF TIDAK TERKIRIM >>>>>>>>>>>>>>>>>>")
-    #         elif not response:
-    #             self.del_post_wa_api_delivered_in()
-    #             print("BIKIN ULANG CRON",response)
-    #             date_plus = fields.Datetime.now()+timedelta(minutes=1)
-    #             sca = self.env['ir.cron'].sudo().create({
-    #                 'name':'SEND WA DELIVERED DO IN %s'%datax['do_name'],
-    #                 'model_id':315,
-    #                 'user_id':1,
-    #                 'interval_number':1,
-    #                 'interval_type':'minutes',
-    #                 'numbercall':1,
-    #                 'priority':5,
-    #                 'state':'code',
-    #                 'nextcall':date_plus-timedelta(hours=7),
-    #                 'doall':True
-    #                 })
-    #             datay = {
-    #             'id':sca.id,
-    #             'hp_do':datax['hp_do'],
-    #             'token':datax['token'],
-    #             'do_name':datax['do_name'],
-    #             'no_resi':datax['no_resi']
-    #             }
-    #             sca.sudo().write({'code':'model.post_wa_api_delivered_in(%s)'%(datay)})
+    # ============================================================================================================
 
-    # def text_api(self,do_name=None,hp_do=None):
-    #     url_send_text = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_text')]).value
-    #     wa_token = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
-    #     tmp_msg = self.env['ir.config_parameter'].sudo().search([('key','=','template_pembelian')]).value
-    #     url = url_send_text
-    #     payload = json.dumps({
-    #         "destination": hp_do,
-    #         "message": tmp_msg})
-    #     headers = {
-    #     'Accept': '*/*',
-    #     'Accept-Language': 'en-GB,en;q=0.9,id-ID;q=0.8,id;q=0.7,en-US;q=0.6',
-    #     'Connection': 'keep-alive',
-    #     'x-access-token':wa_token,
-    #     'Content-Type': 'application/json'
-    #     }
-    #     response = requests.request("POST", url,headers=headers, data=payload)
-    #     return response
-
-    # def del_post_wa_api_delivered_in(self):
-    #     task = self.env['ir.cron'].sudo().search([('active', '=', False),('name', 'ilike', 'SEND WA DELIVERED DO IN')])
-    #     if task:
-    #         task.sudo().unlink()
-    #     else:
-    #         None
-
-# class InhritAccountMove(models.Model):
-#     _inherit = 'account.move'
-
-#     def schedule_wa_api(self):
-#         top_tagihan = self.sudo().env['ir.config_parameter'].search([('key','=','top_tagihan %s'
-#             %self.invoice_payment_term_id.line_ids.filtered(lambda x:x.value=='balance').days)]).value
-#         if top_tagihan:
-#             top = top_tagihan.split(',')
-#             my_date = datetime.combine(self.invoice_date_due, datetime.min.time())
-#             for x in tuple(top):
-#                 sca = self.env['ir.cron'].sudo().create({
-#                     'name':'SEND WA %s'%self.name,
-#                     'model_id':277,
-#                     'user_id':1,
-#                     'interval_number':1,
-#                     'interval_type':'days',
-#                     'numbercall':1,
-#                     'priority':5,
-#                     'state':'code',
-#                     'nextcall':my_date-timedelta(hours=7)-timedelta(days=int(x),hours=8,minutes=25),
-#                     'doall':True
-#                     })
-#                 sca.write({'code':'model.post_wa_api(%s,%s)'%(sca.id,self.partner_id.phone)})
+    def schedule_wa_api_delivered_in(self,do_name=None,date_do=None,hp_do=None,no_resi=None,penerima=None,ekspedisi=None):
+        my_date = datetime.combine((datetime.strptime(date_do, '%d/%m/%Y')), datetime.min.time())
+        sca = self.env['ir.cron'].sudo().create({
+            'name':'SEND WA DELIVERED DO IN %s'%do_name,
+            'model_id':315,
+            'user_id':1,
+            'interval_number':1,
+            'interval_type':'minutes',
+            'numbercall':1,
+            'priority':5,
+            'state':'code',
+            'nextcall':fields.Datetime.now()-timedelta(hours=7)+timedelta(minutes=60),
+            # 'nextcall':my_date-timedelta(hours=7)+timedelta(days=1,hours=8,minutes=25),
+            'doall':True
+            })
+        tokenx = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
+        datax = {
+        'id':sca.id,
+        'hp_do':hp_do,
+        'token':tokenx,
+        'do_name':do_name,
+        'no_resi':no_resi,
+        'date_do':date_do,
+        'penerima':penerima,
+        'ekspedisi':ekspedisi}
+        sca.sudo().write({'code':'model.post_wa_api_delivered_in(%s)'%(datax)})
 
 
-#     def post_wa_api(self,s_id=None,no_hp=None):
-#         if s_id:
-#             wa_token = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
-#             url_send_text = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_text')]).value
-#             tmp_msg = self.env['ir.config_parameter'].sudo().search([('key','=','template_tagihan')]).value
-#             payload = json.dumps({
-#                 "destination": no_hp,
-#                 "message": tmp_msg
-#                 })
-#             headers = {
-#             'Accept': '*/*',
-#             'Accept-Language': 'en-GB,en;q=0.9,id-ID;q=0.8,id;q=0.7,en-US;q=0.6',
-#             'Connection': 'keep-alive',
-#             'x-access-token':wa_token,
-#             'Content-Type': 'application/json'
-#             }
-#             response = requests.request("POST", url_send_text,headers=headers, data=payload)
-#             stat_respon = json.loads(response.text)
+    def post_wa_api_delivered_in(self,datax=None):
+        print("DATAXXXXXXXXX DATE", datax['date_do'])
+        if datax:
+            response = self.text_api(datax['do_name'],datax['hp_do'],datax['date_do'],datax['penerima'],datax['ekspedisi'])
+            if response:
+                stat_respon = json.loads(response.text)
+                if 'success' in stat_respon['status']:
+                    print("OK TERKIRIM >>>>>>>>>>>>",stat_respon)
+                else:
+                    print("MAAF TIDAK TERKIRIM >>>>>>>>>>>>>>>>>>")
+                    self.del_post_wa_api_delivered_in()
+                    date_plus = fields.Datetime.now()+timedelta(minutes=60)
+                    sca = self.env['ir.cron'].sudo().create({
+                        'name':'SEND WA DELIVERED DO IN %s'%datax['do_name'],
+                        'model_id':315,
+                        'user_id':1,
+                        'interval_number':1,
+                        'interval_type':'minutes',
+                        'numbercall':1,
+                        'priority':5,
+                        'state':'code',
+                        'nextcall':date_plus-timedelta(hours=7),
+                        'doall':True
+                        })
+                    datay = {
+                    'id':sca.id,
+                    'hp_do':datax['hp_do'],
+                    'token':datax['token'],
+                    'do_name':datax['do_name'],
+                    'no_resi':datax['no_resi'],
+                    'date_do':datax['date_do'],
+                    'penerima':datax['penerima'],
+                    'ekspedisi':datax['ekspedisi']
+                    }
+                    sca.sudo().write({'code':'model.post_wa_api_delivered_in(%s)'%(datay)})
+            elif not response:
+                self.del_post_wa_api_delivered_in()
+                print("BIKIN ULANG CRON",response)
+                date_plus = fields.Datetime.now()+timedelta(minutes=60)
+                sca = self.env['ir.cron'].sudo().create({
+                    'name':'SEND WA DELIVERED DO IN %s'%datax['do_name'],
+                    'model_id':315,
+                    'user_id':1,
+                    'interval_number':1,
+                    'interval_type':'minutes',
+                    'numbercall':1,
+                    'priority':5,
+                    'state':'code',
+                    'nextcall':date_plus-timedelta(hours=7),
+                    'doall':True
+                    })
+                datay = {
+                'id':sca.id,
+                'hp_do':datax['hp_do'],
+                'token':datax['token'],
+                'do_name':datax['do_name'],
+                'no_resi':datax['no_resi'],
+                'date_do':datax['date_do'],
+                'penerima':datax['penerima'],
+                'ekspedisi':datax['ekspedisi']
+                }
+                sca.sudo().write({'code':'model.post_wa_api_delivered_in(%s)'%(datay)})
+
+    def text_api(self,do_name=None,hp_do=None,date_do=None,penerima=None,ekspedisi=None):
+        so_name = self.env['stock.picking'].sudo().search([('name','=',do_name)]).origin
+        all_do = self.env['sale.order'].sudo().search([('name','=',so_name)])
+        url_send_text = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_text')]).value
+        wa_token = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
+        tmp_msg = self.env['ir.config_parameter'].sudo().search([('key','=','template_pembelian')]).value
+        channel_id = self.env['ir.config_parameter'].sudo().search([('key','=','channel_id')]).value
+        url = url_send_text
+        payload = json.dumps({
+            "to_name": all_do.partner_id.name,
+            "to_number": hp_do,
+            "message_template_id":tmp_msg,
+            "channel_integration_id": channel_id,
+            "language": {
+            "code": "id"
+            },
+            "parameters": {
+            "body": [
+            {
+            "key": "1",
+            "value_text": all_do.partner_id.name,
+            "value": 'aa'
+            },
+            {
+            "key": "2",
+            "value_text": date_do,
+            "value": 'bb'
+            },
+            {
+            "key": "3",
+            "value_text": ', '.join([str(x.name) for x in all_do.picking_ids.filtered(lambda x:x.picking_type_id.code == 'outgoing')]),
+            "value": 'cc'            
+            },
+            {
+            "key": "4",
+            "value_text": penerima,
+            "value": 'dd'
+            },
+            {
+            "key": "5",
+            "value_text": ekspedisi,
+            "value": 'ee'
+            },
+            {
+            "key": "6",
+            "value_text": str("{:,.2f}".format(float(all_do.amount_total))),
+            "value": 'ff'
+            }
+            ]
+            }
+            })
+        headers = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer '+wa_token
+        }
+        response = requests.request("POST", url,headers=headers, data=payload)
+        stat_respon = json.loads(response.text)
+        return response
+
+        # //////////////////////////////////old funct/////////////////////////////
+        # so_name = self.env['stock.picking'].sudo().search([('name','=',do_name)]).origin
+        # all_do = self.env['sale.order'].sudo().search([('name','=',so_name)])
+        # text1 = """Dear *"""+all_do.partner_id.name+"""*\nTerimakasih atas pesanannya di *WUJUD UNGGUL*\nBarang pesanan Anda sudah dikirim pada tanggal *"""+date_do+"""* dengan nomor order """+'*'+', '.join([str(x.name) for x in all_do.picking_ids.filtered(lambda x:x.picking_type_id.code == 'outgoing')])+'*'+""", dan yang menerima adalah *"""+penerima+"""* pengirim an. *""" + ekspedisi+"""* """
+        # text2 = """, dengan nominal transaksi sebesar *Rp."""+str("{:,.2f}".format(float(all_do.amount_total)))+"""*"""
+        # text3 = """\nMohon pastikan barang pesanan anda sudah sesuai & transaksi dinyatakan sah dengan adanya TTD invoice."""
+        # text4 = """\nPertanyaan lebih lanjut dapat menghubungi nomor Customer Care kami :"""
+        # text5 = """\nHotline :  0807 1 337799 (office hour)"""
+        # text6 = """\nWA CS  :  082143123173 (office hour)"""
+        # text7 = """\n\nHormat Kami,"""
+        # text8 = """\nCV Wujud Unggul"""
+        # text9 = """\n*Pesan ini dikirim secara otomatis melalui sistem ERP wujud unggul dan mohon tidak membalas pesan ini*"""
+        # full_text = text1+text2+text3+text4+text5+text6+text7+text8+text9
+        # url_send_text = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_text')]).value
+        # wa_token = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
+        # tmp_msg = self.env['ir.config_parameter'].sudo().search([('key','=','template_pembelian')]).value
+        # url = url_send_text
+        # payload = json.dumps({
+        #     "nohp": hp_do,
+        #     "pesan": full_text,
+        #     "token": wa_token
+        #     })
+        # headers = {
+        # 'Content-Type': 'application/json'
+        # }
+        # response = requests.request("POST", url,headers=headers, data=payload)
+        # return response
+
+    def del_post_wa_api_delivered_in(self):
+        task = self.env['ir.cron'].sudo().search([('active', '=', False),('name', 'ilike', 'SEND WA DELIVERED DO IN')])
+        if task:
+            task.sudo().unlink()
+        else:
+            None
+
+class InhritAccountMove(models.Model):
+    _inherit = 'account.move'
+
+    def schedule_wa_api_tagihan(self,no_hp=None,customer=None,nm_inv=None,total=None,due_date=None):
+        print("JALANNNN schedule_wa_api_tagihan>>>>>>>>>>>>>>>>>>>>>>>>>>")
+        top_tagihan = self.env['ir.config_parameter'].sudo().search([('key','=','top_tagihan %s'
+            %self.invoice_payment_term_id.line_ids.filtered(lambda x:x.value=='balance').days)]).value
+        if top_tagihan:
+            print("ADA TOP", top_tagihan)
+            top = top_tagihan.split(',')
+            my_date = datetime.combine(due_date, datetime.min.time())
+            for x in tuple(top):
+                sca = self.env['ir.cron'].sudo().create({
+                    'name':'SEND TAGIHAN %s'%self.name,
+                    'model_id':240,
+                    'user_id':1,
+                    'interval_number':1,
+                    'interval_type':'days',
+                    'numbercall':1,
+                    'priority':5,
+                    'state':'code',
+                    'nextcall':my_date-timedelta(days=int(x)),
+                    'doall':True
+                    })
+                print("DUEEEE DATEEEE", due_date)
+                datax = {
+                'id':sca.id,
+                'no_hp':no_hp,
+                'customer':customer,
+                'nm_inv':nm_inv,
+                'total':total,
+                'due_date':due_date,
+                'nextcall':sca.nextcall
+                }
+                sca.write({'code':'model.post_wa_api_tagihan(%s)'%(datax)})
+
+
+    def post_wa_api_tagihan(self,datax=None):
+        if datax:
+            response = self.text_api_tagihan(datax['no_hp'],datax['customer'],datax['nm_inv'],datax['total'],datax['due_date'].strftime("%d/%m/%y"))
+            if response:
+                stat_respon = json.loads(response.text)
+                if 'success' in stat_respon['status']:
+                    print("OK TERKIRIM >>>>>>>>>>>>",stat_respon)
+                else:
+                    print("MAAF TIDAK TERKIRIM >>>>>>>>>>>>>>>>>>")
+                    self.del_post_wa_api_tagihan()
+                    sca = self.env['ir.cron'].sudo().create({
+                        'name':'SEND TAGIHAN %s'%datax['nm_inv'],
+                        'model_id':240,
+                        'user_id':1,
+                        'interval_number':1,
+                        'interval_type':'days',
+                        'numbercall':1,
+                        'priority':5,
+                        'state':'code',
+                        'nextcall':datax['nextcall']+timedelta(minutes=5),
+                        'doall':True
+                        })
+                    datay = {
+                    'id':sca.id,
+                    'no_hp':datax['no_hp'],
+                    'customer':datax['customer'],
+                    'nm_inv':datax['nm_inv'],
+                    'total':datax['total'],
+                    'due_date':datax['due_date'],
+                    'nextcall':datax['nextcall']
+                    }
+                    sca.write({'code':'model.post_wa_api_tagihan(%s)'%(datay)})
+            elif not response:
+                self.del_post_wa_api_tagihan()
+                print("BIKIN ULANG CRON",response)
+                sca = self.env['ir.cron'].sudo().create({
+                    'name':'SEND TAGIHAN %s'%datax['nm_inv'],
+                    'model_id':240,
+                    'user_id':1,
+                    'interval_number':1,
+                    'interval_type':'days',
+                    'numbercall':1,
+                    'priority':5,
+                    'state':'code',
+                    'nextcall':datax['nextcall']+timedelta(minutes=5),
+                    'doall':True
+                    })
+                datay = {
+                    'id':sca.id,
+                    'no_hp':datax['no_hp'],
+                    'customer':datax['customer'],
+                    'nm_inv':datax['nm_inv'],
+                    'total':datax['total'],
+                    'due_date':datax['due_date'],
+                    'nextcall':datax['nextcall']
+                    }
+                sca.write({'code':'model.post_wa_api_tagihan(%s)'%(datay)})
+
+    def text_api_tagihan(self,no_hp=None,customer=None,nm_inv=None,total=None,due_date=None):
+        url_send_text = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_text')]).value
+        wa_token = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
+        tmp_msg = self.env['ir.config_parameter'].sudo().search([('key','=','template_tagihan')]).value
+        channel_id = self.env['ir.config_parameter'].sudo().search([('key','=','channel_id_finance')]).value
+        url = url_send_text
+        payload = json.dumps({
+            "to_name": customer,
+            "to_number": no_hp,
+            "message_template_id":tmp_msg,
+            "channel_integration_id": channel_id,
+            "language": {
+            "code": "id"
+            },
+            "parameters": {
+            "body": [
+            {
+            "key": "1",
+            "value_text": customer,
+            "value": 'aa'
+            },
+            {
+            "key": "2",
+            "value_text": nm_inv,
+            "value": 'bb'
+            },
+            {
+            "key": "3",
+            "value_text": str("{:,.2f}".format(float(total))),
+            "value": 'cc'            
+            },
+            {
+            "key": "4",
+            "value_text": due_date,
+            "value": 'dd'
+            }
+            ]
+            }
+            })
+        headers = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer '+wa_token
+        }
+        response = requests.request("POST", url,headers=headers, data=payload)
+        stat_respon = json.loads(response.text)
+        return response
+
+    def del_post_wa_api_tagihan(self):
+        task = self.env['ir.cron'].sudo().search([('active', '=', False),('name', 'ilike', 'SEND TAGIHAN')])
+        if task:
+            task.sudo().unlink()
+        else:
+            None
