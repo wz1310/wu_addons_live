@@ -265,7 +265,7 @@ class WuInheritStockPicking(models.Model):
                         nrs_data['nrs_installment'] = self.sale_id.nrs_installment
                         move.write(nrs_data)
                         move.action_post()
-                    moves.schedule_wa_api_tagihan(moves.partner_id.phone,moves.partner_id.name,moves.name,moves.amount_total,moves.invoice_date_due)
+                    moves.schedule_wa_api_tagihan(moves.partner_id.phone,moves.partner_id.name,moves.name,moves.amount_total,moves.invoice_date_due,moves.id)
             # print("ACTION DONE : ", self.env.context.get('cancel_backorder'))
             # print("Name Reference : ", self.name)
             # print("Sale ID : ", self.sale_id)
@@ -712,7 +712,7 @@ class WuInheritStockPicking(models.Model):
 class InhritAccountMove(models.Model):
     _inherit = 'account.move'
 
-    def schedule_wa_api_tagihan(self,no_hp=None,customer=None,nm_inv=None,total=None,due_date=None):
+    def schedule_wa_api_tagihan(self,no_hp=None,customer=None,nm_inv=None,total=None,due_date=None,id_move=None):
         print("JALANNNN schedule_wa_api_tagihan>>>>>>>>>>>>>>>>>>>>>>>>>>")
         top_tagihan = self.env['ir.config_parameter'].sudo().search([('key','=','top_tagihan %s'
             %self.invoice_payment_term_id.line_ids.filtered(lambda x:x.value=='balance').days)]).value
@@ -741,14 +741,16 @@ class InhritAccountMove(models.Model):
                 'nm_inv':nm_inv,
                 'total':total,
                 'due_date':due_date,
-                'nextcall':sca.nextcall
+                'nextcall':sca.nextcall,
+                'id_move':id_move
                 }
                 sca.write({'code':'model.post_wa_api_tagihan(%s)'%(datax)})
 
 
     def post_wa_api_tagihan(self,datax=None):
-        if datax:
-            response = self.text_api_tagihan(datax['no_hp'],datax['customer'],datax['nm_inv'],datax['total'],datax['due_date'].strftime("%d/%m/%y"))
+        state_move = self.env['account.move'].sudo().search([('id','=',datax['id_move'])]).invoice_payment_state
+        if datax and state_move != 'paid':
+            response = self.text_api_tagihan(datax['no_hp'],datax['customer'],datax['nm_inv'],datax['total'],datax['due_date'].strftime("%d/%m/%y"),datax['id_move'])
             if response:
                 stat_respon = json.loads(response.text)
                 if 'success' in stat_respon['status']:
@@ -775,7 +777,8 @@ class InhritAccountMove(models.Model):
                     'nm_inv':datax['nm_inv'],
                     'total':datax['total'],
                     'due_date':datax['due_date'],
-                    'nextcall':datax['nextcall']
+                    'nextcall':datax['nextcall'],
+                    'id_move':id_move
                     }
                     sca.write({'code':'model.post_wa_api_tagihan(%s)'%(datay)})
             elif not response:
@@ -800,11 +803,13 @@ class InhritAccountMove(models.Model):
                     'nm_inv':datax['nm_inv'],
                     'total':datax['total'],
                     'due_date':datax['due_date'],
-                    'nextcall':datax['nextcall']
+                    'nextcall':datax['nextcall'],
+                    'id_move':id_move
                     }
                 sca.write({'code':'model.post_wa_api_tagihan(%s)'%(datay)})
 
-    def text_api_tagihan(self,no_hp=None,customer=None,nm_inv=None,total=None,due_date=None):
+    def text_api_tagihan(self,no_hp=None,customer=None,nm_inv=None,total=None,due_date=None,id_move=None):
+        amount_due = self.env['account.move'].sudo().search([('id','=',id_move)]).amount_residual
         url_send_text = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_text')]).value
         wa_token = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
         tmp_msg = self.env['ir.config_parameter'].sudo().search([('key','=','template_tagihan')]).value
@@ -832,7 +837,7 @@ class InhritAccountMove(models.Model):
             },
             {
             "key": "3",
-            "value_text": str("{:,.2f}".format(float(total))),
+            "value_text": str("{:,.2f}".format(float(amount_due))),
             "value": 'cc'            
             },
             {
