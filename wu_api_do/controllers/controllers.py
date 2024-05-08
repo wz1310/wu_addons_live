@@ -424,7 +424,7 @@ class WuInheritStockPicking(models.Model):
                     },
                     {
                     "key": "3",
-                    "value_text":', '.join([str(x.name) for x in all_do.picking_ids.filtered(lambda x:x.picking_type_id.code == 'outgoing')]),
+                    "value_text":', '.join([str(x.name) for x in all_do.picking_ids.filtered(lambda x:x.picking_type_id.code == 'outgoing' and x.state == 'done')]),
                     "value": "cc"
                     },
                     # {
@@ -645,7 +645,7 @@ class WuInheritStockPicking(models.Model):
             },
             {
             "key": "3",
-            "value_text": ', '.join([str(x.name) for x in all_do.picking_ids.filtered(lambda x:x.picking_type_id.code == 'outgoing')]),
+            "value_text": ', '.join([str(x.name) for x in all_do.picking_ids.filtered(lambda x:x.picking_type_id.code == 'outgoing' and x.state == 'done')]),
             "value": 'cc'            
             },
             {
