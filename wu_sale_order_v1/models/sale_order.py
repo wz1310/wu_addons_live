@@ -15,6 +15,14 @@ class SaleOrderv1(models.Model):
 
     down_pay = fields.Float(string="Down Payment")
     stat_download = fields.Boolean(default=False, copy=False)
+    customer_state = fields.Char()
+    customer_city = fields.Char()
+
+    @api.onchange('partner_id')
+    def onchange_partner_id_state(self):
+        for x in self:
+            x.customer_state = x.partner_id.state_id.name
+            x.customer_city = x.partner_id.customer_city
 
     def set_download(self):
         self.stat_download = True

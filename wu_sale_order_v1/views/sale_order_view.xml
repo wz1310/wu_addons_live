@@ -8,7 +8,23 @@
     <xpath expr="//field[@name='payment_term_id']" position="after">
       <field name="down_pay"/>
       <field name="stat_download" invisible="1"/>
+      <field name="customer_state" invisible="1"/>
+      <field name="customer_city" invisible="1"/>
       <button string="OPEN PDF" type="object" name="action_wizard_commit" class="oe_highlight" invisible="1"/>
+    </xpath>
+
+  </field>
+  </record>
+
+  <record model="ir.ui.view" id="inherited_view_order_sale_tree">
+    <field name="name">Inherited View Order Sale Tree</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_quotation_tree_with_onboarding" />
+    <field name="arch" type="xml">
+
+    <xpath expr="//field[@name='partner_id']" position="after">
+      <field name="customer_state"/>
+      <field name="customer_city"/>
     </xpath>
 
   </field>
