@@ -22,7 +22,7 @@ class SaleOrderv1(models.Model):
     def onchange_partner_id_state(self):
         for x in self:
             x.customer_state = x.partner_id.state_id.name
-            x.customer_city = x.partner_id.customer_city
+            x.customer_city = x.partner_id.city
 
     def set_download(self):
         self.stat_download = True
