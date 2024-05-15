@@ -11,6 +11,39 @@
               <data>
                 <xpath expr="//field[@name='location_id']" position="after">
                        <field name="checker" widget="many2many_tags"/>
+                       <field name="was_cek" invisible="1"/>
+                </xpath>
+                <xpath expr="//form/sheet/div[hasclass('oe_button_box')]" position="after">
+                    <widget name="web_ribbon" text="Checked" bg_color="bg-success"
+                        attrs="{'invisible': [('was_cek','=',False)]}"/>
+                    </xpath>
+                  <xpath expr="//field[@name='move_line_ids']" position="inside">
+                    <tree decoration-muted="state == 'cancel'" decoration-danger="(state not in ('cancel','done'))" string="Move Lines" default_order="date">
+                        <field name="date"/>
+                        <field name="reference" string="Reference" invisible="context.get('no_reference', False)"/>
+                        <field name="product_id"/>
+                        <field name="lot_id" groups="stock.group_production_lot"/>
+                        <field name="location_id"/>
+                        <field name="location_dest_id"/>
+                        <field name="qty_done" string="Quantity Done"/>
+                        <field name="qty_cek"/>
+                        <field name="product_uom_id" options="{'no_open': True, 'no_create': True}" string="Unit of Measure" groups="uom.group_uom"/>
+                        <field name="state"/>
+                        <field name="company_id" groups="base.group_multi_company" force_save="1"/>
+                    </tree>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+        <record id="inhers_moveline_form" model="ir.ui.view">
+            <field name="name">inhers.moveline.form.view</field>
+            <field name="model">stock.move.line</field>
+            <field name="inherit_id" ref="stock.view_move_line_form"/>
+            <field name="arch" type="xml">
+              <data>
+                <xpath expr="//field[@name='qty_done']" position="after">
+                       <field name="qty_cek" invisible="1"/>
                 </xpath>
             </data>
         </field>
@@ -49,5 +82,35 @@
         parent="stock.menu_warehouse_config"
         sequence="6"
         action="ceker_action"/>
+
+
+        <!-- ///////////////////////product_checked////////////////////////////// -->
+
+    <record id="view_product_checked_tree" model="ir.ui.view">
+        <field name="name">wu.product.checked.tree</field>
+        <field name="model">wu.product.checked</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" string="Product Checked">
+                <field name="date" string="Date of checked"/>
+                <field name="do_number"/>
+                <field name="product"/>
+                <field name="bcd"/>
+            </tree>
+      </field>
+    </record>
+
+
+    <record model="ir.actions.act_window" id="product_checked_action">
+        <field name="name">Master Product Checked</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">wu.product.checked</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <menuitem
+        id="menu_wu_product_checked"
+        parent="stock.menu_warehouse_config"
+        sequence="6"
+        action="product_checked_action"/>
 
 </odoo>
