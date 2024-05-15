@@ -28,28 +28,78 @@ class Wuchecker(models.Model):
             data = False
         return data
 
+
+class Wuchecked(models.Model):
+    _name = 'wu.product.checked'
+    _description = 'Product Checked'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+
+    date = fields.Date(string="Date")
+    product = fields.Many2one('product.product')
+    bcd = fields.Char(related='product.barcode')
+    do_number = fields.Many2one('stock.picking')
+
+
+
 class inherits_sp(models.Model):
     _inherit = 'stock.picking'
     
     checker = fields.Many2many('wu.checker',string='Checker')
+    was_cek = fields.Boolean()
+
+    def button_nvalidate(self):
+        if self.was_cek == True:
+            raise UserError(_("This record was checked"))
+        for x in self.move_line_ids:
+            if x.qty_cek != x.move_id.product_uom_qty:
+                view = self.env.ref('stock.view_overprocessed_transfer')
+                # wiz = self.env['stock.overprocessed.transfer'].create({'picking_id': x.id})
+                return {
+                    'type': 'ir.actions.act_window',
+                    'view_mode': 'form',
+                    'res_model': 'stock.overprocessed.transfer',
+                    'views': [(view.id, 'form')],
+                    'view_id': view.id,
+                    'target': 'new',
+                    # 'res_id': wiz.id,
+                    'context': self.env.context,
+                }
+
+
+    def change_was_cek(self):
+        print("CEKKKKKK")
+        for x in self.move_line_ids:
+            for y in range(int(x.qty_cek)):
+                self.env['wu.product.checked'].create({
+                    'date':fields.Datetime.now().date(),
+                    'product':x.product_id.id,
+                    'do_number':self.id,
+                    })
+        self.was_cek = True
+
 
     def hst_val(self,user):
+        print("HST")
         msgs = []
         msgs.append("%s has validated this record" %(user,))
         self.message_post(body=msgs[0])
 
     def cek_moreqty(self):
+        print("CEK MOREEEEEEEEE QTY")
         for x in self.move_line_ids_without_package:
-            if x.qty_done > x.product_uom_qty:
+            if x.qty_cek > x.move_id.product_uom_qty:
+                print("============>",x.product_uom_qty)
                 # print("LEBIH BESAR===============",x.qty_done,x.product_uom_qty)
-                x.qty_done = 0
+                x.qty_cek = 0
                 # raise UserError(_("QTY MOREEEE"))
 
 class inherits_sml(models.Model):
     _inherit = 'stock.move.line'
 
+    qty_cek = fields.Float()
+
     def update_qtydone(self,qty_d):
-        self.qty_done = self.qty_done + 1
+        self.qty_cek = self.qty_cek + 1
 
 
 # class inherits_over_qty(models.TransientModel):
