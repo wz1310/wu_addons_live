@@ -574,7 +574,6 @@ var PickingClientAction = ClientAction.extend({
     },
 
     _onFree: function () {
-        ev.stopPropagation();
         var self = this;
         self._rpc({
             'model': self.actionParams.model,
