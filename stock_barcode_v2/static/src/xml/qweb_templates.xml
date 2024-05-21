@@ -66,7 +66,7 @@
                 <span t-if="model == 'stock.picking'" class="o_barcode_locations">
                     <div class="d-inline-block font-weight-bold text-right">
                         <span t-if="mode !== 'receipt'" class="o_barcode_location_label">From: </span> <span t-if="mode !== 'receipt'" class="o_barcode_summary_location_src" t-esc="locationName"/>
-                        <span t-if="mode !== 'delivery'" class="o_barcode_location_label">To: </span> <span t-if="mode !== 'delivery'" class="o_barcode_summary_location_dest" t-esc="locationDestName"/>
+                        <!-- <span t-if="mode !== 'delivery'" class="o_barcode_location_label">To: </span> <span t-if="mode !== 'delivery'" class="o_barcode_summary_location_dest" t-esc="locationDestName"/> -->
                     </div>
                 </span>
                 <span t-if="model == 'stock.inventory'" class="o_barcode_locations">
@@ -75,6 +75,9 @@
                 <t t-if="nbPages">
                     <span class="o_barcode_move_number font-weight-bold"><t t-esc="pageIndex"></t>/<t t-esc="nbPages"></t></span>
                 </t>
+                <span>
+                    <button class="btn btn-secondary text-uppercase o_free fa fa-refresh"></button>
+                </span>
             </div>
         </div>
     </t>

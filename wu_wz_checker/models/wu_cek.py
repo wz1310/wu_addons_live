@@ -47,6 +47,22 @@ class inherits_sp(models.Model):
     checker = fields.Many2many('wu.checker',string='Checker')
     was_cek = fields.Boolean()
 
+    def check_free(self):
+        duplicates = []
+        lis = [x.product_id.id for x in self.move_line_ids]
+        uniqueList = []
+        duplicateList = []
+        for i in lis:
+            if i not in uniqueList:
+                uniqueList.append(i)
+            elif i not in duplicateList:
+                duplicateList.append(i)
+        if len(duplicateList) > 0:
+            total = sum([x.qty_cek for x in self.move_line_ids.filtered(lambda x:x.product_id.id in duplicateList)])
+            for x in self.move_line_ids.filtered(lambda x:x.product_id.id in duplicateList and x.qty_cek == 0):
+                if total > 0:
+                    x.qty_cek = 1
+
     def button_nvalidate(self):
         if self.was_cek == True:
             raise UserError(_("This record was checked"))

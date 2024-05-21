@@ -16,6 +16,7 @@ var LinesWidget = Widget.extend({
         'click .o_next_page': '_onClickNextPage',
         'click .o_previous_page': '_onClickPreviousPage',
         'click .o_put_in_pack': '_onPutInPack',
+        'click .o_free': '_onFree',
     },
 
     init: function (parent, page, pageIndex, nbPages) {
@@ -488,6 +489,11 @@ var LinesWidget = Widget.extend({
      _onClickValidatePage: function (ev) {
         ev.stopPropagation();
         this.trigger_up('validate');
+    },
+
+     _onFree: function (ev) {
+        ev.stopPropagation();
+        this.trigger_up('free');
     },
 
     /**

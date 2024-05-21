@@ -15,6 +15,7 @@ var PickingClientAction = ClientAction.extend({
         'picking_print_barcodes_pdf': '_onPrintBarcodesPdf',
         'picking_scrap': '_onScrap',
         'validate': '_onValidate',
+        'free': '_onFree',
         'cancel': '_onCancel',
         'put_in_pack': '_onPutInPack',
         'open_package': '_onOpenPackage',
@@ -570,6 +571,18 @@ var PickingClientAction = ClientAction.extend({
     _onValidate: function (ev) {
         ev.stopPropagation();
         this._validate();
+    },
+
+    _onFree: function () {
+        ev.stopPropagation();
+        var self = this;
+        self._rpc({
+            'model': self.actionParams.model,
+            'method': 'check_free',
+            'args': [[self.actionParams.pickingId]],
+        }).then(function () {
+            self.trigger_up('reload');
+        });
     },
 
     /**
