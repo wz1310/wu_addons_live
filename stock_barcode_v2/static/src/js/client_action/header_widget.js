@@ -60,6 +60,7 @@ var HeaderWidget = Widget.extend({
     _onClickExit: function (ev) {
         ev.stopPropagation();
         this.trigger_up('history_back');
+        this.trigger_up('reload');
     },
 
     /**
