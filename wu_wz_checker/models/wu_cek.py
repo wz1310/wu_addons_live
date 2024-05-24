@@ -86,11 +86,20 @@ class inherits_sp(models.Model):
         print("CEKKKKKK")
         for x in self.move_line_ids:
             for y in range(int(x.qty_cek)):
-                self.env['wu.product.checked'].create({
-                    'date':fields.Datetime.now().date(),
-                    'product':x.product_id.id,
-                    'do_number':self.id,
-                    })
+                self.env.cr.execute("""INSERT INTO 
+                    wu_product_checked("date","create_uid","create_date","product","do_number")
+                    VALUES(%s,%s,%s,%s,%s)""",(
+                        x.date,
+                        self.env.user.id,
+                        fields.Datetime.now(),
+                        x.product_id.id,
+                        self.id
+                        ))
+                # self.env['wu.product.checked'].create({
+                #     'date':fields.Datetime.now().date(),
+                #     'product':x.product_id.id,
+                #     'do_number':self.id,
+                #     })
         self.was_cek = True
 
 
