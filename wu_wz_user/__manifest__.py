@@ -4,7 +4,7 @@
     'version': '0.0.1',
     'author': 'Wiza',
     'description': """Inherit User""",
-    'depends': ['contacts'],
+    'depends': ['contacts','sale'],
     'data': [
         'views/user_view.xml'
     ],
