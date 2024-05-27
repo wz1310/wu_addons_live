@@ -17,10 +17,11 @@ class inherit_sp(models.Model):
 
 class inherit_so_usr(models.Model):
     _inherit = 'sale.order'
-    
-    @api.onchange('warehouse_id')
-    def _onchange_wh_id(self):
-    	for x in self:
+
+    @api.onchange('company_id')
+    def _onchange_company_id(self):
+    	if self.company_id:
     		if len(self.env.user.warehouse_ids)>0:
-    			if x.warehouse_id.id not in self.env.user.warehouse_ids.ids:
-    				raise UserError(_("You can not use this warehuse .."))
+    			return {'domain': {'warehouse_id': [('id', 'in', self.env.user.warehouse_ids.ids)]}}
+    		warehouse_id = self.env['ir.default'].get_model_defaults('sale.order').get('warehouse_id')
+    		self.warehouse_id = warehouse_id or self.env['stock.warehouse'].search([('company_id', '=', self.company_id.id)], limit=1)
