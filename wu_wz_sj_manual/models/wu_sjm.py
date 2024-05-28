@@ -124,6 +124,8 @@ class SJManual(models.Model):
     def button_done(self):
         new_so = self.env['sale.order'].sudo().create({
             'partner_id':self.partner_id.id,
+            'customer_state':self.partner_id.state_id.name,
+            'customer_city':self.partner_id.city,
             'no_sj_manual':self.id,
             'warehouse_id':self.warehouse_id.id
             })
