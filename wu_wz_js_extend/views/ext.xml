@@ -1,0 +1,34 @@
+<odoo>
+
+    <template id="assets_backend" name="notif_customs" inherit_id="web.assets_backend"> 
+           <xpath expr="." position="inside"> 
+               <script type="text/javascript" src="/wu_wz_js_extend/static/src/js/custom_notif.js"></script>
+           </xpath>
+    </template>
+
+    <record id="view_restric_tree" model="ir.ui.view">
+        <field name="name">wu.restric.tree</field>
+        <field name="model">wu.restric</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" string="Master Checker">
+                <field name="name"/>
+                <field name="menu_id"/>
+            </tree>
+      </field>
+    </record>
+
+
+    <record model="ir.actions.act_window" id="restric_action">
+        <field name="name">Master Restric</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">wu.restric</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <menuitem
+        id="menu_wu_restric"
+        parent="base.menu_custom"
+        sequence="200"
+        action="restric_action"/>
+
+</odoo>
