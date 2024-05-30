@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<data>
+
+<template id="template_aged_receivable_custom" inherit_id="account_reports.main_template" primary="True">
+    <xpath expr="//table" position="attributes">
+        <attribute name="class">o_account_reports_table table-striped table-hover</attribute>
+    </xpath>
+</template>
+
+<record id="action_account_report_ar_custom" model="ir.actions.client">
+    <field name="name">Aged Receivable Custom</field>
+    <field name="tag">account_report</field>
+    <field name="context" eval="{'model': 'account.aged.receivable.custom'}" />
+</record>
+
+<menuitem id="menu_action_account_report_aged_receivable_custom" name="Aged Receivable Custom" action="action_account_report_ar_custom" parent="account_reports.account_reports_partners_reports_menu"/>
+
+<!-- Aged partner balance templates -->
+<template id="template_aged_receivable_custom_line_report" inherit_id="account_reports.line_template" primary="True">
+    <xpath expr="//span[hasclass('o_account_reports_caret_icon')]" position="before">
+        <t t-if="line.get('trust') == 'good'">
+            <span class="fa fa-circle color-green trust-partner" role="img" aria-label="Balance is good" title="Balance is good"></span>
+        </t>
+        <t t-if="line.get('trust') == 'bad'">
+            <span class="fa fa-circle color-red trust-partner" role="img" aria-label="Balance is bad" title="Balance is bad"></span>
+        </t>
+        <t t-if="line.get('trust') == 'normal'">
+            <span class="fa fa-circle color-transparent trust-partner" role="img" aria-label="Balance is normal" title="Balance is normal"></span>
+        </t>
+    </xpath>
+    <xpath expr="//*[hasclass('dropdown-menu')]" position="inside">
+        <a role="menuitem" tabindex="-1" t-att-data-id="line['id']" t-att-parent-id="line['parent_id']" class="o_change_expected_date dropdown-item">Change expected payment date</a>
+    </xpath>
+</template>
+
+<template id="template_aged_partner_balance_report" inherit_id="account_reports.main_template" primary="True">
+    <xpath expr="//table" position="attributes">
+        <attribute name="class">o_account_reports_table table-striped table-hover</attribute>
+    </xpath>
+</template>
+
+<!-- Business Statements Aged receivable templates  -->
+ <template id="line_template_aged_receivable_report" inherit_id="template_aged_receivable_custom_line_report" primary="True">
+     <xpath expr="//span[hasclass('account_report_line_name')]" position="inside">
+        &amp;nbsp;<a t-if="'partner_id' in line and line.get('unfolded')" t-att-data-partner_id="line.get('partner_id')" action="action_partner_reconcile" class="no_print oe_link_reports">Reconcile</a>
+     </xpath>
+ </template>
+
+ <!-- Business Statements Aged Payable templates -->
+ <template id="line_template_aged_payable_report" inherit_id="template_aged_receivable_custom_line_report" primary="True">
+     <xpath expr="//span[hasclass('account_report_line_name')]" position="inside">
+        &amp;nbsp;<a t-if="'partner_id' in line and line.get('unfolded')" t-att-data-partner_id="line.get('partner_id')" action="action_partner_reconcile" class="no_print oe_link_reports">Reconcile</a>
+     </xpath>
+ </template>
+
+</data>
+</odoo>
