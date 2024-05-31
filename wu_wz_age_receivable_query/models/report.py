@@ -69,8 +69,8 @@ class report_account_aged_partner(models.AbstractModel):
         if line_id and 'partner_' in line_id:
             # we only want to fetch data about this partner because we are expanding a line
             partner_id_str = line_id.split('_')[1]
-            partners = "AND aml.partner_id = %s"%str(partner_id_str)
-        results, total, amls = self.env['report.account.report_agedpartnerbalance'].with_context(**context)._get_partner_move_lines(account_types, self._context['date_to'], 'posted', 30)
+            partners = "AND aml.partner_id = %s"%str(partner_id_str) if partner_id_str.isnumeric() else "AND aml.partner_id IS NULL"
+        # results, total, amls = self.env['report.account.report_agedpartnerbalance'].with_context(**context)._get_partner_move_lines(account_types, self._context['date_to'], 'posted', 30)
         query = """SELECT query.partner_id AS "partner_id",query.name,sum(query."direction")AS "direction",SUM(query."4")AS"4",
         sum(query."3") AS "3",sum(query."2") AS "2",sum(query."1") AS "1",
         sum(query."0") AS "0", SUM("direction"+"4"+"3"+"2"+"1"+"0") AS "total"
