@@ -35,11 +35,11 @@ class report_account_aged_partner(models.AbstractModel):
     def _get_templates(self):
         templates = super(report_account_aged_partner, self)._get_templates()
         templates['main_template'] = 'wu_wz_age_receivable_query.template_aged_receivable_custom'
-        try:
-            self.env['ir.ui.view'].get_view_id('wu_wz_age_receivable_query.template_aged_receivable_custom_line_report')
-            templates['line_template'] = 'wu_wz_age_receivable_query.template_aged_receivable_custom_line_report'
-        except ValueError:
-            pass
+        # try:
+        #     self.env['ir.ui.view'].get_view_id('wu_wz_age_receivable_query.template_aged_receivable_custom_line_report')
+        #     templates['line_template'] = 'wu_wz_age_receivable_query.template_aged_receivable_custom_line_report'
+        # except ValueError:
+        #     pass
         return templates
 
     @api.model
@@ -47,14 +47,12 @@ class report_account_aged_partner(models.AbstractModel):
         m_comp = None
         coa = None
         partners = None
-        # print("AKUNNN",str(tuple(x for x in options['partner_ids'])))
         if len(options['partner_ids'])>1:
             partners = "AND aml.partner_id in %s"%str(tuple(x for x in options['partner_ids']))
         elif len(options['partner_ids'])==1:
             partners = "AND aml.partner_id = %s"%str(options['partner_ids'][0])
         else:
             partners = "-- AND aml.partner_id = aml.partner_id"
-            # print("PARRRRRRRR", partners)
         if len(tuple(self.env.context['allowed_company_ids']))>1:
             m_comp = "aml.company_id in %s" % str(tuple(self.env.context['allowed_company_ids']))
             coa = "aml.account_id in (11,172)"
@@ -67,17 +65,12 @@ class report_account_aged_partner(models.AbstractModel):
         sign = -1.0 if self.env.context.get('aged_balance') else 1.0
         lines = []
         account_types = [self.env.context.get('account_type')]
-        # print("AKUNNN",options['partner_ids'])
         context = {'include_nullified_amount': True}
-        # if line_id and 'partner_' in line_id:
-        #     # we only want to fetch data about this partner because we are expanding a line
-        #     partner_id_str = line_id.split('_')[1]
-        #     if partner_id_str.isnumeric():
-        #         partner_id = self.env['res.partner'].browse(int(partner_id_str))
-        #     else:
-        #         partner_id = False
-        #     context.update(partner_ids=partner_id)
-        # results, total, amls = self.env['report.account.report_agedpartnerbalance'].with_context(**context)._get_partner_move_lines(account_types, self._context['date_to'], 'posted', 30)
+        if line_id and 'partner_' in line_id:
+            # we only want to fetch data about this partner because we are expanding a line
+            partner_id_str = line_id.split('_')[1]
+            partners = "AND aml.partner_id = %s"%str(partner_id_str)
+        results, total, amls = self.env['report.account.report_agedpartnerbalance'].with_context(**context)._get_partner_move_lines(account_types, self._context['date_to'], 'posted', 30)
         query = """SELECT query.partner_id AS "partner_id",query.name,sum(query."direction")AS "direction",SUM(query."4")AS"4",
         sum(query."3") AS "3",sum(query."2") AS "2",sum(query."1") AS "1",
         sum(query."0") AS "0", SUM("direction"+"4"+"3"+"2"+"1"+"0") AS "total"
@@ -149,7 +142,6 @@ class report_account_aged_partner(models.AbstractModel):
             str(self._context['date_to']),
             ))
         results= cr.dictfetchall()
-        # print("++++++++++++++++++++++++++>>>>>>",results[0])
 
         total = [
         sum([x['direction'] for x in results]),
@@ -160,9 +152,7 @@ class report_account_aged_partner(models.AbstractModel):
         sum([x['0'] for x in results]),
         sum([x['total'] for x in results])
         ]
-        # print(total)
         for values in results:
-            # print("VALEEEEEE",values['partner_id'])
             vals = {
                 'id': 'partner_%s' % (values['partner_id'],),
                 'name': values['name'],
@@ -178,35 +168,138 @@ class report_account_aged_partner(models.AbstractModel):
             }
             lines.append(vals)
             if 'partner_%s' % (values['partner_id'],) in options.get('unfolded_lines'):
-                for line in values['partner_id']:
+                m_partner = "a.partner_id =%s" % str(values['partner_id'])
+                if values['partner_id'] == None:
+                    m_partner = "a.partner_id IS NULL"
+                qry = """
+                WITH a AS(SELECT CASE WHEN rp.id IS NOT NULL
+                THEN rp.id ELSE (SELECT rps.id FROM res_partner rps WHERE rps.id = am.partner_id) END AS "partner_id",
+                CASE WHEN rp.name IS NOT NULL
+                THEN rp.name ELSE (SELECT rps.name FROM res_partner rps WHERE rps.id = am.partner_id) END AS "name",
+                am.invoice_date_due,
+                aml.payment_id AS "aml.payment_id",
+                aml.ref AS "aml.ref",
+                am.id AS "am.id",
+                aml.name AS "aml.name",
+                aa.name AS "aml.account_id.display_name",
+                aml.move_name AS "aml.move_id.name",
+                aml.id AS "aml.id",
+                aml.date AS "aml.date",
+                aj.code AS "aml.journal_id.code",
+                aml.date_maturity AS "aml.date_maturity",
+                am.type AS "aml.move_id.type",
+                am.journal_id AS "aml.move_id.journal_id.id",
+                CASE WHEN aml.date_maturity >= %s::DATE
+                OR aml.date >= %s::DATE AND aml.date_maturity IS NULL
+                THEN aml.amount_residual ELSE 0 END AS "direction",
+                CASE WHEN aml.date_maturity BETWEEN (%s::DATE - INTERVAL '30 day')::DATE AND (%s::DATE - INTERVAL '1day')::DATE
+                OR aml.date BETWEEN (%s::DATE - INTERVAL '30 day')::DATE AND (%s::DATE - INTERVAL '1day')::DATE
+                AND aml.date_maturity IS NULL
+                THEN aml.amount_residual ELSE 0 END AS "4",
+                CASE WHEN aml.date_maturity BETWEEN (%s::DATE - INTERVAL '60 day')::DATE AND (%s::DATE - INTERVAL '31day')::DATE
+                OR aml.date BETWEEN (%s::DATE - INTERVAL '60 day')::DATE AND (%s::DATE - INTERVAL '31day')::DATE
+                AND aml.date_maturity IS NULL
+                THEN aml.amount_residual ELSE 0 END AS "3",
+                CASE WHEN aml.date_maturity BETWEEN (%s::DATE - INTERVAL '90 day')::DATE AND (%s::DATE - INTERVAL '61day')::DATE
+                OR aml.date BETWEEN (%s::DATE - INTERVAL '90 day')::DATE AND (%s::DATE - INTERVAL '61day')::DATE
+                AND aml.date_maturity IS NULL
+                THEN aml.amount_residual ELSE 0 END AS "2",
+                CASE WHEN aml.date_maturity BETWEEN (%s::DATE - INTERVAL '120 day')::DATE AND (%s::DATE - INTERVAL '91day')::DATE
+                OR aml.date BETWEEN (%s::DATE - INTERVAL '120 day')::DATE AND (%s::DATE - INTERVAL '91day')::DATE
+                AND aml.date_maturity IS NULL
+                THEN aml.amount_residual ELSE 0 END AS "1",
+                CASE WHEN aml.date_maturity < (%s::DATE - INTERVAL '120 day')::DATE
+                OR aml.date < (%s::DATE - INTERVAL '120 day')::DATE
+                AND aml.date_maturity IS NULL
+                THEN aml.amount_residual ELSE 0 END AS "0",
+                aml.amount_residual FROM account_move_line aml
+                LEFT JOIN account_journal aj ON aml.journal_id = aj.id
+                LEFT JOIN account_move am ON am.id = aml.move_id
+                LEFT JOIN res_partner rp ON rp.id = aml.partner_id
+                LEFT JOIN account_account aa ON aa.id = aml.account_id
+                LEFT JOIN account_account_type aat ON aat.id = aa.user_type_id
+                WHERE """+coa+"""
+                AND """+m_comp+"""
+                AND am.state ='posted'
+                AND aml.reconciled = 'f'
+                ORDER BY rp.name)SELECT
+                a."aml.payment_id",
+                a."am.id",
+                a."aml.id",
+                a."aml.move_id.name",
+                a."aml.date_maturity",
+                a."aml.date",
+                a."aml.journal_id.code",
+                a."aml.account_id.display_name",
+                a."direction",
+                a."4",
+                a."3",
+                a."2",
+                a."1",
+                a."0",
+                a."aml.move_id.type",
+                a."aml.move_id.journal_id.id",
+                a."aml.name",
+                a."aml.ref",
+                a."partner_id",
+                a."aml.move_id.name"
+                FROM a
+                WHERE """+m_partner+""""""
+                cd= self.env.cr
+                cd.execute(qry,(
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    str(self._context['date_to']),
+                    ))
+                resultx= cd.dictfetchall()
+                # for line in values['partner_id']:
+                for line in resultx:
+                    print("LINE_ID",line_id)
                     # aml = line['line']
-                    # if aml.move_id.is_purchase_document():
-                    #     caret_type = 'account.invoice.in'
-                    # elif aml.move_id.is_sale_document():
-                    #     caret_type = 'account.invoice.out'
-                    # elif aml.payment_id:
-                    #     caret_type = 'account.payment'
-                    # else:
-                    #     caret_type = 'account.move'
+                    if self.env['account.move'].search([('id','=',line['am.id'])]).is_purchase_document():
+                        caret_type = 'account.invoice.in'
+                    elif self.env['account.move'].search([('id','=',line['am.id'])]).is_sale_document():
+                        caret_type = 'account.invoice.out'
+                    elif line['aml.payment_id']:
+                        caret_type = 'account.payment'
+                    else:
+                        caret_type = 'account.move'
 
                     # line_date = aml.date_maturity or aml.date
                     # if not self._context.get('no_format'):
                     #     line_date = format_date(self.env, line_date)
-                    print("PAXXXXXXXXXXXXX", values['partner_id'])
                     vals = {
-                        'id': aml.id,
-                        'name': aml.move_id.name,
+                        'id': line['aml.id'],
+                        'name': line['aml.move_id.name'],
                         'class': 'date',
+                        # 'caret_options': caret_type,
                         'caret_options': caret_type,
                         'level': 4,
                         'parent_id': 'partner_%s' % (values['partner_id'],),
-                        'columns': [{'name': v} for v in [format_date(self.env, aml.date_maturity or aml.date), aml.journal_id.code, aml.account_id.display_name, format_date(self.env, aml.expected_pay_date)]] +
-                                   [{'name': self.format_value(sign * v, blank_if_zero=True), 'no_format': sign * v} for v in [line['period'] == 6-i and line['amount'] or 0 for i in range(7)]],
+                        'columns': [{'name': v} for v in [format_date(self.env, line['aml.date_maturity'] or line['aml.date']), line['aml.journal_id.code'], line['aml.account_id.display_name'], ""]] +
+                                   [{'name': self.format_value(sign * v, blank_if_zero=True), 'no_format': sign * v} for v in [line['direction'], line['4'], line['3'], line['2'], line['1'], line['0']]],
                         'action_context': {
-                            'default_type': aml.move_id.type,
-                            'default_journal_id': aml.move_id.journal_id.id,
+                            'default_type': line['aml.move_id.type'],
+                            'default_journal_id': line['aml.move_id.journal_id.id'],
                         },
-                        'title_hover': self._format_aml_name(aml.name, aml.ref, aml.move_id.name),
+                        'title_hover': self._format_aml_name(line['aml.name'], line['aml.ref'], line['aml.move_id.name']),
                     }
                     lines.append(vals)
         if total and not line_id:
