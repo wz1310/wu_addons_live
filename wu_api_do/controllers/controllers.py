@@ -748,8 +748,8 @@ class InhritAccountMove(models.Model):
 
 
     def post_wa_api_tagihan(self,datax=None):
-        state_move = self.env['account.move'].sudo().search([('id','=',datax['id_move'])]).invoice_payment_state
-        if datax and state_move not in ('cancel','paid'):
+        state_move = self.env['account.move'].sudo().search([('id','=',datax['id_move'])])
+        if datax and state_move.invoice_payment_state != 'paid' and state_move.state != 'cancel':
             response = self.text_api_tagihan(datax['no_hp'],datax['customer'],datax['nm_inv'],datax['total'],datax['due_date'].strftime("%d/%m/%y"),datax['id_move'])
             if response:
                 stat_respon = json.loads(response.text)
