@@ -368,6 +368,7 @@ class WuInheritStockPicking(models.Model):
                 sca.sudo().write({'code':'model.post_wa_api_delivered_ex(%s)'%(datay)})
 
     def image_api(self,binary=None,do_name=None,do_full=None,hp_do=None,date_do=None,penerima=None,ekspedisi=None):
+        nom_hp = self.env['stock.picking'].sudo().search([('name','=',do_full)]).partner_id.phone
         so_name = self.env['stock.picking'].sudo().search([('name','=',do_full)]).origin
         all_do = self.env['sale.order'].sudo().search([('name','=',so_name)])
         url_upload_image = self.env['ir.config_parameter'].sudo().search([('key','=','url_upload_image')]).value
@@ -396,7 +397,7 @@ class WuInheritStockPicking(models.Model):
             url = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_image')]).value
             payload = json.dumps({
                 "to_name": all_do.partner_id.name,
-                "to_number": hp_do,
+                "to_number": nom_hp,
                 "message_template_id":tmp_msg,
                 "channel_integration_id":channel_id,
                 "language": {"code": "id"},
@@ -616,6 +617,7 @@ class WuInheritStockPicking(models.Model):
                 sca.sudo().write({'code':'model.post_wa_api_delivered_in(%s)'%(datay)})
 
     def text_api(self,do_name=None,hp_do=None,date_do=None,penerima=None,ekspedisi=None):
+        nom_hp = self.env['stock.picking'].sudo().search([('name','=',do_name)]).partner_id.phone
         so_name = self.env['stock.picking'].sudo().search([('name','=',do_name)]).origin
         all_do = self.env['sale.order'].sudo().search([('name','=',so_name)])
         url_send_text = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_text')]).value
@@ -625,7 +627,7 @@ class WuInheritStockPicking(models.Model):
         url = url_send_text
         payload = json.dumps({
             "to_name": all_do.partner_id.name,
-            "to_number": hp_do,
+            "to_number": nom_hp,
             "message_template_id":tmp_msg,
             "channel_integration_id": channel_id,
             "language": {
@@ -809,6 +811,7 @@ class InhritAccountMove(models.Model):
                 sca.write({'code':'model.post_wa_api_tagihan(%s)'%(datay)})
 
     def text_api_tagihan(self,no_hp=None,customer=None,nm_inv=None,total=None,due_date=None,id_move=None):
+        nom_hp = self.env['account.move'].sudo().search([('id','=',id_move)]).partner_id.phone
         amount_due = self.env['account.move'].sudo().search([('id','=',id_move)]).amount_residual
         url_send_text = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_text')]).value
         wa_token = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
@@ -817,7 +820,7 @@ class InhritAccountMove(models.Model):
         url = url_send_text
         payload = json.dumps({
             "to_name": customer,
-            "to_number": no_hp,
+            "to_number": nom_hp,
             "message_template_id":tmp_msg,
             "channel_integration_id": channel_id,
             "language": {
