@@ -143,12 +143,8 @@ class WizardAgedReport(models.TransientModel):
 			'ir.actions.act_url',
 			'name':
 			filename,
-			'url':
-			'/web/content/%s/%s/data_file/%s' % (
-				self._name,
-				self.id,
-				filename,
-			),
+			'url':'/web/content?model=wizard.aged.report&field=data_file&filename_field=name&id=%s&download=true&filename=%s' % (self.id, filename,),
+			'target': 'self'
 		}
 
 	def _get_lines(self):
