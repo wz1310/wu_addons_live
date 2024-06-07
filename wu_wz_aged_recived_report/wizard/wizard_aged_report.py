@@ -160,13 +160,6 @@ class WizardAgedReport(models.TransientModel):
 		results, total, amls = self.env['report.account.report_agedpartnerbalance'].with_context(**context)._get_partner_move_lines(account_types, self.date, 'posted', 30)
 
 		for values in results:
-			vals = {
-		        'columns': [{'name':values['partner_id']}]+[{'name': ''}] * 4 + [{'name': self.format_value(sign * v), 'no_format': sign * v}
-				                                 for v in [values['direction'], values['4'],
-				                                           values['3'], values['2'],
-				                                           values['1'], values['0'], values['total']]]
-			}
-			lines.append(vals)
 			for line in amls[values['partner_id']]:
 				# print("-------------",line)
 				aml = line['line']
