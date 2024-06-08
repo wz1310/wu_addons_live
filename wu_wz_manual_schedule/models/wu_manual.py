@@ -18,6 +18,9 @@ class inherit_acc_schedule(models.Model):
         create = self.schedule_wa_api_tagihan(self.partner_id.phone,self.partner_id.name,self.name,self.amount_total,self.invoice_date_due,self.id)
         cari_lagi = self.env['ir.cron'].sudo().search([('name','=','SEND TAGIHAN %s'%self.name)])
         if cari_lagi:
+            msgs = []
+            msgs.append("Manual schedule has created")
+            self.message_post(body=msgs[0])
             return {
                 'effect': {
                 'type': 'rainbow_man',
