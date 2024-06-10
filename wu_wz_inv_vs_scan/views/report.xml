@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="inventory_vs_barcode">
+        <field name="name">Wizard Inventory Vs Scan Barcode Report</field>
+        <field name="model">inv.vs.scan.report</field>
+        <field name='priority'>10</field>
+        <field name="arch" type="xml">
+            <form string="Form">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="f_date"/>
+                            <field name="to_date"/>
+                            <field name="customer_ids" widget="many2many_tags" invisible="1"/>  
+                            <field name="company_id" options="{'no_open': True, 'no_create': True}" invisible="1"/>
+                            <!-- <field name="group_by" /> -->
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Generate Excel" type="object" name="button_print" class="oe_highlight" />
+                    <button string="Cancel" class="btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_inventory_barcode_report" model="ir.actions.act_window">
+        <field name="name">Inventory Vs Scan Barcode Report</field>
+        <field name="res_model">inv.vs.scan.report</field>
+        <field name="view_mode">form</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_id" ref="inventory_vs_barcode"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="inv_barcode_report_menu" name="Inventory Vs Scan Barcode Report Excel" action="action_inventory_barcode_report" parent="stock.menu_warehouse_report"/>
+
+</odoo>
+<!-- <?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<data>
+
+<template id="template_wu_wz_inv_vs_scan" inherit_id="account_reports.main_template" primary="True">
+    <xpath expr="//table" position="attributes">
+        <attribute name="class">o_account_reports_table table-striped table-hover</attribute>
+    </xpath>
+</template>
+
+<record id="action_wu_wz_inv_vs_scan_custom" model="ir.actions.client">
+    <field name="name">Inventory VS Scan</field>
+    <field name="tag">account_report</field>
+    <field name="context" eval="{'model': 'wu.wz.inv.vs.scan'}" />
+</record>
+
+<menuitem id="menu_action_account_report_wu_wz_inv_vs_scan" name="Inventory VS Scan" action="action_wu_wz_inv_vs_scan_custom" parent="account_reports.account_reports_partners_reports_menu"/>
+
+<template id="template_wu_wz_inv_vs_scan_report" inherit_id="account_reports.line_template" primary="True">
+    <xpath expr="//span[hasclass('o_account_reports_caret_icon')]" position="before">
+        <t t-if="line.get('trust') == 'good'">
+            <span class="fa fa-circle color-green trust-partner" role="img" aria-label="Balance is good" title="Balance is good"></span>
+        </t>
+        <t t-if="line.get('trust') == 'bad'">
+            <span class="fa fa-circle color-red trust-partner" role="img" aria-label="Balance is bad" title="Balance is bad"></span>
+        </t>
+        <t t-if="line.get('trust') == 'normal'">
+            <span class="fa fa-circle color-transparent trust-partner" role="img" aria-label="Balance is normal" title="Balance is normal"></span>
+        </t>
+    </xpath>
+    <xpath expr="//*[hasclass('dropdown-menu')]" position="inside">
+        <a role="menuitem" tabindex="-1" t-att-data-id="line['id']" t-att-parent-id="line['parent_id']" class="o_change_expected_date dropdown-item">Change expected payment date</a>
+    </xpath>
+</template>
+
+<template id="line_template_wu_wz_inv_vs_scan_report" inherit_id="account_reports.main_template" primary="True">
+    <xpath expr="//table" position="attributes">
+        <attribute name="class">o_account_reports_table table-striped table-hover</attribute>
+    </xpath>
+</template>
+
+ 
+
+</data>
+</odoo> -->
