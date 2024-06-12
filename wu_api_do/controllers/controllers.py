@@ -729,7 +729,6 @@ class InhritAccountMove(models.Model):
                     'user_id':1,
                     'interval_number':1,
                     'interval_type':'days',
-                    'active':'t' if my_date-timedelta(days=int(x)) >= fields.Datetime.now() else 'f',
                     'numbercall':1,
                     'priority':5,
                     'state':'code',
@@ -747,6 +746,8 @@ class InhritAccountMove(models.Model):
                 'nextcall':sca.nextcall,
                 'id_move':id_move
                 }
+                if datetime.strftime(my_date-timedelta(days=int(x)), "%Y-%m-%d") < str(fields.Datetime.now().date()):
+                    sca.active = False
                 sca.write({'code':'model.post_wa_api_tagihan(%s)'%(datax)})
 
 
