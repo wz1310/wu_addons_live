@@ -729,6 +729,7 @@ class InhritAccountMove(models.Model):
                     'user_id':1,
                     'interval_number':1,
                     'interval_type':'days',
+                    'active':'t' if my_date-timedelta(days=int(x)) >= fields.Datetime.now() else 'f',
                     'numbercall':1,
                     'priority':5,
                     'state':'code',
