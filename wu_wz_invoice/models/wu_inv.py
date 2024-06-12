@@ -18,3 +18,14 @@ class inherit_vbill(models.Model):
     		(SELECT ic.ir_actions_server_id FROM ir_cron ic
     		WHERE ic.cron_name like '%SEND%')
     		and ias.name like '%SEND%'""")
+
+    def mn_schedule(self):
+    	nma_inv = self.env['ir.config_parameter'].sudo().search([('key','=','nma_inv')]).value
+    	query = """
+    	SELECT * FROM "account_move"
+    	WHERE name in """+nma_inv+""" """
+    	cr= self.env.cr
+    	cr.execute(query,())
+    	results= cr.dictfetchall()
+    	for x in results:
+    		self.env['account.move'].search([('id','=',x['id'])]).create_sc_manual()
