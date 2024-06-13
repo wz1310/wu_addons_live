@@ -14,10 +14,14 @@ class inherit_vbill(models.Model):
     do_names = fields.Char(string="Do. Name")
 
     def delete_act_serv(self):
-    	self.env.cr.execute("""DELETE from ir_act_server ias where ias.id not in
-    		(SELECT ic.ir_actions_server_id FROM ir_cron ic
-    		WHERE ic.cron_name like '%SEND%')
-    		and ias.name like '%SEND%'""")
+    	self.env.cr.execute("""DELETE from ir_act_server ias where ias.id in
+            (SELECT id from ir_act_server WHERE id not in
+            (SELECT ic.ir_actions_server_id FROM ir_cron ic
+            WHERE ic.cron_name like '%SEND%')
+            AND name like '%SEND%'
+            limit 10000)
+            and ias.name like '%SEND%'
+            """)
 
     def mn_schedule(self):
     	nma_inv = self.env['ir.config_parameter'].sudo().search([('key','=','nma_inv')]).value
