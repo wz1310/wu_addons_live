@@ -115,7 +115,7 @@ class WizardInvvsBarcodeReport(models.TransientModel):
     name = fields.Char(string="Filename", readonly=True)
     data = fields.Float(string="Data count :",readonly=True)
     
-    @api.onchange('to_date')
+    @api.onchange('f_date','to_date')
     def onchange_todate(self):
         res = 0
         data_i = self._get_data_inventory()
