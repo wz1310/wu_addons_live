@@ -107,12 +107,20 @@ class WizardInvvsBarcodeReport(models.TransientModel):
     _name = 'inv.vs.scan.report'
     _description = 'Inventory Vs Barcode Report'
 
-    f_date = fields.Date(string='From', required=True)
-    to_date = fields.Date(string='To', required=True)
+    f_date = fields.Date(string='From', required=True ,default=fields.Date.today())
+    to_date = fields.Date(string='To', required=True,default=fields.Date.today())
     company_id = fields.Many2one('res.company',string='Company', default=lambda self: self.env.company)
     data_file = fields.Binary(string="File", readonly=True)
     customer_ids = fields.Many2many('res.partner', string="Customer")
     name = fields.Char(string="Filename", readonly=True)
+    data = fields.Float(string="Data count :",readonly=True)
+    
+    @api.onchange('to_date')
+    def onchange_todate(self):
+        res = 0
+        data_i = self._get_data_inventory()
+        res = sum([x['qts'] for x in data_i])
+        self.data = res
     
     def button_print(self):
         data_i = self._get_data_inventory()
