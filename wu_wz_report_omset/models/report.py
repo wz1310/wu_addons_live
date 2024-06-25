@@ -24,7 +24,7 @@ class WizardReportOmset(models.TransientModel):
     name = fields.Char(string="Filename", readonly=True)
     warehouse = fields.Char()
     company_ids = fields.Many2many('res.company',required=True)
-    data = fields.Float(string="Data count :",readonly=True)
+    # data = fields.Float(string="Data count :",readonly=True)
     
     def button_print(self):
         data_o = self._get_data_omset_company()

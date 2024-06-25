@@ -16,9 +16,9 @@
                             <!-- <field name="company_id" options="{'no_open': True, 'no_create': True}" invisible="1"/> -->
                             <!-- <field name="group_by" /> -->
                         </group>
-                        <group>
+                        <!-- <group>
                             <field name="data"/>
-                        </group>
+                        </group> -->
                     </group>
                 </sheet>
                 <footer>
