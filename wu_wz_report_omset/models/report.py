@@ -406,7 +406,7 @@ class WizardReportOmset(models.TransientModel):
         # ==========================================================================
 
         rows = rows+3
-        worksheet.merge_range('B%s:H%s'%(rows,rows+1),"OMZET CV. WUJUD UNGGUL ( %s )\n %s."%(self.warehouse,self.to_date.strftime('%B %Y')),header_table_0)
+        worksheet.merge_range('B%s:H%s'%(rows,rows+1),"OMZET CV. WUJUD UNGGUL\n %s."%(self.to_date.strftime('%B %Y')),header_table_0)
 
         rows = rows+1
         worksheet.write(rows,1, 'Company', header_table)
