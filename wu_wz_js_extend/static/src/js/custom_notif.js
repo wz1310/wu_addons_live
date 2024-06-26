@@ -64,7 +64,6 @@ var HomeMenus = homes.include({
             if (data != ''){
                 x_data = data[0]['value']
             }
-            console.log(x_data)
             if (x_data != ''){
                 $('marquee').hide()
                 $('.o_main_navbar').after("<marquee bgcolor='white'>"+x_data+"</marquee>");
