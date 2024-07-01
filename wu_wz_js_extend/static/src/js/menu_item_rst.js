@@ -9,7 +9,7 @@ var SystrayMenu = require('web.SystrayMenu');
 var UserMenu = require('web.UserMenu');
 
 UserMenu.prototype.sequence = 0; // force UserMenu to be the right-most item in the systray
-SystrayMenu.Items.push(UserMenu);
+// SystrayMenu.Items.push(UserMenu);
 
 var QWeb = core.qweb;
 
