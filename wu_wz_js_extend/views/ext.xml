@@ -3,7 +3,7 @@
     <template id="assets_backend" name="notif_customs" inherit_id="web.assets_backend"> 
            <xpath expr="." position="inside"> 
                <script type="text/javascript" src="/wu_wz_js_extend/static/src/js/custom_notif.js"></script>
-               <script type="text/javascript" src="/wu_wz_js_extend/static/src/js/menu_item_rst.js"></script>
+               <!-- <script type="text/javascript" src="/wu_wz_js_extend/static/src/js/menu_item_rst.js"></script> -->
            </xpath>
     </template>
 
