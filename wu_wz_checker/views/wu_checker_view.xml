@@ -44,6 +44,7 @@
               <data>
                 <xpath expr="//field[@name='qty_done']" position="after">
                        <field name="qty_cek" invisible="1"/>
+                       <field name="customer" invisible="1"/>
                 </xpath>
             </data>
         </field>

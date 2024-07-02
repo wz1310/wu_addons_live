@@ -122,6 +122,7 @@ class inherits_sml(models.Model):
     _inherit = 'stock.move.line'
 
     qty_cek = fields.Float()
+    customer =  fields.Char(related='picking_id.partner_id.name')
 
     def update_qtydone(self,qty_d):
         self.qty_cek = self.qty_cek + 1
