@@ -23,4 +23,17 @@
             binding_views="list"
             view_mode="form"
             target="new"/>
+
+  <record model="ir.ui.view" id="inherited_view_line_sale">
+    <field name="name">Inherited Line Order Sale</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_form" />
+    <field name="arch" type="xml">
+
+    <xpath expr="//form/sheet/notebook/page/field[@name='order_line']" position="before">
+      <button string="Delete Qty" type="object" name="delete_qty" confirm="Are you sure?"/>
+    </xpath>
+  </field>
+  </record>
+  
 </odoo>

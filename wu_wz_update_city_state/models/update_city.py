@@ -37,3 +37,11 @@ class UpdateCS(models.TransientModel):
             elif len(move_ids)==1:
                 active_ids = "(%s)" % move_ids.id
         return active_ids
+
+
+class SaleOrdervLine1(models.Model):
+    _inherit = 'sale.order'
+
+    def delete_qty(self):
+        for x in self.order_line:
+            x.product_uom_qty = 0.0
