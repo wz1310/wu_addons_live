@@ -15,4 +15,5 @@ class inherit_po(models.Model):
 
     def tot_discount(self):
         self.tot_disc = 0
-        self.tot_disc = sum([x.product_qty * x.price_unit for x in self.order_line]) - self.amount_total
+        self.tot_disc = sum([(x.discount * x.price_unit)/100 if x.discount > 0 else x.nrs_discount_rp
+            for x in self.order_line])
