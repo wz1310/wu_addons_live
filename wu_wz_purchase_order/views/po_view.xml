@@ -1,0 +1,14 @@
+<odoo>
+
+        <record id="wu_po_form_inherit" model="ir.ui.view">
+            <field name="name">wu_po_form_inherit</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='amount_tax']" position="after">
+                    <field name="tot_disc" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                </xpath>
+            </field>
+        </record>
+
+</odoo>
