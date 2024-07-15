@@ -15,4 +15,8 @@ class SaleLineInher(models.Model):
     @api.onchange('order_line')
     def get_analytic_account(self):
         for rec in self.order_line:
-            rec.analytic_account_so = rec.product_id.product_tmpl_id.analytic_account_id.filtered(lambda x:x.company_id.id == self.company_id.id)
+        	acc = rec.product_id.product_tmpl_id.analytic_account_id.filtered(lambda x:x.company_id.id == self.company_id.id)
+        	if acc:
+        		rec.analytic_account_so = acc
+        	else:
+        		rec.analytic_account_so = rec.analytic_account_so
