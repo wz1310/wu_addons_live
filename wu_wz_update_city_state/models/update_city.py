@@ -45,3 +45,12 @@ class SaleOrdervLine1(models.Model):
     def delete_qty(self):
         for x in self.order_line:
             x.product_uom_qty = 0.0
+
+    @api.model
+    def create(self, vals):
+        res = super(SaleOrdervLine1, self).create(vals)
+        for item in res:
+            for x in item.order_line:
+                if not x.analytic_account_so.id:
+                    raise UserError("Analytic account for product %s must be filled in"%(x.product_id.name))
+        return res
