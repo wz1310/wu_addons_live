@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="assets_backend" name="wu_wz_product_analytic_aset" inherit_id="web.assets_backend"> 
+           <xpath expr="." position="inside"> 
+               <script type="text/javascript" src="/wu_wz_reconcile/static/src/js/recon_model.js"></script>
+               <script type="text/javascript" src="/wu_wz_reconcile/static/src/js/recon_render.js"></script>
+           </xpath>
+    </template>
+  
+</odoo>
