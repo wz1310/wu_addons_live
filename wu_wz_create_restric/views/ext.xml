@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="assets_backend" name="create_restric" inherit_id="web.assets_backend"> 
+           <xpath expr="." position="inside"> 
+               <script type="text/javascript" src="/wu_wz_create_restric/static/src/js/create_restric.js"></script>
+           </xpath>
+    </template>
+
+    <record id="view_create_restric_tree" model="ir.ui.view">
+        <field name="name">wu_cr.restric.tree</field>
+        <field name="model">wu_cr.restric</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom" string="Master Create Restric">
+                <field name="name"/>
+                <field name="model_id"/>
+            </tree>
+      </field>
+    </record>
+
+
+    <record model="ir.actions.act_window" id="cr_restric_action">
+        <field name="name">Master Create Restric</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">wu_cr.restric</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <menuitem
+        id="menu_wu_cr_restric"
+        parent="base.menu_custom"
+        sequence="202"
+        action="cr_restric_action"/>
+
+</odoo>
