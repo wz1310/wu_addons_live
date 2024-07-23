@@ -3,6 +3,7 @@
 
     <template id="assets_backend" name="create_restric" inherit_id="web.assets_backend"> 
            <xpath expr="." position="inside"> 
+               <script type="text/javascript" src="/wu_wz_create_restric/static/src/js/create_form_restric.js"></script> 
                <script type="text/javascript" src="/wu_wz_create_restric/static/src/js/create_restric.js"></script>
            </xpath>
     </template>
