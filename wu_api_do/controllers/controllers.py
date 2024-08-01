@@ -22,10 +22,40 @@ def alternative_json_response(self, result=None, error=None):
          headers=[('Content-Type', mime), ('Content-Length', len(body))]
          )
 
+class PrdAPI(http.Controller):
+
+    @http.route("/api/check_prd", type="json",auth='none', methods=["POST"], csrf=False)
+    def check_prd(self, **payload):
+        
+        request._json_response = alternative_json_response.__get__(request, JsonRequest)
+        db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
+        usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
+        usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
+        db=db_name.value
+        login=usr_login.value
+        password=usr_pass.value
+        request.session.authenticate(db,login,password)
+        payload = json.loads(request.httprequest.data)
+        pd_key = payload.get("key")
+        if pd_key == "@1QWPQv/{5ky#0VF#m%:(ih9.":
+            query ="""SELECT name,default_code FROM product_template
+            WHERE create_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '1 day')::date and CURRENT_DATE
+            AND active = 't'"""
+            # request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
+            request.env.cr.execute(query,())
+            result  = request.env.cr.dictfetchall()
+            if result:
+                respond={'status_code':'00','data': result}
+            else:
+                respond={'status_code':'00','data': "Data tidak ditemukan"}
+        else:
+            respond={'status_code':'-99','status_message': "Key salah"}
+        return respond
+
 class CustAPI(http.Controller):
 
     @http.route("/api/check_customer", type="json",auth='none', methods=["POST"], csrf=False)
-    def check_do(self, **payload):
+    def check_cst(self, **payload):
         
         request._json_response = alternative_json_response.__get__(request, JsonRequest)
         db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
