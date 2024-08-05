@@ -84,6 +84,134 @@ class CustAPI(http.Controller):
 
 class NewApiPr(http.Controller):
 
+    @http.route("/api/cr_journal", type="json",auth='none', methods=["POST"], csrf=False)
+    def cr_jr(self, **payload):
+        
+        request._json_response = alternative_json_response.__get__(request, JsonRequest)
+        db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
+        usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
+        usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
+        db=db_name.value
+        login=usr_login.value
+        password=usr_pass.value
+        request.session.authenticate(db,login,password)
+        payload = json.loads(request.httprequest.data)
+        pd_data = (payload.get("ref"),payload.get("warehouse_id"),payload.get("company_id"))
+        validates = all([pd_data])
+        inv_line = []
+        cr_jr = False
+        if len(payload['inv_line'])>0:
+            for x in payload['inv_line']:
+                inv_line.append(x)
+        # print("INVOICE LINE", inv_line)
+        if payload and validates:
+            try:
+                cr_jr = request.env['account.move'].sudo().create({
+                    'ref': payload['ref'],
+                    'warehouse_id': payload['warehouse_id'],
+                    'journal_id': payload['journal_id'],
+                    'company_id': payload['company_id'],
+                    'date': datetime.strptime(str(payload['date']), "%d/%m/%Y").date(),
+                    'line_ids':[(0, 0, line) for line in inv_line],
+                    # 'line_ids': [(0,0,
+                    #     {
+                    #     'account_id': 457,
+                    #     'name': 'BAYAR PERDIM',
+                    #     'debit': 1000,
+                    #     'voucher': 'PERDIM-001'
+                    #     }),
+                    #     (0,0,{
+                    #     'account_id': 2,
+                    #     'name': 'BAYAR PERDIM',
+                    #     'credit': 1000,
+                    #     'voucher': 'PERDIM-001'
+                    #     })]
+                    })
+                a = 0
+                for x in cr_jr.line_ids:
+                    x.voucher = [y['voucher'] for y in inv_line][a]
+                    a = a+1
+                if cr_jr:
+                    cr_jr.with_context(force_company=payload['company_id']).sudo().action_post()
+                    response={'status_code': '00','status_message': 'success'}
+                else:
+                    response={'status_code': '-99','status_message': 'no data'}
+                return response
+            except Exception as error:
+                if 'Ids:' in str(error):
+                    abc = re.findall(r'\d+',str(error))
+                    if abc[0]:
+                        request.env['account.move'].search([('id','=',abc[0])]).sudo().unlink()
+                response={'status_code': '-99','status_message': error}
+                return response
+
+    @http.route("/api/get_voucher", type="json",auth='none', methods=["POST"], csrf=False)
+    def get_voucher(self, **payload):
+        
+        request._json_response = alternative_json_response.__get__(request, JsonRequest)
+        db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
+        usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
+        usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
+        db=db_name.value
+        login=usr_login.value
+        password=usr_pass.value
+        request.session.authenticate(db,login,password)
+        payload = json.loads(request.httprequest.data)
+        pd_data = (payload.get("id"),payload.get("tgl_statement"),payload.get("journal_id"))
+        validates = all([pd_data])
+        voucher = []
+        v_sort = None
+        if payload and validates:
+            s_statement = request.env['account.bank.statement'].sudo().search([('journal_id','=',payload['journal_id']),('date','=',datetime.strptime(str(payload['tgl_statement']), "%d/%m/%Y").date()),('company_id','=',payload['company_id'])])
+            for x in s_statement.line_ids:
+                voucher.append(x.voucher)
+            v_sort = sorted(voucher)
+            if len(voucher)>0:
+                response={'status_code': '00','status_message': 'success','data':v_sort}
+            else:
+                response={'status_code': '-99','status_message': 'no data','data':v_sort}
+            return response
+
+    @http.route("/api/reconcile", type="json",auth='none', methods=["POST"], csrf=False)
+    def create_recon(self, **payload):
+        
+        request._json_response = alternative_json_response.__get__(request, JsonRequest)
+        db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
+        usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
+        usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
+        db=db_name.value
+        login=usr_login.value
+        password=usr_pass.value
+        request.session.authenticate(db,login,password)
+        payload = json.loads(request.httprequest.data)
+        pd_data = (payload.get("data"))
+        validates = all([pd_data])
+        datax = []
+        s_statement = request.env['account.bank.statement'].sudo().search([('journal_id','=',payload['journal_id']),('date','=',datetime.strptime(str(payload['tgl_statement']), "%d/%m/%Y").date()),('company_id','=',payload['company_id'])])
+        if not s_statement:
+            response={'status_code': '-99','status_message': 'Bank statement belum terdaftar di Odoo '}
+            return response            
+        cr_line = request.env['account.bank.statement.line'].sudo().create({
+            'statement_id':s_statement.id,
+            'type':payload['type'],
+            'date':datetime.strptime(str(payload['tgl_statement']), "%d/%m/%Y").date(),
+            'voucher':payload['voucher'],
+            'name':payload['name'],
+            'amount':payload['amount'],
+            'warehouse_id':payload['warehouse'],
+            'ref':payload['ref']
+            })
+        if payload and validates:
+            if cr_line.id:
+                for x in payload['data']:
+                    x['analytic_tag_ids'] = [[6, None, []]]
+                    datax.append(x)
+                new = request.env['account.move.line']
+                action = request.env['account.bank.statement.line'].sudo().search([('id','=',cr_line.id)])
+                action.process_reconciliation([], new , datax)
+                response={'status_code': '00','status_message': 'success'}
+                return response
+
     @http.route("/api/status_do", type="json",auth='none', methods=["POST"], csrf=False)
     def set_status_do(self, **payload):
         
