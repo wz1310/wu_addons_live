@@ -42,6 +42,13 @@ class UpdateCS(models.TransientModel):
 class SaleOrdervLine1(models.Model):
     _inherit = 'sale.order'
 
+    def action_confirm(self):
+        # add validation
+        for x in self.order_line:
+            if x.virtual_available_at_date == 0:
+                raise UserError("There are no %s in stock"%(x.product_id.name))
+        return super(SaleOrdervLine1, self).action_confirm()
+
     def delete_qty(self):
         for x in self.order_line:
             x.product_uom_qty = 0.0
