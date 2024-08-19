@@ -529,31 +529,36 @@ class WuInheritStockPicking(models.Model):
             elif not response:
                 self.del_post_wa_api_delivered_ex()
                 print("BIKIN ULANG CRON",response)
-                date_plus = fields.Datetime.now()+timedelta(minutes=60)
-                sca = self.env['ir.cron'].sudo().create({
-                    'name':'SEND WA DELIVERED DO EX %s'%datax['do_name'],
-                    'model_id':315,
-                    'user_id':1,
-                    'interval_number':1,
-                    'interval_type':'minutes',
-                    'numbercall':1,
-                    'priority':5,
-                    'state':'code',
-                    'nextcall':date_plus-timedelta(hours=7),
-                    'doall':True
-                    })
-                datay = {
-                'id':sca.id,
-                'hp_do':datax['hp_do'],
-                'token':datax['token'],
-                'do_name':datax['do_name'],
-                'date_do':datax['date_do'],
-                'no_resi':datax['no_resi'],
-                'binary':datax['binary'],
-                'ekspedisi':datax['ekspedisi'],
-                'penerima':datax['penerima']
-                }
-                sca.sudo().write({'code':'model.post_wa_api_delivered_ex(%s)'%(datay)})
+                task_overdue = self.env['ir.cron'].sudo().search([('name','like',datax['do_name'])])
+                if len([x.id for x in task_overdue]) < 6:
+                    date_plus = fields.Datetime.now()+timedelta(minutes=60)
+                    sca = self.env['ir.cron'].sudo().create({
+                        'name':'SEND WA DELIVERED DO EX %s'%datax['do_name'],
+                        'model_id':315,
+                        'user_id':1,
+                        'interval_number':1,
+                        'interval_type':'minutes',
+                        'numbercall':1,
+                        'priority':5,
+                        'state':'code',
+                        'nextcall':date_plus-timedelta(hours=7),
+                        'doall':True
+                        })
+                    datay = {
+                    'id':sca.id,
+                    'hp_do':datax['hp_do'],
+                    'token':datax['token'],
+                    'do_name':datax['do_name'],
+                    'date_do':datax['date_do'],
+                    'no_resi':datax['no_resi'],
+                    'binary':datax['binary'],
+                    'ekspedisi':datax['ekspedisi'],
+                    'penerima':datax['penerima']
+                    }
+                    sca.sudo().write({'code':'model.post_wa_api_delivered_ex(%s)'%(datay)})
+                else:
+                    for x in task_overdue:
+                        x.sudo().unlink()
 
     def image_api(self,binary=None,do_name=None,do_full=None,hp_do=None,date_do=None,penerima=None,ekspedisi=None):
         nom_hp = self.env['stock.picking'].sudo().search([('name','=',do_full)]).partner_id.phone
@@ -779,30 +784,35 @@ class WuInheritStockPicking(models.Model):
             elif not response:
                 self.del_post_wa_api_delivered_in()
                 print("BIKIN ULANG CRON",response)
-                date_plus = fields.Datetime.now()+timedelta(minutes=60)
-                sca = self.env['ir.cron'].sudo().create({
-                    'name':'SEND WA DELIVERED DO IN %s'%datax['do_name'],
-                    'model_id':315,
-                    'user_id':1,
-                    'interval_number':1,
-                    'interval_type':'minutes',
-                    'numbercall':1,
-                    'priority':5,
-                    'state':'code',
-                    'nextcall':date_plus-timedelta(hours=7),
-                    'doall':True
-                    })
-                datay = {
-                'id':sca.id,
-                'hp_do':datax['hp_do'],
-                'token':datax['token'],
-                'do_name':datax['do_name'],
-                'no_resi':datax['no_resi'],
-                'date_do':datax['date_do'],
-                'penerima':datax['penerima'],
-                'ekspedisi':datax['ekspedisi']
-                }
-                sca.sudo().write({'code':'model.post_wa_api_delivered_in(%s)'%(datay)})
+                task_overdue = self.env['ir.cron'].sudo().search([('name','like',datax['do_name'])])
+                if len([x.id for x in task_overdue]) < 6:
+                    date_plus = fields.Datetime.now()+timedelta(minutes=60)
+                    sca = self.env['ir.cron'].sudo().create({
+                        'name':'SEND WA DELIVERED DO IN %s'%datax['do_name'],
+                        'model_id':315,
+                        'user_id':1,
+                        'interval_number':1,
+                        'interval_type':'minutes',
+                        'numbercall':1,
+                        'priority':5,
+                        'state':'code',
+                        'nextcall':date_plus-timedelta(hours=7),
+                        'doall':True
+                        })
+                    datay = {
+                    'id':sca.id,
+                    'hp_do':datax['hp_do'],
+                    'token':datax['token'],
+                    'do_name':datax['do_name'],
+                    'no_resi':datax['no_resi'],
+                    'date_do':datax['date_do'],
+                    'penerima':datax['penerima'],
+                    'ekspedisi':datax['ekspedisi']
+                    }
+                    sca.sudo().write({'code':'model.post_wa_api_delivered_in(%s)'%(datay)})
+                else:
+                    for x in task_overdue:
+                        x.sudo().unlink()
 
     def text_api(self,do_name=None,hp_do=None,date_do=None,penerima=None,ekspedisi=None):
         nom_hp = self.env['stock.picking'].sudo().search([('name','=',do_name)]).partner_id.phone
