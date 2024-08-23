@@ -1,0 +1,987 @@
+# -*- coding: utf-8 -*-
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from odoo import models, api, fields, _
+from odoo.tools.misc import format_date
+
+
+class report_my_target_pencapaian(models.AbstractModel):
+	_name = "target.pencapaian.custom"
+	_description = "Aged Receivable Custom"
+	_inherit = 'account.report'
+
+	filter_date = {'mode': 'range', 'filter': 'this_month'}
+	filter_unfold_all = False
+	# filter_partner = True
+	order_selected_column = {'default': 0}
+
+	def _get_columns_name(self, options):
+		columns = [
+			{},
+			{'name': _("Target"),'class': 'number','style': 'white-space:nowrap;'},
+			{'name': _("Pencapaian"),'class': 'number','style': 'white-space:nowrap;'},
+			{'name': _("%"),'class': 'number','style': 'white-space:nowrap;'}
+			# {},{},{},{},{},{},{},{},{},{},{}
+		]
+		return columns
+
+	def _get_templates(self):
+		templates = super(report_my_target_pencapaian, self)._get_templates()
+		templates['main_template'] = 'wu_wz_target_pencapaian.template_aged_receivable_custom'
+		try:
+			self.env['ir.ui.view'].get_view_id('wu_wz_target_pencapaian.template_aged_receivable_custom_line_report')
+			templates['line_template'] = 'wu_wz_target_pencapaian.template_aged_receivable_custom_line_report'
+		except ValueError:
+			pass
+		return templates
+
+	@api.model
+	def _get_lines(self, options, line_id=None):
+		# ctx = self.env.context.copy()
+		# n_ctx = self.env['ir.config_parameter'].search([('key','=','ctx'+self.env.user.name),('value','=','t')])
+		# print("n_ctx 1", n_ctx)
+		# print("ctx 1", ctx)
+		# select_range = """
+		# SELECT date_trunc('month', current_date)::DATE AS start_date,(date_trunc('month', current_date) +
+		# interval '1 month - 1 day')::DATE AS end_date
+		# """
+		# cr= self.env.cr
+		# cr.execute(select_range,())
+		# resultdate= cr.dictfetchall()
+		# s_date = [x['start_date'].strftime('%Y-%m-%d') for x in resultdate][0]
+		# e_date = [x['end_date'].strftime('%Y-%m-%d') for x in resultdate][0]
+		# if 'mode_month' in ctx and not n_ctx.id:
+		# 	# print("MASIIIIIIII ADAADADA")
+		# 	# print("options 1", options)
+		# 	options.update(date={'mode': 'range', 'date_from': s_date, 'date_to': e_date})
+		# 	ctx.update(date_from=s_date,date_to=e_date)
+		# 	self.env['ir.config_parameter'].create({'key':'ctx'+self.env.user.name,'value':'t'})
+		# print("ctx 2",ctx)
+		# print("n_ctx 2",n_ctx)
+		m_comp = None
+		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_direktur'):
+			# 	sales_person = "AND so.user_id = %s"%str(self.env.user.id)
+			# else:
+			# 	sales_person = '--ABC'
+			lines = []
+			domain = [('active','=',True),('user_id','!=',False)]
+			if line_id and 'leader_' in line_id or line_id and 'sales_' in line_id or line_id and 'month_' in line_id or line_id and 'week' in line_id or line_id and 'day' in line_id or line_id and 'so_' in line_id:
+				partner_id_str = line_id.split('_')[1]
+				# print("PARTNER",partner_id_str)
+				# sales_person = "AND so.user_id = %s"%str(partner_id_str) if partner_id_str.isnumeric() else "AND so.user_id IS NULL"
+				domain += [('user_id','=',int(partner_id_str))]
+				# print("DOMAINNNN", domain)
+				# if line_id and 'month_' in line_id:
+				#     partner_id_str = line_id.split('_')[1]
+				#     sales_person = "AND so.user_id = %s"%str(partner_id_str) if partner_id_str.isnumeric() else "AND so.user_id IS NULL"
+			if len(tuple(self.env.context['allowed_company_ids']))>1:
+				m_comp = "AND so.company_id in %s" % str(tuple(self.env.context['allowed_company_ids']))
+			else:
+				m_comp = "AND so.company_id = %s" % str(self.env.company.id)
+	
+			leader = self.env['crm.team'].search(domain)
+			member = [x.name for x in leader.member_ids]
+			for x in leader:
+				target = 0
+				user_id = x.user_id.id
+				m_sale_person = "AND so.user_id in %s" % str(tuple([y.id for y in x.member_ids]))
+				querya = """SELECT
+				ru.login AS cs_name,
+				COALESCE(sum(sol.price_total),0) AS total_am,
+				so.user_id AS user_id
+				FROM sale_order so
+				LEFT JOIN res_users ru ON ru.id = so.user_id
+				LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+				-- WHERE so.company_id = 1
+				WHERE so.state = 'done'
+				AND so.invoice_status = 'invoiced'
+				AND so.date_order::DATE BETWEEN %s AND %s
+				"""+m_sale_person+"""
+				--"""+m_comp+"""
+				GROUP BY ru.login,so.user_id
+				ORDER BY cs_name"""
+				cr= self.env.cr
+				cr.execute(querya,(self._context['date_from'],self._context['date_to']))
+				resulta= cr.dictfetchall()
+				target = self.env['wu.sales.target'].search([]).filtered(lambda c:c.name.id in [y.id for y in x.member_ids] and self._context['date_from'] >= str(c.date_from) and self._context['date_to'] <= str(c.date_to))
+				if target:
+					percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target]))
+				else:
+					percent = 0
+				vals = {
+					'id': 'leader_%s' % (user_id,),
+					'name': x.user_id.name,
+					'level': 2,
+					'columns': [{'name':self.format_value(sum([x.target for x in target]))},
+					{'name':self.format_value(sum(x['total_am'] for x in resulta))},
+					{'name':f"{percent:.1%}"}
+					],
+					'unfoldable': True,
+					# 'unfolded': 'leader_%s' % (user_id,) in options.get('unfolded_lines'),
+					'partner_id': user_id,
+				}
+				lines.append(vals)
+				sales_person = "AND so.user_id in %s" % str(tuple([y.id for y in x.member_ids]))
+				if 'leader_%s' % (user_id,) in options.get('unfolded_lines'):
+					# print("SALEEEEPERRRR", sales_person)
+					query = """SELECT
+					ru.login AS cs_name,
+					sum(sol.price_total) AS total_am,
+					so.user_id AS user_id
+					FROM sale_order so
+					LEFT JOIN res_users ru ON ru.id = so.user_id
+					LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+					-- WHERE so.company_id = 1
+					WHERE so.state = 'done'
+					AND so.invoice_status = 'invoiced'
+					AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+					"""+sales_person+"""
+					--"""+m_comp+"""
+					GROUP BY ru.login,so.user_id
+					ORDER BY cs_name"""
+					cr= self.env.cr
+					cr.execute(query,(self._context['date_from'],self._context['date_to']))
+					results= cr.dictfetchall()
+			
+					for values in results:
+						target = 0
+						# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
+						target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and self._context['date_from'] >= str(x.date_from) and self._context['date_to'] <= str(x.date_to))
+						if target:
+							percent = (values['total_am'] / sum([x.target for x in target]))
+						else:
+							percent = 0
+						vals = {
+							'id': 'sales_%s_%s' % (values['user_id'],user_id),
+							'name': values['cs_name'],
+							'level': 2,
+							'columns': [{'name':self.format_value(sum([x.target for x in target]))},{'name':self.format_value(values['total_am'])},{'name':f"{percent:.1%}"}],
+							'unfoldable': True,
+							'trust': 'normal',
+							# 'unfolded': 'sales_%s_%s' % (values['user_id'],user_id) in options.get('unfolded_lines'),
+							'parent_id': 'leader_%s' % (user_id,)
+						}
+						lines.append(vals)
+						if 'sales_%s_%s' % (values['user_id'],user_id):
+							m_partner = "AND so.user_id =%s" % str(values['user_id'])
+							ms_partner = "AND name =%s" % str(values['user_id'])
+							if values['user_id'] == None:
+								m_partner = "AND so.user_id IS NULL"
+								ms_partner = "AND name IS NULL"
+							qry = """
+							WITH qry AS(
+							SELECT
+							ru.id as us_id,
+							INITCAP(ru.login) AS login,
+							date_trunc('month', so.date_order + interval '7 hour')  AS monthly ,
+							sum(sol.price_total) AS tot_month
+							FROM sale_order so
+							LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
+							LEFT JOIN res_company rc ON rc.id = so.company_id
+							LEFT JOIN res_users ru ON ru.id = so.user_id
+							LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+							WHERE so.state = 'done'
+							-- AND so.company_id = 1
+							AND so.invoice_status = 'invoiced'
+							AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+							"""+m_partner+"""
+							--"""+m_comp+"""
+							GROUP BY ru.id,ru.login,monthly
+							ORDER BY ru.login,monthly
+							) SELECT * FROM qry
+							"""
+							cd= self.env.cr
+							cd.execute(qry,(self._context['date_from'],self._context['date_to']))
+							resultx= cd.dictfetchall()
+							for linex in resultx:
+								select_date = """
+								SELECT (date_trunc('month', date %s) + interval '1 month - 1 day')::DATE
+								"""
+								cr= self.env.cr
+								cr.execute(select_date,(linex['monthly'],))
+								resulto= cr.fetchone()
+								months = ''
+								months=str(resulto[0].strftime('%Y-%m-%d'))
+								target = """
+								SELECT sum(target) FROM wu_sales_target
+								WHERE 
+								%s >= date_from
+								AND %s <= date_to
+								"""+ms_partner+"""
+								"""
+								cs= self.env.cr
+								cs.execute(target,(str(linex['monthly'].strftime('%Y-%m-%d')),months))
+								resulti= cs.fetchone()[0] or 0
+								if resulti:
+									percents = (linex['tot_month'] / resulti)
+								else:
+									percents = 0
+								vals = {
+									'id': 'month_%s_%s_%s' % (linex['monthly'],values['user_id'],user_id),
+									'name': str(linex['monthly'].strftime('%B %Y')),
+									'level': 3,
+									'trust': 'normal',
+									'columns': [{'name':self.format_value(resulti)},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
+									'unfoldable': True,
+									# 'unfolded': 'month_%s_%s_%s' % (linex['monthly'],values['user_id'],user_id) in options.get('unfolded_lines'),
+									'parent_id': 'sales_%s_%s' % (values['user_id'],user_id)
+								}
+								lines.append(vals)
+								if 'month_%s_%s_%s' % (linex['monthly'],values['user_id'],user_id):
+									select_date = """
+									SELECT (date_trunc('month', date %s) + interval '1 month - 1 day')
+									"""
+									cr= self.env.cr
+									cr.execute(select_date,(linex['monthly'],))
+									resultz= cr.fetchone()
+									m_partner = "AND so.user_id =%s" % str(linex['us_id'])
+									if linex['us_id'] == None:
+										m_partner = "AND so.user_id IS NULL"
+									qry = """
+									WITH qry AS(
+									SELECT
+									ru.id as us_id,
+									INITCAP(ru.login) AS login,
+									date_trunc('week', so.date_order + interval '7 hour')  AS weekly ,
+									sum(sol.price_total) AS tot_week
+									FROM sale_order so
+									LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
+									LEFT JOIN res_company rc ON rc.id = so.company_id
+									LEFT JOIN res_users ru ON ru.id = so.user_id
+									LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+									WHERE so.state = 'done'
+									-- AND so.company_id = 1
+									AND so.invoice_status = 'invoiced'
+									AND so.date_order::DATE BETWEEN %s AND %s
+									"""+m_partner+"""
+									--"""+m_comp+"""
+									GROUP BY ru.id,ru.login,weekly
+									ORDER BY ru.login,weekly
+									) SELECT * FROM qry
+									"""
+									cd= self.env.cr
+									cd.execute(qry,(linex['monthly'],resultz))
+									resulty= cd.dictfetchall()
+									i = 1
+									for liney in resulty:
+										# target = """
+										# SELECT sum(target) FROM wu_sales_target
+										# WHERE name = %s
+										# AND %s >= date_from
+										# AND %s <= date_to
+										# """
+										# cs= self.env.cr
+										# cs.execute(target,(str(values['user_id']),str(liney['weekly']),str(liney['weekly'])))
+										# resulti= cs.fetchone()[0] or 0
+										vals = {
+											'id': 'week_%s_%s_%s_%s' % (liney['weekly'],linex['monthly'],linex['us_id'],user_id),
+											'name': 'Week %s'%(i),
+											'level': 6,
+											'columns': [{},{'name':self.format_value(liney['tot_week'])}],
+											'trust': 'normal',
+											'unfoldable': True,
+											# 'unfolded': 'month_%s' % (linex['monthly']) in options.get('unfolded_lines'),
+											'parent_id': 'month_%s_%s_%s' % (linex['monthly'],values['user_id'],user_id)
+										}
+										i=i+1
+										lines.append(vals)
+										if 'week_%s_%s_%s_%s' % (liney['weekly'],linex['monthly'],linex['us_id'],user_id):
+											select_date = """
+											SELECT (date %s + interval '6 Day')
+											"""
+											cr= self.env.cr
+											cr.execute(select_date,(liney['weekly'],))
+											resultv= cr.fetchone()
+			
+											select_date = """
+											SELECT date_part('month', %s)
+											"""
+											cs= self.env.cr
+											cs.execute(select_date,(linex['monthly'],))
+											resultzc= cs.fetchone()
+			
+											m_partner = "AND so.user_id =%s" % str(linex['us_id'])
+											if linex['us_id'] == None:
+												m_partner = "AND so.user_id IS NULL"
+											qry = """
+											WITH qry AS(
+											SELECT
+											ru.id as us_id,
+											INITCAP(ru.login) AS login,
+											date_trunc('day', so.date_order + interval '7 hour')  AS days ,
+											sum(sol.price_total) AS tot_day
+											FROM sale_order so
+											LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
+											LEFT JOIN res_company rc ON rc.id = so.company_id
+											LEFT JOIN res_users ru ON ru.id = so.user_id
+											LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+											WHERE so.state = 'done'
+											-- AND so.company_id = 1
+											AND so.invoice_status = 'invoiced'
+											AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+											"""+m_partner+"""
+											--"""+m_comp+"""
+											GROUP BY ru.id,ru.login,days
+											ORDER BY ru.login,days
+											) SELECT * FROM qry
+											WHERE days BETWEEN %s AND %s
+											AND date_part('month',days) = %s
+											"""
+											cd= self.env.cr
+											cd.execute(qry,(self._context['date_from'],self._context['date_to'],liney['weekly'],resultv,resultzc))
+											resultw= cd.dictfetchall()
+											for linez in resultw:
+												vals = {
+													'id': 'day_%s_%s_%s_%s_%s' % (linez['days'],liney['weekly'],linex['monthly'],linex['us_id'],user_id),
+													'name': '\u2005\u2007'+str(linez['days'].strftime('%d-%m-%Y')),
+													'level': 6,
+													'columns': [{},{'name':self.format_value(linez['tot_day'])}],
+													'trust': 'normal',
+													'unfoldable': True,
+													# 'unfolded': 'month_%s' % (linex['monthly']) in options.get('unfolded_lines'),
+													'parent_id': 'week_%s_%s_%s_%s' % (liney['weekly'],linex['monthly'],linex['us_id'],user_id)
+												}
+												lines.append(vals)
+												if 'day_%s_%s_%s_%s_%s' % (linez['days'],liney['weekly'],linex['monthly'],linex['us_id'],user_id):
+													m_partner = "AND so.user_id =%s" % str(linex['us_id'])
+													if linex['us_id'] == None:
+														m_partner = "AND so.user_id IS NULL"
+													qri = """
+													WITH qry AS(
+													SELECT
+													so.id AS so_id,
+													so.name AS name_so,
+													sum(sol.price_total) AS total,
+													INITCAP(ru.login) AS login
+													FROM sale_order so
+													LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
+													LEFT JOIN res_company rc ON rc.id = so.company_id
+													LEFT JOIN res_users ru ON ru.id = so.user_id
+													LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+													WHERE so.state = 'done'
+													AND so.invoice_status = 'invoiced'
+													-- AND so.company_id = 1
+													AND so.date_order::DATE = %s
+													"""+m_partner+"""
+													--"""+m_comp+"""
+													GROUP BY so.id,ru.login
+													ORDER BY ru.login
+													) SELECT * FROM qry
+													"""
+													cm= self.env.cr
+													cm.execute(qri,(linez['days'],))
+													resultm= cm.dictfetchall()
+													for linej in resultm:
+														# print("resulty",liney)
+														vals = {
+															'id': 'so_%s_%s_%s_%s_%s_%s' % (linej['so_id'],linez['days'],liney['weekly'],linex['monthly'],linex['us_id'],user_id),
+															'name': '\u2005\u2007'+'\u2005\u2007'+'\u2005\u2007'+'\u2005\u2007'+str(linej['name_so']),
+															'level': 6,
+															'columns': [{},{'name':self.format_value(linej['total'])}],
+															'trust': 'normal',
+															# 'unfoldable': True,
+															# 'unfolded': ,
+															'parent_id': 'day_%s_%s_%s_%s_%s' % (linez['days'],liney['weekly'],linex['monthly'],linex['us_id'],user_id)
+														}
+														lines.append(vals)
+			return lines										# t_day = sum([x['total'] for x in resultm])
+		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_manager'):
+			# print("INI MANGERRRRRRRRR")
+			# 	sales_person = "AND so.user_id = %s"%str(self.env.user.id)
+			# else:
+			# 	sales_person = '--ABC'
+			lines = []
+			domain = [('active','=',True),('user_id','=',self.env.user.id)]
+			if line_id and 'leader_' in line_id or line_id and 'sales_' in line_id or line_id and 'month_' in line_id or line_id and 'week' in line_id or line_id and 'day' in line_id or line_id and 'so_' in line_id:
+				partner_id_str = line_id.split('_')[1]
+				# print("PARTNER",partner_id_str)
+				# sales_person = "AND so.user_id = %s"%str(partner_id_str) if partner_id_str.isnumeric() else "AND so.user_id IS NULL"
+				domain += [('user_id','=',self.env.user.id)]
+				# print("DOMAINNNN", domain)
+				# if line_id and 'month_' in line_id:
+				#     partner_id_str = line_id.split('_')[1]
+				#     sales_person = "AND so.user_id = %s"%str(partner_id_str) if partner_id_str.isnumeric() else "AND so.user_id IS NULL"
+			if len(tuple(self.env.context['allowed_company_ids']))>1:
+				m_comp = "AND so.company_id in %s" % str(tuple(self.env.context['allowed_company_ids']))
+			else:
+				m_comp = "AND so.company_id = %s" % str(self.env.company.id)
+	
+			# print("MMMMMMMDOMAINNN", domain)
+			leader = self.env['crm.team'].search(domain)
+			member = [x.name for x in leader.member_ids]
+			for x in leader:
+				target = 0
+				user_id = x.user_id.id
+				m_sale_person = "AND so.user_id in %s" % str(tuple([y.id for y in x.member_ids]))
+				querya = """SELECT
+				ru.login AS cs_name,
+				COALESCE(sum(sol.price_total),0) AS total_am,
+				so.user_id AS user_id
+				FROM sale_order so
+				LEFT JOIN res_users ru ON ru.id = so.user_id
+				LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+				-- WHERE so.company_id = 1
+				WHERE so.state = 'done'
+				AND so.invoice_status = 'invoiced'
+				AND so.date_order::DATE BETWEEN %s AND %s
+				"""+m_sale_person+"""
+				--"""+m_comp+"""
+				GROUP BY ru.login,so.user_id
+				ORDER BY cs_name"""
+				cr= self.env.cr
+				cr.execute(querya,(self._context['date_from'],self._context['date_to']))
+				resulta= cr.dictfetchall()
+				target = self.env['wu.sales.target'].search([]).filtered(lambda c:c.name.id in [y.id for y in x.member_ids] and self._context['date_from'] >= str(c.date_from) and self._context['date_to'] <= str(c.date_to))
+				if target:
+					percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target]))
+				else:
+					percent = 0
+				# print("NAME", [y.name for y in x.member_ids])
+				vals = {
+					'id': 'leader_%s' % (user_id,),
+					'name': x.user_id.name,
+					'level': 2,
+					'columns': [{'name':self.format_value(sum([x.target for x in target]))},
+					{'name':self.format_value(sum(x['total_am'] for x in resulta))},
+					{'name':f"{percent:.1%}"}],
+					'unfoldable': True,
+					# 'unfolded': 'leader_%s' % (user_id,) in options.get('unfolded_lines'),
+					'partner_id': user_id,
+				}
+				lines.append(vals)
+				sales_person = "AND so.user_id in %s" % str(tuple([y.id for y in x.member_ids]))
+				if 'leader_%s' % (user_id,) in options.get('unfolded_lines'):
+					# print("SALEEEEPERRRR", sales_person)
+					query = """SELECT
+					ru.login AS cs_name,
+					sum(sol.price_total) AS total_am,
+					so.user_id AS user_id
+					FROM sale_order so
+					LEFT JOIN res_users ru ON ru.id = so.user_id
+					LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+					-- WHERE so.company_id = 1
+					WHERE so.state = 'done'
+					AND so.invoice_status = 'invoiced'
+					AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+					"""+sales_person+"""
+					--"""+m_comp+"""
+					GROUP BY ru.login,so.user_id
+					ORDER BY cs_name"""
+					cr= self.env.cr
+					cr.execute(query,(self._context['date_from'],self._context['date_to']))
+					results= cr.dictfetchall()
+			
+					for values in results:
+						target = 0
+						# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
+						target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and self._context['date_from'] >= str(x.date_from) and self._context['date_to'] <= str(x.date_to))
+						if target:
+							percent = (values['total_am'] / sum([x.target for x in target]))
+						else:
+							percent = 0
+						vals = {
+							'id': 'sales_%s_%s' % (values['user_id'],user_id),
+							'name': values['cs_name'],
+							'level': 2,
+							'columns': [{'name':self.format_value(sum([x.target for x in target]))},{'name':self.format_value(values['total_am'])},{'name':f"{percent:.1%}"}],
+							'unfoldable': True,
+							'trust': 'normal',
+							# 'unfolded': 'sales_%s_%s' % (values['user_id'],user_id) in options.get('unfolded_lines'),
+							'parent_id': 'leader_%s' % (user_id,)
+						}
+						lines.append(vals)
+						if 'sales_%s_%s' % (values['user_id'],user_id):
+							m_partner = "AND so.user_id =%s" % str(values['user_id'])
+							ms_partner = "AND name =%s" % str(values['user_id'])
+							if values['user_id'] == None:
+								m_partner = "AND so.user_id IS NULL"
+								ms_partner = "AND name IS NULL"
+							qry = """
+							WITH qry AS(
+							SELECT
+							ru.id as us_id,
+							INITCAP(ru.login) AS login,
+							date_trunc('month', so.date_order + interval '7 hour')  AS monthly ,
+							sum(sol.price_total) AS tot_month
+							FROM sale_order so
+							LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
+							LEFT JOIN res_company rc ON rc.id = so.company_id
+							LEFT JOIN res_users ru ON ru.id = so.user_id
+							LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+							WHERE so.state = 'done'
+							-- AND so.company_id = 1
+							AND so.invoice_status = 'invoiced'
+							AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+							"""+m_partner+"""
+							--"""+m_comp+"""
+							GROUP BY ru.id,ru.login,monthly
+							ORDER BY ru.login,monthly
+							) SELECT * FROM qry
+							"""
+							cd= self.env.cr
+							cd.execute(qry,(self._context['date_from'],self._context['date_to']))
+							resultx= cd.dictfetchall()
+							for linex in resultx:
+								select_date = """
+								SELECT (date_trunc('month', date %s) + interval '1 month - 1 day')::DATE
+								"""
+								cr= self.env.cr
+								cr.execute(select_date,(linex['monthly'],))
+								resulto= cr.fetchone()
+								months = ''
+								months=str(resulto[0].strftime('%Y-%m-%d'))
+								target = """
+								SELECT sum(target) FROM wu_sales_target
+								WHERE 
+								%s >= date_from
+								AND %s <= date_to
+								"""+ms_partner+"""
+								"""
+								cs= self.env.cr
+								cs.execute(target,(str(linex['monthly'].strftime('%Y-%m-%d')),months))
+								resulti= cs.fetchone()[0] or 0
+								if resulti:
+									percents = (linex['tot_month'] / resulti)
+								else:
+									percents = 0
+								vals = {
+									'id': 'month_%s_%s_%s' % (linex['monthly'],values['user_id'],user_id),
+									'name': str(linex['monthly'].strftime('%B %Y')),
+									'level': 3,
+									'trust': 'normal',
+									'columns': [{'name':self.format_value(resulti)},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
+									'unfoldable': True,
+									# 'unfolded': 'month_%s_%s_%s' % (linex['monthly'],values['user_id'],user_id) in options.get('unfolded_lines'),
+									'parent_id': 'sales_%s_%s' % (values['user_id'],user_id)
+								}
+								lines.append(vals)
+								if 'month_%s_%s_%s' % (linex['monthly'],values['user_id'],user_id):
+									select_date = """
+									SELECT (date_trunc('month', date %s) + interval '1 month - 1 day')
+									"""
+									cr= self.env.cr
+									cr.execute(select_date,(linex['monthly'],))
+									resultz= cr.fetchone()
+									m_partner = "AND so.user_id =%s" % str(linex['us_id'])
+									if linex['us_id'] == None:
+										m_partner = "AND so.user_id IS NULL"
+									qry = """
+									WITH qry AS(
+									SELECT
+									ru.id as us_id,
+									INITCAP(ru.login) AS login,
+									date_trunc('week', so.date_order + interval '7 hour')  AS weekly ,
+									sum(sol.price_total) AS tot_week
+									FROM sale_order so
+									LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
+									LEFT JOIN res_company rc ON rc.id = so.company_id
+									LEFT JOIN res_users ru ON ru.id = so.user_id
+									LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+									WHERE so.state = 'done'
+									-- AND so.company_id = 1
+									AND so.invoice_status = 'invoiced'
+									AND so.date_order::DATE BETWEEN %s AND %s
+									"""+m_partner+"""
+									--"""+m_comp+"""
+									GROUP BY ru.id,ru.login,weekly
+									ORDER BY ru.login,weekly
+									) SELECT * FROM qry
+									"""
+									cd= self.env.cr
+									cd.execute(qry,(linex['monthly'],resultz))
+									resulty= cd.dictfetchall()
+									i = 1
+									for liney in resulty:
+										# target = """
+										# SELECT sum(target) FROM wu_sales_target
+										# WHERE name = %s
+										# AND %s >= date_from
+										# AND %s <= date_to
+										# """
+										# cs= self.env.cr
+										# cs.execute(target,(str(values['user_id']),str(liney['weekly']),str(liney['weekly'])))
+										# resulti= cs.fetchone()[0] or 0
+										vals = {
+											'id': 'week_%s_%s_%s_%s' % (liney['weekly'],linex['monthly'],linex['us_id'],user_id),
+											'name': 'Week %s'%(i),
+											'level': 6,
+											'columns': [{},{'name':self.format_value(liney['tot_week'])}],
+											'trust': 'normal',
+											'unfoldable': True,
+											# 'unfolded': 'month_%s' % (linex['monthly']) in options.get('unfolded_lines'),
+											'parent_id': 'month_%s_%s_%s' % (linex['monthly'],values['user_id'],user_id)
+										}
+										i=i+1
+										lines.append(vals)
+										if 'week_%s_%s_%s_%s' % (liney['weekly'],linex['monthly'],linex['us_id'],user_id):
+											select_date = """
+											SELECT (date %s + interval '6 Day')
+											"""
+											cr= self.env.cr
+											cr.execute(select_date,(liney['weekly'],))
+											resultv= cr.fetchone()
+			
+											select_date = """
+											SELECT date_part('month', %s)
+											"""
+											cs= self.env.cr
+											cs.execute(select_date,(linex['monthly'],))
+											resultzc= cs.fetchone()
+			
+											m_partner = "AND so.user_id =%s" % str(linex['us_id'])
+											if linex['us_id'] == None:
+												m_partner = "AND so.user_id IS NULL"
+											qry = """
+											WITH qry AS(
+											SELECT
+											ru.id as us_id,
+											INITCAP(ru.login) AS login,
+											date_trunc('day', so.date_order + interval '7 hour')  AS days ,
+											sum(sol.price_total) AS tot_day
+											FROM sale_order so
+											LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
+											LEFT JOIN res_company rc ON rc.id = so.company_id
+											LEFT JOIN res_users ru ON ru.id = so.user_id
+											LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+											WHERE so.state = 'done'
+											-- AND so.company_id = 1
+											AND so.invoice_status = 'invoiced'
+											AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+											"""+m_partner+"""
+											--"""+m_comp+"""
+											GROUP BY ru.id,ru.login,days
+											ORDER BY ru.login,days
+											) SELECT * FROM qry
+											WHERE days BETWEEN %s AND %s
+											AND date_part('month',days) = %s
+											"""
+											cd= self.env.cr
+											cd.execute(qry,(self._context['date_from'],self._context['date_to'],liney['weekly'],resultv,resultzc))
+											resultw= cd.dictfetchall()
+											for linez in resultw:
+												vals = {
+													'id': 'day_%s_%s_%s_%s_%s' % (linez['days'],liney['weekly'],linex['monthly'],linex['us_id'],user_id),
+													'name': '\u2005\u2007'+str(linez['days'].strftime('%d-%m-%Y')),
+													'level': 6,
+													'columns': [{},{'name':self.format_value(linez['tot_day'])}],
+													'trust': 'normal',
+													'unfoldable': True,
+													# 'unfolded': 'month_%s' % (linex['monthly']) in options.get('unfolded_lines'),
+													'parent_id': 'week_%s_%s_%s_%s' % (liney['weekly'],linex['monthly'],linex['us_id'],user_id)
+												}
+												lines.append(vals)
+												if 'day_%s_%s_%s_%s_%s' % (linez['days'],liney['weekly'],linex['monthly'],linex['us_id'],user_id):
+													m_partner = "AND so.user_id =%s" % str(linex['us_id'])
+													if linex['us_id'] == None:
+														m_partner = "AND so.user_id IS NULL"
+													qri = """
+													WITH qry AS(
+													SELECT
+													so.id AS so_id,
+													so.name AS name_so,
+													sum(sol.price_total) AS total,
+													INITCAP(ru.login) AS login
+													FROM sale_order so
+													LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
+													LEFT JOIN res_company rc ON rc.id = so.company_id
+													LEFT JOIN res_users ru ON ru.id = so.user_id
+													LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+													WHERE so.state = 'done'
+													AND so.invoice_status = 'invoiced'
+													-- AND so.company_id = 1
+													AND so.date_order::DATE = %s
+													"""+m_partner+"""
+													--"""+m_comp+"""
+													GROUP BY so.id,ru.login
+													ORDER BY ru.login
+													) SELECT * FROM qry
+													"""
+													cm= self.env.cr
+													cm.execute(qri,(linez['days'],))
+													resultm= cm.dictfetchall()
+													for linej in resultm:
+														# print("resulty",liney)
+														vals = {
+															'id': 'so_%s_%s_%s_%s_%s_%s' % (linej['so_id'],linez['days'],liney['weekly'],linex['monthly'],linex['us_id'],user_id),
+															'name': '\u2005\u2007'+'\u2005\u2007'+'\u2005\u2007'+'\u2005\u2007'+str(linej['name_so']),
+															'level': 6,
+															'columns': [{},{'name':self.format_value(linej['total'])}],
+															'trust': 'normal',
+															# 'unfoldable': True,
+															# 'unfolded': ,
+															'parent_id': 'day_%s_%s_%s_%s_%s' % (linez['days'],liney['weekly'],linex['monthly'],linex['us_id'],user_id)
+														}
+														lines.append(vals)
+			return lines										# t_day = sum([x['total'] for x in resultm])
+		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_staff'):
+			sales_person = "AND so.user_id = %s"%str(self.env.user.id)
+			lines = []
+			if line_id and 'sales_' in line_id or line_id and 'month_' in line_id or line_id and 'week' in line_id or line_id and 'day' in line_id or line_id and 'so_' in line_id:
+				partner_id_str = line_id.split('_')[1]
+				sales_person = "AND so.user_id = %s"%str(partner_id_str) if partner_id_str.isnumeric() else "AND so.user_id IS NULL"
+				# if line_id and 'month_' in line_id:
+				#     partner_id_str = line_id.split('_')[1]
+				#     sales_person = "AND so.user_id = %s"%str(partner_id_str) if partner_id_str.isnumeric() else "AND so.user_id IS NULL"
+			if len(tuple(self.env.context['allowed_company_ids']))>1:
+				m_comp = "AND so.company_id in %s" % str(tuple(self.env.context['allowed_company_ids']))
+			else:
+				m_comp = "AND so.company_id = %s" % str(self.env.company.id)
+			query = """SELECT
+			ru.login AS cs_name,
+			sum(sol.price_total) AS total_am,
+			so.user_id AS user_id
+			FROM sale_order so
+			LEFT JOIN res_users ru ON ru.id = so.user_id
+			LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+			-- WHERE so.company_id = 1
+			WHERE so.state = 'done'
+			AND so.invoice_status = 'invoiced'
+			AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+			"""+sales_person+"""
+			--"""+m_comp+"""
+			GROUP BY ru.login,so.user_id
+			ORDER BY cs_name"""
+			cr= self.env.cr
+			cr.execute(query,(self._context['date_from'],self._context['date_to']))
+			results= cr.dictfetchall()
+			for values in results:
+				target = 0
+				# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
+				target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and self._context['date_from'] >= str(x.date_from) and self._context['date_to'] <= str(x.date_to))
+				if target:
+					percent = (values['total_am'] / sum([x.target for x in target]))
+				else:
+					percent = 0
+				vals = {
+					'id': 'sales_%s' % (values['user_id'],),
+					'name': values['cs_name'],
+					'level': 2,
+					'columns': [{'name':self.format_value(sum([x.target for x in target]))},{'name':self.format_value(values['total_am'])},{'name':f"{percent:.1%}"}],
+					'unfoldable': True,
+					'unfolded': 'sales_%s' % (values['user_id'],) in options.get('unfolded_lines'),
+					'partner_id': values['user_id'],
+				}
+				lines.append(vals)
+				if 'sales_%s' % (values['user_id'],) in options.get('unfolded_lines'):
+					m_partner = "AND so.user_id =%s" % str(values['user_id'])
+					ms_partner = "AND name =%s" % str(values['user_id'])
+					if values['user_id'] == None:
+						m_partner = "AND so.user_id IS NULL"
+						ms_partner = "AND name IS NULL"
+					qry = """
+					WITH qry AS(
+					SELECT
+					ru.id as us_id,
+					INITCAP(ru.login) AS login,
+					date_trunc('month', so.date_order + interval '7 hour')  AS monthly ,
+					sum(sol.price_total) AS tot_month
+					FROM sale_order so
+					LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
+					LEFT JOIN res_company rc ON rc.id = so.company_id
+					LEFT JOIN res_users ru ON ru.id = so.user_id
+					LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+					WHERE so.state = 'done'
+					-- AND so.company_id = 1
+					AND so.invoice_status = 'invoiced'
+					AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+					"""+m_partner+"""
+					--"""+m_comp+"""
+					GROUP BY ru.id,ru.login,monthly
+					ORDER BY ru.login,monthly
+					) SELECT * FROM qry
+					"""
+					cd= self.env.cr
+					cd.execute(qry,(self._context['date_from'],self._context['date_to']))
+					resultx= cd.dictfetchall()
+					for linex in resultx:
+						select_date = """
+						SELECT (date_trunc('month', date %s) + interval '1 month - 1 day')::DATE
+						"""
+						cr= self.env.cr
+						cr.execute(select_date,(linex['monthly'],))
+						resulto= cr.fetchone()
+						months = ''
+						months=str(resulto[0].strftime('%Y-%m-%d'))
+						target = """
+						SELECT sum(target) FROM wu_sales_target
+						WHERE 
+						%s >= date_from
+						AND %s <= date_to
+						"""+ms_partner+"""
+						"""
+						cs= self.env.cr
+						cs.execute(target,(str(linex['monthly'].strftime('%Y-%m-%d')),months))
+						resulti= cs.fetchone()[0] or 0
+						if resulti:
+							percents = (linex['tot_month'] / resulti)
+						else:
+							percents = 0
+						vals = {
+							'id': 'month_%s_%s' % (linex['monthly'],values['user_id']),
+							'name': str(linex['monthly'].strftime('%B %Y')),
+							'level': 3,
+							'trust': 'normal',
+							'columns': [{'name':self.format_value(resulti)},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
+							'unfoldable': True,
+							'unfolded': 'month_%s_%s' % (linex['monthly'],values['user_id']) in options.get('unfolded_lines'),
+							'parent_id': 'sales_%s' % (values['user_id'])
+						}
+						lines.append(vals)
+						if 'month_%s_%s' % (linex['monthly'],linex['us_id']):
+							select_date = """
+							SELECT (date_trunc('month', date %s) + interval '1 month - 1 day')
+							"""
+							cr= self.env.cr
+							cr.execute(select_date,(linex['monthly'],))
+							resultz= cr.fetchone()
+							m_partner = "AND so.user_id =%s" % str(linex['us_id'])
+							if linex['us_id'] == None:
+								m_partner = "AND so.user_id IS NULL"
+							qry = """
+							WITH qry AS(
+							SELECT
+							ru.id as us_id,
+							INITCAP(ru.login) AS login,
+							date_trunc('week', so.date_order + interval '7 hour')  AS weekly ,
+							sum(sol.price_total) AS tot_week
+							FROM sale_order so
+							LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
+							LEFT JOIN res_company rc ON rc.id = so.company_id
+							LEFT JOIN res_users ru ON ru.id = so.user_id
+							LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+							WHERE so.state = 'done'
+							-- AND so.company_id = 1
+							AND so.invoice_status = 'invoiced'
+							AND so.date_order::DATE BETWEEN %s AND %s
+							"""+m_partner+"""
+							--"""+m_comp+"""
+							GROUP BY ru.id,ru.login,weekly
+							ORDER BY ru.login,weekly
+							) SELECT * FROM qry
+							"""
+							cd= self.env.cr
+							cd.execute(qry,(linex['monthly'],resultz))
+							resulty= cd.dictfetchall()
+							i = 1
+							for liney in resulty:
+								# target = """
+								# SELECT sum(target) FROM wu_sales_target
+								# WHERE name = %s
+								# AND %s >= date_from
+								# AND %s <= date_to
+								# """
+								# cs= self.env.cr
+								# cs.execute(target,(str(values['user_id']),str(liney['weekly']),str(liney['weekly'])))
+								# resulti= cs.fetchone()[0] or 0
+								vals = {
+									'id': 'week_%s_%s_%s' % (liney['weekly'],linex['monthly'],linex['us_id']),
+									'name': 'Week %s'%(i),
+									'level': 6,
+									'columns': [{},{'name':self.format_value(liney['tot_week'])}],
+									'trust': 'normal',
+									'unfoldable': True,
+									# 'unfolded': 'month_%s' % (linex['monthly']) in options.get('unfolded_lines'),
+									'parent_id': 'month_%s_%s' % (linex['monthly'],linex['us_id'])
+								}
+								i=i+1
+								lines.append(vals)
+								if 'week_%s_%s_%s' % (liney['weekly'],linex['monthly'],linex['us_id']):
+									select_date = """
+									SELECT (date %s + interval '6 Day')
+									"""
+									cr= self.env.cr
+									cr.execute(select_date,(liney['weekly'],))
+									resultv= cr.fetchone()
+									select_date = """
+									SELECT date_part('month', %s)
+									"""
+									cs= self.env.cr
+									cs.execute(select_date,(linex['monthly'],))
+									resultzc= cs.fetchone()
+									m_partner = "AND so.user_id =%s" % str(linex['us_id'])
+									if linex['us_id'] == None:
+										m_partner = "AND so.user_id IS NULL"
+									qry = """
+									WITH qry AS(
+									SELECT
+									ru.id as us_id,
+									INITCAP(ru.login) AS login,
+									date_trunc('day', so.date_order + interval '7 hour')  AS days ,
+									sum(sol.price_total) AS tot_day
+									FROM sale_order so
+									LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
+									LEFT JOIN res_company rc ON rc.id = so.company_id
+									LEFT JOIN res_users ru ON ru.id = so.user_id
+									LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+									WHERE so.state = 'done'
+									-- AND so.company_id = 1
+									AND so.invoice_status = 'invoiced'
+									AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+									"""+m_partner+"""
+									--"""+m_comp+"""
+									GROUP BY ru.id,ru.login,days
+									ORDER BY ru.login,days
+									) SELECT * FROM qry
+									WHERE days BETWEEN %s AND %s
+									AND date_part('month',days) = %s
+									"""
+									cd= self.env.cr
+									cd.execute(qry,(self._context['date_from'],self._context['date_to'],liney['weekly'],resultv,resultzc))
+									resultw= cd.dictfetchall()
+									for linez in resultw:
+										vals = {
+											'id': 'day_%s_%s_%s_%s' % (linez['days'],liney['weekly'],linex['monthly'],linex['us_id']),
+											'name': '\u2005\u2007'+str(linez['days'].strftime('%d-%m-%Y')),
+											'level': 6,
+											'columns': [{},{'name':self.format_value(linez['tot_day'])}],
+											'trust': 'normal',
+											'unfoldable': True,
+											# 'unfolded': 'month_%s' % (linex['monthly']) in options.get('unfolded_lines'),
+											'parent_id': 'week_%s_%s_%s' % (liney['weekly'],linex['monthly'],linex['us_id'])
+										}
+										lines.append(vals)
+										if 'day_%s_%s_%s_%s' % (linez['days'],liney['weekly'],linex['monthly'],linex['us_id']):
+											m_partner = "AND so.user_id =%s" % str(linex['us_id'])
+											if linex['us_id'] == None:
+												m_partner = "AND so.user_id IS NULL"
+											qri = """
+											WITH qry AS(
+											SELECT
+											so.id AS so_id,
+											so.name AS name_so,
+											sum(sol.price_total) AS total,
+											INITCAP(ru.login) AS login
+											FROM sale_order so
+											LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
+											LEFT JOIN res_company rc ON rc.id = so.company_id
+											LEFT JOIN res_users ru ON ru.id = so.user_id
+											LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+											WHERE so.state = 'done'
+											AND so.invoice_status = 'invoiced'
+											-- AND so.company_id = 1
+											AND so.date_order::DATE = %s
+											"""+m_partner+"""
+											--"""+m_comp+"""
+											GROUP BY so.id,ru.login
+											ORDER BY ru.login
+											) SELECT * FROM qry
+											"""
+											cm= self.env.cr
+											cm.execute(qri,(linez['days'],))
+											resultm= cm.dictfetchall()
+											for linej in resultm:
+												# print("resulty",liney)
+												vals = {
+													'id': 'so_%s_%s_%s_%s_%s' % (linej['so_id'],linez['days'],liney['weekly'],linex['monthly'],linex['us_id']),
+													'name': '\u2005\u2007'+'\u2005\u2007'+'\u2005\u2007'+'\u2005\u2007'+str(linej['name_so']),
+													'level': 6,
+													'columns': [{},{'name':self.format_value(linej['total'])}],
+													'trust': 'normal',
+													# 'unfoldable': True,
+													# 'unfolded': ,
+													'parent_id': 'day_%s_%s_%s_%s' % (linez['days'],liney['weekly'],linex['monthly'],linex['us_id'])
+												}
+												lines.append(vals)
+
+
+			return lines
