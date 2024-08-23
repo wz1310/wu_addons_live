@@ -11,7 +11,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 	_inherit = 'account.report'
 
 	filter_date = {'mode': 'range', 'filter': 'this_month'}
-	filter_unfold_all = False
+	filter_unfold_all = None
 	# filter_partner = True
 	order_selected_column = {'default': 0}
 
