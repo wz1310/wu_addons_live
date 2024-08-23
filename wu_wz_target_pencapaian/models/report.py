@@ -127,17 +127,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 					query = """SELECT
 					ru.login AS cs_name,
 					sum(sol.price_total) AS total_am,
-					so.user_id AS user_id
+					so.user_id AS user_id,
+					rp.name AS s_name
 					FROM sale_order so
 					LEFT JOIN res_users ru ON ru.id = so.user_id
 					LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+					LEFT JOIN res_partner rp ON rp.id = ru.partner_id
 					-- WHERE so.company_id = 1
 					WHERE so.state = 'done'
 					AND so.invoice_status = 'invoiced'
 					AND so.date_order + interval '7 hour' BETWEEN %s AND %s
 					"""+sales_person+"""
 					--"""+m_comp+"""
-					GROUP BY ru.login,so.user_id
+					GROUP BY ru.login,rp.name,so.user_id
 					ORDER BY cs_name"""
 					cr= self.env.cr
 					cr.execute(query,(self._context['date_from'],self._context['date_to']))
@@ -153,7 +155,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 							percent = 0
 						vals = {
 							'id': 'sales_%s_%s' % (values['user_id'],user_id),
-							'name': values['cs_name'],
+							'name': values['s_name'],
 							'level': 2,
 							'columns': [{'name':self.format_value(sum([x.target for x in target]))},{'name':self.format_value(values['total_am'])},{'name':f"{percent:.1%}"}],
 							'unfoldable': True,
