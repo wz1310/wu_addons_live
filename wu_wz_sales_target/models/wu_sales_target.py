@@ -81,7 +81,7 @@ class WuSalesTarget(models.Model):
 				return [0,0,0]
 		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_direktur'):
 			leader = self.env['crm.team'].search([('active','=',True),('user_id','!=',False)])
-			sales_person = "AND so.user_id in %s" % str(tuple([y.id for y in leader.member_ids]))
+			sales_person = "AND so.user_id in %s" % str(tuple([y.id for y in leader.member_ids])) if len([y.id for y in leader.member_ids])>1 else "AND so.user_id = %s" % str([y.id for y in leader.member_ids][0])
 			select_date = """
 			SELECT date_trunc('month', current_date)::DATE AS start_date,(date_trunc('month', current_date) +
 			interval '1 month - 1 day')::DATE AS end_date
@@ -136,7 +136,7 @@ class WuSalesTarget(models.Model):
 				return [0,0,0]
 		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_manager'):
 			leader = self.env['crm.team'].search([('active','=',True),('user_id','=',self.env.user.id)])
-			sales_person = "AND so.user_id in %s" % str(tuple([y.id for y in leader.member_ids]))
+			sales_person = "AND so.user_id in %s" % str(tuple([y.id for y in leader.member_ids])) if len([y.id for y in leader.member_ids])>1 else "AND so.user_id = %s" % str([y.id for y in leader.member_ids][0])
 			select_date = """
 			SELECT date_trunc('month', current_date)::DATE AS start_date,(date_trunc('month', current_date) +
 			interval '1 month - 1 day')::DATE AS end_date
