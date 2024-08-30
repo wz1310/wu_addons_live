@@ -250,6 +250,17 @@ class NewApiPr(http.Controller):
                         payload['penerima'],
                         payload['ekspedisi'])
                     respond={'status_code':00,'status_msg':"Nomor DO ditemukan ..", 'id':find_do.id}
+                elif payload['type'] == 'rev_ex':
+                    find_do.schedule_wa_api_delivered_rev_ex(
+                        find_do.name,
+                        payload['receive_date'],
+                        find_do.partner_id.phone,
+                        payload['no_resi'],
+                        payload['binary'],
+                        payload['penerima'],
+                        payload['ekspedisi']
+                        )
+                    respond={'status_code':00,'status_msg':"Nomor DO ditemukan ..", 'id':find_do.id}
                 respond = respond
             else:
                 respond={'status_code':-99,'status_msg':"Nomor DO tidak ditemukan .."}
