@@ -8,7 +8,7 @@
     </xpath>
     <xpath expr="//table" position="before">
         <div class="text-center" groups="wu_wz_target_pencapaian.group_target_direktur">
-           <h2>Omset : <t t-esc="request.env['target.pencapaian.custom']._get_omset()"/></h2>
+           <h2>Omset : <t t-esc="request.env['target.pencapaian.custom']._get_omset(options.get('date').get('date_from'),options.get('date').get('date_to'))"/></h2>
         </div>
     </xpath>
 </template>

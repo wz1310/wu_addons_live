@@ -35,7 +35,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 
 		return "Rp " + temp_result + "," + before_decimal
 
-	def _get_omset(self):
+	def _get_omset(self,starts,ends):
 		selects = """
 		SELECT
 		COALESCE(sum(sol.price_total),0) AS total_am
@@ -45,11 +45,11 @@ class report_my_target_pencapaian(models.AbstractModel):
 		-- WHERE so.company_id = 1
 		WHERE so.state = 'done'
 		AND so.invoice_status = 'invoiced'
-		AND so.date_order::DATE BETWEEN (SELECT date_trunc('month', current_date)::DATE)
-		AND (SELECT (date_trunc('month', current_date) + interval '1 month - 1 day')::DATE)
+		AND so.date_order::DATE BETWEEN %s
+		AND %s
 		"""
 		cd= self.env.cr
-		cd.execute(selects,())
+		cd.execute(selects,(starts,ends))
 		rez= cd.fetchone()
 		return self.transform_to_rupiah_format(rez[0])
 
