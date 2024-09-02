@@ -15,6 +15,44 @@ class report_my_target_pencapaian(models.AbstractModel):
 	# filter_partner = True
 	order_selected_column = {'default': 0}
 
+
+	def transform_to_rupiah_format(self,value):
+		str_value = str(value)
+		separate_decimal = str_value.split(".")
+		after_decimal = separate_decimal[0]
+		before_decimal = separate_decimal[1]
+
+		reverse = after_decimal[::-1]
+		temp_reverse_value = ""
+
+		for index, val in enumerate(reverse):
+			if (index + 1) % 3 == 0 and index + 1 != len(reverse):
+				temp_reverse_value = temp_reverse_value + val + "."
+			else:
+				temp_reverse_value = temp_reverse_value + val
+
+		temp_result = temp_reverse_value[::-1]
+
+		return "Rp " + temp_result + "," + before_decimal
+
+	def _get_omset(self):
+		selects = """
+		SELECT
+		COALESCE(sum(sol.price_total),0) AS total_am
+		FROM sale_order so
+		LEFT JOIN res_users ru ON ru.id = so.user_id
+		LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+		-- WHERE so.company_id = 1
+		WHERE so.state = 'done'
+		AND so.invoice_status = 'invoiced'
+		AND so.date_order::DATE BETWEEN (SELECT date_trunc('month', current_date)::DATE)
+		AND (SELECT (date_trunc('month', current_date) + interval '1 month - 1 day')::DATE)
+		"""
+		cd= self.env.cr
+		cd.execute(selects,())
+		rez= cd.fetchone()
+		return self.transform_to_rupiah_format(rez[0])
+
 	def _get_columns_name(self, options):
 		columns = [
 			{},

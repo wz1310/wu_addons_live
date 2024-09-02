@@ -6,6 +6,11 @@
     <xpath expr="//table" position="attributes">
         <attribute name="class">o_account_reports_table table-striped table-hover</attribute>
     </xpath>
+    <xpath expr="//table" position="before">
+        <div class="text-center" groups="wu_wz_target_pencapaian.group_target_direktur">
+           <h2>Omset : <t t-esc="request.env['target.pencapaian.custom']._get_omset()"/></h2>
+        </div>
+    </xpath>
 </template>
 
 <record id="action_account_report_ar_custom" model="ir.actions.client">
