@@ -526,21 +526,23 @@ class WizardReportOmset(models.TransientModel):
         query = """
         WITH qry AS(
         SELECT
-        INITCAP(ru.login) AS login,
+        rp.name AS login,
+        INITCAP(ru.login) AS s_name,
         date_trunc('week', so.date_order + interval '7 hour')  AS weekly ,
         sum(sol.price_total)
         FROM sale_order so
         LEFT JOIN stock_warehouse sw ON so.warehouse_id = sw.id
         LEFT JOIN res_company rc ON rc.id = so.company_id
         LEFT JOIN res_users ru ON ru.id = so.user_id
+        LEFT JOIN res_partner rp ON rp.id = ru.partner_id
         LEFT JOIN sale_order_line sol ON sol.order_id = so.id
         WHERE so.state = 'done'
         AND so.date_order + interval '7 hour' BETWEEN %s AND %s
         AND sw.name LIKE %s
         """+company+"""
         AND so.invoice_status = 'invoiced'
-        GROUP BY ru.login,weekly
-        ORDER BY ru.login,weekly
+        GROUP BY rp.name,ru.login,weekly
+        ORDER BY rp.name,ru.login,weekly
         ) SELECT * FROM qry
         """
         cr= self.env.cr
