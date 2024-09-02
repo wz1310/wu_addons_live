@@ -297,6 +297,7 @@ class DOApiPr(http.Controller):
             WHERE sp.date_done::DATE BETWEEN %s AND %s
             AND spt.code = 'outgoing'
             AND sp.state = 'done'
+            AND sp.name NOT SIMILAR TO '%KVS%|%TNS%'
             UNION
             SELECT sjm.date_done::DATE,sjm.name AS "no_do",so.name,rp.name AS "customer",sw.name AS
             nama_warehouse,sw.id AS id_warehouse, NULL AS titipan
