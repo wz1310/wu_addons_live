@@ -322,6 +322,63 @@ class DOApiPr(http.Controller):
             respond={'status_code':'-99','status_msg':'Mandatory tidak boleh kosong!'}
         return respond
 
+    @http.route("/api/check_do_cancel", type="json",auth='none', methods=["POST"], csrf=False)
+    def check_do_cancel(self, **payload):
+        
+        request._json_response = alternative_json_response.__get__(request, JsonRequest)
+        db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
+        usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
+        usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
+        db=db_name.value
+        login=usr_login.value
+        password=usr_pass.value
+        request.session.authenticate(db,login,password)
+        payload = json.loads(request.httprequest.data)
+        hit_date = (payload.get("date"))
+        validates = all([hit_date])
+        entries = False
+        before_date = (datetime.strptime(str(payload['date']), "%d/%m/%Y").date()-timedelta(days=1)).strftime("%Y-%m-%d")
+        till_date = (datetime.strptime(str(payload['date']), "%d/%m/%Y").date().strftime("%Y-%m-%d"))
+        if payload and validates:
+            query ="""
+            SELECT no_do FROM (
+            SELECT no_do,
+            (SELECT sum(qty_done) FROM stock_move_line WHERE picking_id in (
+            (SELECT id FROM stock_picking WHERE name = no_do))) AS qty_do,
+            (SELECT sum(qty_done) FROM stock_move_line WHERE picking_id in (
+            (SELECT id FROM stock_picking WHERE origin = CONCAT('Return of',' ',no_do)))) AS qty_retur
+            FROM(
+            SELECT sp.name AS "no_do"
+            FROM stock_picking sp
+            LEFT JOIN res_partner rp ON rp.id = sp.partner_id
+            LEFT JOIN stock_picking_type spt ON spt.id = sp.picking_type_id
+            LEFT JOIN sale_order so ON so.id = sp.sale_id
+            LEFT JOIN stock_warehouse sw ON sw.id = so.warehouse_id
+            WHERE sp.date_done::DATE BETWEEN %s AND %s
+            AND spt.code = 'outgoing'
+            AND sp.state = 'done'
+            AND sp.name NOT SIMILAR TO %s
+            UNION
+            SELECT sjm.name AS "no_do"
+            FROM sj_manual sjm
+            LEFT JOIN res_partner rp ON rp.id = sjm.partner_id
+            LEFT JOIN stock_warehouse sw ON sw.id = sjm.warehouse_id
+            LEFT JOIN sale_order so ON so.no_sj_manual = sjm.id
+            WHERE sjm.date_done::DATE BETWEEN %s AND %s
+            AND sjm.state in ('approved','done')) AS "do_cancel")AS "result" 
+            WHERE qty_do = qty_retur
+            """
+            # request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
+            request.env.cr.execute(query,(before_date,till_date,'%KVS%|%TNS%',before_date,till_date,))
+            result  = request.env.cr.dictfetchall()
+            if result:
+                respond={'status_code':'00','data': result}
+            else:
+                respond={'status_code':-99,'status_msg':"Data tidak ada ..."}
+        elif not validates:
+            respond={'status_code':'-99','status_msg':'Mandatory tidak boleh kosong!'}
+        return respond
+
 class ReturApiPr(http.Controller):
 
     @http.route("/api/check_retur", type="json",auth='none', methods=["POST"], csrf=False)
