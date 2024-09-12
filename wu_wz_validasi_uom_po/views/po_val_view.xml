@@ -1,0 +1,24 @@
+<odoo>
+
+        <record id="inher_picking_po_form" model="ir.ui.view">
+            <field name="name">inher.picking.po.form.view</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.view_picking_form"/>
+            <field name="arch" type="xml">
+              <data>
+                <xpath expr="//field[@name='ns_expedition_and_driver']" position="after">
+                       <field name="uom_val" invisible="1"/>
+                </xpath>
+                    <xpath expr="//button[@name='action_cancel']" position="after">
+                        <button name="open_po_val" string="Open PO Qty" type="object"
+                            groups="wu_wz_validasi_uom_po.group_open_po_qty"/>
+                    </xpath>
+            </data>
+        </field>
+    </record>
+
+    <record id="group_open_po_qty" model="res.groups">
+        <field name="name">Akses Button Open PO Qty</field>
+    </record>
+
+</odoo>
