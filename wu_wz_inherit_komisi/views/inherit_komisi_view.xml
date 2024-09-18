@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="inherit_nrs_komisi_tree_view" model="ir.ui.view">
+            <field name="name">inherit_nrs_komisi_tree_view</field>
+            <field name="model">nrs.komisi</field>
+            <field name="arch" type="xml">
+                <tree string="Komisi" create="false" delete="false">
+                    <field name="nrs_salesperson" optional="show"/>
+                    <field name="nrs_invoice_date" optional="show"/>
+                    <field name="nrs_payment_date" optional="show"/>
+                    <field name="nrs_periode" optional="show"/>
+                    <field name="nrs_customer" optional="show"/>
+                    <field name="nrs_no_invoice" optional="show"/>
+                    <field name="nrs_product_id" optional="show"/>
+                    <field name="nrs_nilai_penjualan" sum="Total" optional="show"/>
+                    <field name="nrs_hpp" sum="Total" invisible="1"/>
+                    <field name="nrs_nilai_komisi" sum="Total" optional="show"/>
+                    <field name="nrs_usia_komisi" optional="show"/>
+                    <field name="nrs_status" invisible="1"/>
+                    <field name="write_date" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="inherit_nrs_komisi_action" model="ir.actions.act_window">
+            <field name="name">Sales Komisi</field>
+            <field name="res_model">nrs.komisi</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="view_mode">tree</field>
+            <field name="domain">[('nrs_salesperson', '=', uid)]</field>
+        </record>
+
+        <menuitem action="inherit_nrs_komisi_action" id="inherit_nrs_komisi_action_menu" name="Sales Komisi" groups="nurosoft_wu_komisi.group_view_komisi_tree" parent="wu_wz_target_pencapaian.sale_performance" sequence="22"/>
+    </data>
+</odoo>
