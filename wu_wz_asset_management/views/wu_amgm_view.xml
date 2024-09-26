@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="view_amgm_form" model="ir.ui.view">
+        <field name="name">amgm.form</field>
+        <field name="model">wu.asset.management</field>
+        <field name="arch" type="xml">
+            <form string="Asset Management">
+            <sheet>
+                <div class="oe_edit_only">
+                    <label for="name" class="oe_inline"/>
+                </div>
+                <h1>
+                    <field name="name" class="oe_inline"/>
+                </h1>
+                <group>
+                    <group>
+                        <field name="categories"/>
+                    </group>
+                    <!-- <group>
+                        <field name="date_done" attrs="{'readonly': True}"/>
+                        <field name="company_id" attrs="{'readonly': True}"/>
+                        <field name="warehouse_id" attrs="{'readonly': [('state','!=','draft')]}" required="1"/>
+                    </group> -->
+                </group>
+                
+            </sheet>
+            <div class="oe_chatter">
+              <field name="message_follower_ids" widget="mail_followers"/>
+              <field name="activity_ids" widget="mail_activity"/>
+              <field name="message_ids" widget="mail_thread"/>
+            </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_amgm_tree" model="ir.ui.view">
+        <field name="name">amgm.tree</field>
+        <field name="model">wu.asset.management</field>
+        <field name="arch" type="xml">
+            <tree string="Asset Management">
+                <field name="name"/>
+                <field name="categories"/>
+            </tree>
+      </field>
+    </record>
+
+
+    <record model="ir.actions.act_window" id="amgm_form_action">
+        <field name="name">Asset Management</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">wu.asset.management</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+        id="menu_amgm"
+        parent="stock.menu_warehouse_config"
+        sequence="200"
+        action="amgm_form_action"/>
+
+
+        <!-- //////////////////////////////////////////////////////////////////////////////////////// -->
+
+    <record id="view_ctg_amgm_form" model="ir.ui.view">
+        <field name="name">ctg.amgm.form</field>
+        <field name="model">wu.ctg.asset.management</field>
+        <field name="arch" type="xml">
+            <form string="Categories Asset Management">
+            <sheet>
+                <div class="oe_edit_only">
+                    <label for="name" class="oe_inline"/>
+                </div>
+                <h1>
+                    <field name="name" class="oe_inline"/>
+                </h1>
+                <group>
+                    <group>
+                        <field name="prt_ctg" string="Parent Categories"/>
+                    </group>
+                    <!-- <group>
+                        <field name="date_done" attrs="{'readonly': True}"/>
+                        <field name="company_id" attrs="{'readonly': True}"/>
+                        <field name="warehouse_id" attrs="{'readonly': [('state','!=','draft')]}" required="1"/>
+                    </group> -->
+                </group>
+                
+            </sheet>
+            <div class="oe_chatter">
+              <field name="message_follower_ids" widget="mail_followers"/>
+              <field name="activity_ids" widget="mail_activity"/>
+              <field name="message_ids" widget="mail_thread"/>
+            </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ctg_amgm_tree" model="ir.ui.view">
+        <field name="name">ctg.amgm.tree</field>
+        <field name="model">wu.ctg.asset.management</field>
+        <field name="arch" type="xml">
+            <tree string="Categories Asset Management">
+                <field name="name"/>
+                <field name="prt_ctg" string="Parent Categories"/>
+            </tree>
+      </field>
+    </record>
+
+
+    <record model="ir.actions.act_window" id="ctg_amgm_tree_action">
+        <field name="name">Categories Asset Management</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">wu.ctg.asset.management</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+        id="menu_ctg_amgm"
+        parent="stock.menu_warehouse_config"
+        sequence="201"
+        action="ctg_amgm_tree_action"/>
+
+
+        <!-- ///////////////////////////////////////////////////////////////////////////////////// -->
+
+
+</odoo>
