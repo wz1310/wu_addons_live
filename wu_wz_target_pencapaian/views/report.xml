@@ -71,6 +71,7 @@
 
     <record id="group_target_direktur" model="res.groups">
         <field name="name">Akses Report Target Direktur</field>
+    </record>
 
     <!-- //////////////////////////////////////////////////////////salesteam/////////////////////////// -->
 
