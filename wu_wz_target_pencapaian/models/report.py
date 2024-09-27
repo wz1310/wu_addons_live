@@ -174,7 +174,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 					-- WHERE so.company_id = 1
 					WHERE so.state = 'done'
 					AND so.invoice_status = 'invoiced'
-					AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+					AND so.date_order::DATE BETWEEN %s AND %s
 					"""+sales_person+"""
 					--"""+m_comp+"""
 					GROUP BY ru.login,rp.name,so.user_id
