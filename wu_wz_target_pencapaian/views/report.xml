@@ -71,6 +71,21 @@
 
     <record id="group_target_direktur" model="res.groups">
         <field name="name">Akses Report Target Direktur</field>
+
+    <!-- //////////////////////////////////////////////////////////salesteam/////////////////////////// -->
+
+        <record id="inhers_sales_team_form" model="ir.ui.view">
+            <field name="name">inhers.steam.form.view</field>
+            <field name="model">crm.team</field>
+            <field name="inherit_id" ref="sales_team.crm_team_view_form"/>
+            <field name="arch" type="xml">
+              <data>
+                <xpath expr="//field[@name='company_id']" position="after">
+                       <field name="members" widget="many2many_tags"/>
+                </xpath>
+                </data>
+            </field>
+        </record>
     </record>
 
 </data>

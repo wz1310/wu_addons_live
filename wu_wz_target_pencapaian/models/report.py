@@ -1029,3 +1029,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 
 
 			return lines
+
+class inheritsteam(models.Model):
+	_inherit = 'crm.team'
+
+	members = fields.Many2many('res.users',string='Members')
