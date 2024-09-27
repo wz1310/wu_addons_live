@@ -223,7 +223,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 							WHERE so.state = 'done'
 							-- AND so.company_id = 1
 							AND so.invoice_status = 'invoiced'
-							AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+							AND so.date_order::DATE BETWEEN %s AND %s
 							"""+m_partner+"""
 							--"""+m_comp+"""
 							GROUP BY ru.id,ru.login,monthly
@@ -358,7 +358,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 											WHERE so.state = 'done'
 											-- AND so.company_id = 1
 											AND so.invoice_status = 'invoiced'
-											AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+											AND so.date_order::DATE BETWEEN %s AND %s
 											"""+m_partner+"""
 											--"""+m_comp+"""
 											GROUP BY ru.id,ru.login,days
@@ -504,7 +504,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 					-- WHERE so.company_id = 1
 					WHERE so.state = 'done'
 					AND so.invoice_status = 'invoiced'
-					AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+					AND so.date_order::DATE BETWEEN %s AND %s
 					"""+sales_person+"""
 					--"""+m_comp+"""
 					GROUP BY ru.login,rp.name,so.user_id
@@ -553,7 +553,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 							WHERE so.state = 'done'
 							-- AND so.company_id = 1
 							AND so.invoice_status = 'invoiced'
-							AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+							AND so.date_order::DATE BETWEEN %s AND %s
 							"""+m_partner+"""
 							--"""+m_comp+"""
 							GROUP BY ru.id,ru.login,monthly
@@ -688,7 +688,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 											WHERE so.state = 'done'
 											-- AND so.company_id = 1
 											AND so.invoice_status = 'invoiced'
-											AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+											AND so.date_order::DATE BETWEEN %s AND %s
 											"""+m_partner+"""
 											--"""+m_comp+"""
 											GROUP BY ru.id,ru.login,days
@@ -780,7 +780,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 			-- WHERE so.company_id = 1
 			WHERE so.state = 'done'
 			AND so.invoice_status = 'invoiced'
-			AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+			AND so.date_order::DATE BETWEEN %s AND %s
 			"""+sales_person+"""
 			--"""+m_comp+"""
 			GROUP BY ru.login,rp.name,so.user_id
@@ -827,7 +827,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 					WHERE so.state = 'done'
 					-- AND so.company_id = 1
 					AND so.invoice_status = 'invoiced'
-					AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+					AND so.date_order::DATE BETWEEN %s AND %s
 					"""+m_partner+"""
 					--"""+m_comp+"""
 					GROUP BY ru.id,ru.login,monthly
@@ -960,7 +960,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 									WHERE so.state = 'done'
 									-- AND so.company_id = 1
 									AND so.invoice_status = 'invoiced'
-									AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+									AND so.date_order::DATE BETWEEN %s AND %s
 									"""+m_partner+"""
 									--"""+m_comp+"""
 									GROUP BY ru.id,ru.login,days
