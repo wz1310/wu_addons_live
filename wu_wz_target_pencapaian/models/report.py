@@ -186,7 +186,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 					for values in results:
 						target = 0
 						# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
-						target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
+						target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and str(x.date_from) >= self._context['date_from'] and  str(x.date_to) <= self._context['date_to'])
 						if target:
 							percent = (values['total_am'] / sum([x.target for x in target]))
 						else:
@@ -516,7 +516,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 					for values in results:
 						target = 0
 						# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
-						target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
+						target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and str(x.date_from) >= self._context['date_from'] and  str(x.date_to) <= self._context['date_to'])
 						if target:
 							percent = (values['total_am'] / sum([x.target for x in target]))
 						else:
@@ -791,7 +791,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 			for values in results:
 				target = 0
 				# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
-				target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
+				target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and str(x.date_from) >= self._context['date_from'] and  str(x.date_to) <= self._context['date_to'])
 				if target:
 					percent = (values['total_am'] / sum([x.target for x in target]))
 				else:
