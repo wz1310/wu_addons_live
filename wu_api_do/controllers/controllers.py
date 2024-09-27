@@ -1245,7 +1245,7 @@ class InhritAccountMove(models.Model):
         if top_tagihan:
             print("ADA TOP", top_tagihan)
             top = top_tagihan.split(',')
-            my_date = datetime.combine(due_date, datetime.min.time())
+            my_date = datetime.combine(due_date, datetime.min.time())+timedelta(hours=2)
             for x in tuple(top):
                 sca = self.env['ir.cron'].sudo().create({
                     'name':'SEND TAGIHAN %s'%self.name,
