@@ -141,7 +141,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr= self.env.cr
 				cr.execute(querya,(self._context['date_from'],self._context['date_to']))
 				resulta= cr.dictfetchall()
-				target = self.env['wu.sales.target'].search([]).filtered(lambda c:c.name.id in [y.id for y in x.member_ids] and self._context['date_from'] >= str(c.date_from) and self._context['date_to'] <= str(c.date_to))
+				target = self.env['wu.sales.target'].search([]).filtered(lambda c:c.name.id in [y.id for y in x.member_ids] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
 				if target:
 					percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target]))
 				else:
