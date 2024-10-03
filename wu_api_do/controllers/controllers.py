@@ -1235,6 +1235,42 @@ class WuInheritStockPicking(models.Model):
         else:
             None
 
+    # /////////////////////////////////////////////////////////////////////////
+
+    def notif_text_api(self):
+        cs_will_send = self.env['ir.config_parameter'].sudo().search([('key','=','cs_will_send')]).value
+        cs_send = cs_will_send.split(',')
+        query ="""SELECT name,phone FROM res_partner
+        WHERE id in %s"""
+        request.env.cr.execute(query,(tuple(cs_send),))
+        result  = request.env.cr.dictfetchall()
+        url_send_text = self.env['ir.config_parameter'].sudo().search([('key','=','url_send_text')]).value
+        wa_token = self.env['ir.config_parameter'].sudo().search([('key','=','wa_token')]).value
+        tmp_msg = self.env['ir.config_parameter'].sudo().search([('key','=','template_notif_all_cust')]).value
+        channel_id = self.env['ir.config_parameter'].sudo().search([('key','=','channel_id')]).value
+        url = url_send_text
+        for x in result:
+            payload = json.dumps({
+                "to_name": x['name'],
+                "to_number": x['phone'],
+                "message_template_id":tmp_msg,
+                "channel_integration_id": channel_id,
+                "language": {
+                "code": "id"
+                },
+                "parameters": {
+                "body": [
+                ]
+                }
+                })
+            headers = {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer '+wa_token
+            }
+            response = requests.request("POST", url,headers=headers, data=payload)
+            stat_respon = json.loads(response.text)
+        return response
+
 class InhritAccountMove(models.Model):
     _inherit = 'account.move'
 
