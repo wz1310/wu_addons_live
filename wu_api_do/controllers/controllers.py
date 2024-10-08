@@ -68,9 +68,15 @@ class CustAPI(http.Controller):
         payload = json.loads(request.httprequest.data)
         pd_key = payload.get("key")
         if pd_key == "@1QWPQv/{5ky#0VF#m%:(ih9.":
-            query ="""SELECT * FROM res_partner
+            query ="""
+            SELECT * FROM res_partner
             WHERE create_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '1 day')::date and CURRENT_DATE
-            AND active = 't'"""
+            AND active = 't'
+            UNION
+            SELECT * FROM res_partner
+            WHERE write_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '1 day')::date and CURRENT_DATE
+            AND active = 't'
+            """
             # request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
             request.env.cr.execute(query,())
             result  = request.env.cr.dictfetchall()
