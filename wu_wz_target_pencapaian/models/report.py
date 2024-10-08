@@ -485,7 +485,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						-- WHERE so.company_id = 1
 						WHERE so.state = 'done'
 						AND so.invoice_status = 'invoiced'
-						AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+						AND so.date_order::DATE BETWEEN %s AND %s
 						AND sol.analytic_account_so in %s
 						"""+ac_sales_person+"""
 						--"""+m_comp+"""
@@ -535,7 +535,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 								WHERE so.state = 'done'
 								-- AND so.company_id = 1
 								AND so.invoice_status = 'invoiced'
-								AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+								AND so.date_order::DATE BETWEEN %s AND %s
 								AND sol.analytic_account_so in %s
 								"""+m_partner+"""
 								--"""+m_comp+"""
@@ -670,7 +670,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 												WHERE so.state = 'done'
 												-- AND so.company_id = 1
 												AND so.invoice_status = 'invoiced'
-												AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+												AND so.date_order::DATE BETWEEN %s AND %s
 												AND sol.analytic_account_so in %s
 												"""+m_partner+"""
 												--"""+m_comp+"""
