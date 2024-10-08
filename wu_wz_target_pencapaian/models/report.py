@@ -452,7 +452,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 					cr= self.env.cr
 					cr.execute(querya,(self._context['date_from'],self._context['date_to'],aac_ids))
 					resulta= cr.dictfetchall()
-					target = self.env['wu.sales.target'].search([]).filtered(lambda c:c.name.id in [y.id for y in x.members] and  str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
+					target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda c:c.analytic == True and tuple(c.analytic_ac_id.ids) == aac_ids and c.name.id in [y.id for y in x.members] and  str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
 					if target:
 						percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target]))
 					else:
@@ -498,7 +498,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						for values in results:
 							target = 0
 							# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
-							target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and str(x.date_from) >= self._context['date_from'] and  str(x.date_to) <= self._context['date_to'])
+							target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda x:x.analytic == True and tuple(x.analytic_ac_id.ids) == aac_ids and x.name.id == values['user_id'] and str(x.date_from) >= self._context['date_from'] and  str(x.date_to) <= self._context['date_to'])
 							if target:
 								percent = (values['total_am'] / sum([x.target for x in target]))
 							else:
@@ -565,8 +565,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 									cs= self.env.cr
 									cs.execute(target,(str(linex['monthly'].strftime('%Y-%m-%d')),months))
 									resulti= cs.fetchone()[0] or 0
-									if resulti:
-										percents = (linex['tot_month'] / resulti)
+									targetx = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda x:x.analytic == True and tuple(x.analytic_ac_id.ids) == aac_ids and x.name.id == values['user_id'] and str(x.date_from) >= str(linex['monthly'].strftime('%Y-%m-%d')) and  str(x.date_to) <= months)
+									if targetx:
+										percents = (linex['tot_month'] / sum([x.target for x in targetx]))
 									else:
 										percents = 0
 									vals = {
@@ -574,7 +575,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 										'name': str(linex['monthly'].strftime('%B %Y')),
 										'level': 3,
 										'trust': 'normal',
-										'columns': [{'name':self.format_value(resulti)},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
+										'columns': [{'name':self.format_value(sum([x.target for x in targetx]))},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
 										'unfoldable': True,
 										# 'unfolded': 'month_%s_%s_%s' % (linex['monthly'],values['user_id'],user_id) in options.get('unfolded_lines'),
 										'parent_id': 'sales_%s_%s' % (values['user_id'],user_id)
