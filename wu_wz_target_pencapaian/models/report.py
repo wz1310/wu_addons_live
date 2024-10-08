@@ -150,7 +150,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 					percent = 0
 				vals = {
 					'id': 'leader_%s' % (user_id,),
-					'name': x.user_id.name,
+					'name': x.name,
 					'level': 2,
 					'columns': [{'name':self.format_value(sum([x.target for x in target]))},
 					{'name':self.format_value(sum(x['total_am'] for x in resulta))},
