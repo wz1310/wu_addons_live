@@ -19,6 +19,8 @@ class WuSalesTarget(models.Model):
 	date_from = fields.Date(string="Start")
 	date_to = fields.Date(string="To")
 	company_id = fields.Many2one('res.company',string="Company")
+	analytic = fields.Boolean(string='Use analytic')
+	analytic_ac_id = fields.Many2many('account.analytic.account',string='Analytic account')
 
 	def calc_target(self):
 		if len(tuple(self.env.context['allowed_company_ids']))>1:

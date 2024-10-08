@@ -10,6 +10,8 @@
                 <field name="target"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
+                <field name="analytic"/>
+                <field name="analytic_ac_id"  widget="many2many_tags" attrs="{'invisible': [('analytic','=',False)]}"/>
                 <field name="company_id"/>
             </tree>
       </field>
