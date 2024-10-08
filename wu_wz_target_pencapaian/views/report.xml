@@ -83,7 +83,7 @@
               <data>
                 <xpath expr="//field[@name='company_id']" position="after">
                        <field name="analytic"/>
-                       <field name="analytic_ac_id" attrs="{'invisible': [('analytic','=',False)]}"/>
+                       <field name="analytic_ac_id" widget="many2many_tags" attrs="{'invisible': [('analytic','=',False)]}"/>
                        <field name="members" widget="many2many_tags"/>
                 </xpath>
                 </data>

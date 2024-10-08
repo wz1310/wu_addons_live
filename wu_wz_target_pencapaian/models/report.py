@@ -427,9 +427,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 														}
 														lines.append(vals)
 			if ac_domain:
-				leader = self.env['crm.team'].search(ac_domain)
+				leader = self.sudo().with_context(force_company=[1,2]).env['crm.team'].search(ac_domain)
 				# member = [x.name for x in leader.members]
 				for x in leader:
+					aac_ids = tuple([y.id for y in x.analytic_ac_id])
 					target = 0
 					user_id = x.user_id.id
 					m_sale_person = "AND so.user_id in %s" % str(tuple([y.id for y in x.members])) if len([y.id for y in x.members])>1 else "AND so.user_id = %s" % str([y.id for y in x.members][0])
@@ -443,13 +444,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 					WHERE so.state = 'done'
 					AND so.invoice_status = 'invoiced'
 					AND so.date_order::DATE BETWEEN %s AND %s
-					AND sol.analytic_account_so = %s
+					AND sol.analytic_account_so in %s
 					"""+m_sale_person+"""
 					--"""+m_comp+"""
 					GROUP BY ru.login,so.user_id
 					ORDER BY cs_name"""
 					cr= self.env.cr
-					cr.execute(querya,(self._context['date_from'],self._context['date_to'],x.analytic_ac_id.id))
+					cr.execute(querya,(self._context['date_from'],self._context['date_to'],aac_ids))
 					resulta= cr.dictfetchall()
 					target = self.env['wu.sales.target'].search([]).filtered(lambda c:c.name.id in [y.id for y in x.members] and  str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
 					if target:
@@ -485,13 +486,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 						WHERE so.state = 'done'
 						AND so.invoice_status = 'invoiced'
 						AND so.date_order + interval '7 hour' BETWEEN %s AND %s
-						AND sol.analytic_account_so = %s
+						AND sol.analytic_account_so in %s
 						"""+ac_sales_person+"""
 						--"""+m_comp+"""
 						GROUP BY ru.login,rp.name,so.user_id
 						ORDER BY cs_name"""
 						cr= self.env.cr
-						cr.execute(query,(self._context['date_from'],self._context['date_to'],x.analytic_ac_id.id))
+						cr.execute(query,(self._context['date_from'],self._context['date_to'],aac_ids))
 						results= cr.dictfetchall()
 			
 						for values in results:
@@ -535,7 +536,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 								-- AND so.company_id = 1
 								AND so.invoice_status = 'invoiced'
 								AND so.date_order + interval '7 hour' BETWEEN %s AND %s
-								AND sol.analytic_account_so = %s
+								AND sol.analytic_account_so in %s
 								"""+m_partner+"""
 								--"""+m_comp+"""
 								GROUP BY ru.id,ru.login,monthly
@@ -543,7 +544,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 								) SELECT * FROM qry
 								"""
 								cd= self.env.cr
-								cd.execute(qry,(self._context['date_from'],self._context['date_to'],x.analytic_ac_id.id))
+								cd.execute(qry,(self._context['date_from'],self._context['date_to'],aac_ids))
 								resultx= cd.dictfetchall()
 								for linex in resultx:
 									select_date = """
@@ -605,7 +606,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 										-- AND so.company_id = 1
 										AND so.invoice_status = 'invoiced'
 										AND so.date_order::DATE BETWEEN %s AND %s
-										AND sol.analytic_account_so = %s
+										AND sol.analytic_account_so in %s
 										"""+m_partner+"""
 										--"""+m_comp+"""
 										GROUP BY ru.id,ru.login,weekly
@@ -613,7 +614,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 										) SELECT * FROM qry
 										"""
 										cd= self.env.cr
-										cd.execute(qry,(linex['monthly'],resultz,x.analytic_ac_id.id))
+										cd.execute(qry,(linex['monthly'],resultz,aac_ids))
 										resulty= cd.dictfetchall()
 										i = 1
 										for liney in resulty:
@@ -670,7 +671,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 												-- AND so.company_id = 1
 												AND so.invoice_status = 'invoiced'
 												AND so.date_order + interval '7 hour' BETWEEN %s AND %s
-												AND sol.analytic_account_so = %s
+												AND sol.analytic_account_so in %s
 												"""+m_partner+"""
 												--"""+m_comp+"""
 												GROUP BY ru.id,ru.login,days
@@ -680,7 +681,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 												AND date_part('month',days) = %s
 												"""
 												cd= self.env.cr
-												cd.execute(qry,(self._context['date_from'],self._context['date_to'],x.analytic_ac_id.id,liney['weekly'],resultv,resultzc))
+												cd.execute(qry,(self._context['date_from'],self._context['date_to'],aac_ids,liney['weekly'],resultv,resultzc))
 												resultw= cd.dictfetchall()
 												for linez in resultw:
 													vals = {
@@ -714,7 +715,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 														AND so.invoice_status = 'invoiced'
 														-- AND so.company_id = 1
 														AND so.date_order::DATE = %s
-														AND sol.analytic_account_so = %s
+														AND sol.analytic_account_so in %s
 														"""+m_partner+"""
 														--"""+m_comp+"""
 														GROUP BY so.id,ru.login
@@ -722,7 +723,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 														) SELECT * FROM qry
 														"""
 														cm= self.env.cr
-														cm.execute(qri,(linez['days'],x.analytic_ac_id.id))
+														cm.execute(qri,(linez['days'],aac_ids))
 														resultm= cm.dictfetchall()
 														for linej in resultm:
 															# print("resulty",liney)
@@ -1349,4 +1350,4 @@ class inheritsteam(models.Model):
 
 	members = fields.Many2many('res.users',string='Members')
 	analytic = fields.Boolean(string='Use analytic')
-	analytic_ac_id = fields.Many2one('account.analytic.account',string='Analytic account')
+	analytic_ac_id = fields.Many2many('account.analytic.account',string='Analytic account')
