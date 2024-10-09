@@ -762,9 +762,11 @@ class report_my_target_pencapaian(models.AbstractModel):
 				m_comp = "AND so.company_id = %s" % str(self.env.company.id)
 	
 			# print("MMMMMMMDOMAINNN", domain)
-			leader = self.env['crm.team'].search(domain)
+			leader = self.sudo().with_context(force_company=[1,2]).env['crm.team'].search(domain)
 			member = [x.name for x in leader.members]
 			for x in leader:
+				acc_idss = "AND sol.analytic_account_so in %s" % str(tuple([y.id for y in x.analytic_ac_id])) if x.analytic_ac_id else "--AND so.user_id"
+				print("aaac_ids",tuple([y.id for y in x.analytic_ac_id]))
 				target = 0
 				user_id = x.user_id.id
 				m_sale_person = "AND so.user_id in %s" % str(tuple([y.id for y in x.members])) if len([y.id for y in x.members])>1 else "AND so.user_id = %s" % str([y.id for y in x.members][0])
@@ -780,13 +782,14 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.invoice_status = 'invoiced'
 				AND so.date_order::DATE BETWEEN %s AND %s
 				"""+m_sale_person+"""
+				"""+acc_idss+"""
 				--"""+m_comp+"""
 				GROUP BY ru.login,so.user_id
 				ORDER BY cs_name"""
 				cr= self.env.cr
 				cr.execute(querya,(self._context['date_from'],self._context['date_to']))
 				resulta= cr.dictfetchall()
-				target = self.env['wu.sales.target'].search([]).filtered(lambda c:c.name.id in [y.id for y in x.members] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
+				target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda c:c.analytic == False and c.name.id in [y.id for y in x.members] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'] if not x.analytic_ac_id else c.analytic == True and tuple(c.analytic_ac_id.ids) == tuple([y.id for y in x.analytic_ac_id]) and c.name.id in [y.id for y in x.members] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
 				if target:
 					percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target]))
 				else:
@@ -794,7 +797,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				# print("NAME", [y.name for y in x.member_ids])
 				vals = {
 					'id': 'leader_%s' % (user_id,),
-					'name': x.user_id.name,
+					'name': x.name,
 					'level': 2,
 					'columns': [{'name':self.format_value(sum([x.target for x in target]))},
 					{'name':self.format_value(sum(x['total_am'] for x in resulta))},
@@ -821,6 +824,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 					AND so.invoice_status = 'invoiced'
 					AND so.date_order::DATE BETWEEN %s AND %s
 					"""+sales_person+"""
+					"""+acc_idss+"""
 					--"""+m_comp+"""
 					GROUP BY ru.login,rp.name,so.user_id
 					ORDER BY cs_name"""
@@ -831,7 +835,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 					for values in results:
 						target = 0
 						# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
-						target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and str(x.date_from) >= self._context['date_from'] and  str(x.date_to) <= self._context['date_to'])
+						target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda d:d.analytic == False and d.name.id == values['user_id'] and str(d.date_from) >= self._context['date_from'] and  str(d.date_to) <= self._context['date_to'] if not x.analytic_ac_id else d.analytic == True and tuple(d.analytic_ac_id.ids) == tuple([y.id for y in x.analytic_ac_id]) and d.name.id == values['user_id'] and str(d.date_from) >= self._context['date_from'] and  str(d.date_to) <= self._context['date_to'])
 						if target:
 							percent = (values['total_am'] / sum([x.target for x in target]))
 						else:
@@ -870,6 +874,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 							AND so.invoice_status = 'invoiced'
 							AND so.date_order::DATE BETWEEN %s AND %s
 							"""+m_partner+"""
+							"""+acc_idss+"""
 							--"""+m_comp+"""
 							GROUP BY ru.id,ru.login,monthly
 							ORDER BY ru.login,monthly
@@ -887,18 +892,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 								resulto= cr.fetchone()
 								months = ''
 								months=str(resulto[0].strftime('%Y-%m-%d'))
-								target = """
-								SELECT sum(target) FROM wu_sales_target
-								WHERE 
-								%s >= date_from
-								AND %s <= date_to
-								"""+ms_partner+"""
-								"""
-								cs= self.env.cr
-								cs.execute(target,(str(linex['monthly'].strftime('%Y-%m-%d')),months))
-								resulti= cs.fetchone()[0] or 0
-								if resulti:
-									percents = (linex['tot_month'] / resulti)
+								# target = """
+								# SELECT sum(target) FROM wu_sales_target
+								# WHERE 
+								# %s >= date_from
+								# AND %s <= date_to
+								# """+ms_partner+"""
+								# """
+								# cs= self.env.cr
+								# cs.execute(target,(str(linex['monthly'].strftime('%Y-%m-%d')),months))
+								# resulti= cs.fetchone()[0] or 0
+								targetz = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda d:d.analytic == False and d.name.id == values['user_id'] and str(d.date_from) >= str(linex['monthly'].strftime('%Y-%m-%d')) and  str(d.date_to) <= months if not x.analytic_ac_id else d.analytic == True and tuple(d.analytic_ac_id.ids) == tuple([y.id for y in x.analytic_ac_id]) and d.name.id == values['user_id'] and str(d.date_from) >= str(linex['monthly'].strftime('%Y-%m-%d')) and  str(d.date_to) <= months)
+								if targetz:
+									percents = (linex['tot_month'] / sum([x.target for x in targetz]))
 								else:
 									percents = 0
 								vals = {
@@ -906,7 +912,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 									'name': str(linex['monthly'].strftime('%B %Y')),
 									'level': 3,
 									'trust': 'normal',
-									'columns': [{'name':self.format_value(resulti)},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
+									'columns': [{'name':self.format_value(sum([x.target for x in targetz]))},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
 									'unfoldable': True,
 									# 'unfolded': 'month_%s_%s_%s' % (linex['monthly'],values['user_id'],user_id) in options.get('unfolded_lines'),
 									'parent_id': 'sales_%s_%s' % (values['user_id'],user_id)
@@ -939,6 +945,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 									AND so.invoice_status = 'invoiced'
 									AND so.date_order::DATE BETWEEN %s AND %s
 									"""+m_partner+"""
+									"""+acc_idss+"""
 									--"""+m_comp+"""
 									GROUP BY ru.id,ru.login,weekly
 									ORDER BY ru.login,weekly
@@ -1005,6 +1012,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 											AND so.invoice_status = 'invoiced'
 											AND so.date_order::DATE BETWEEN %s AND %s
 											"""+m_partner+"""
+											"""+acc_idss+"""
 											--"""+m_comp+"""
 											GROUP BY ru.id,ru.login,days
 											ORDER BY ru.login,days
@@ -1048,6 +1056,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 													-- AND so.company_id = 1
 													AND so.date_order::DATE = %s
 													"""+m_partner+"""
+													"""+acc_idss+"""
 													--"""+m_comp+"""
 													GROUP BY so.id,ru.login
 													ORDER BY ru.login
