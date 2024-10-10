@@ -83,7 +83,7 @@ class WuSalesTarget(models.Model):
 				return [0,0,0]
 		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_direktur'):
 			leader = self.env['crm.team'].search([('active','=',True),('user_id','!=',False)])
-			sales_person = "AND so.user_id in %s" % str(tuple([y.id for y in leader.member_ids])) if len([y.id for y in leader.member_ids])>1 else "AND so.user_id = %s" % str([y.id for y in leader.member_ids][0])
+			sales_person = "AND so.user_id in %s" % str(tuple([y.id for y in leader.members])) if len([y.id for y in leader.members])>1 else "AND so.user_id = %s" % str([y.id for y in leader.members][0])
 			select_date = """
 			SELECT date_trunc('month', current_date)::DATE AS start_date,(date_trunc('month', current_date) +
 			interval '1 month - 1 day')::DATE AS end_date
@@ -137,8 +137,9 @@ class WuSalesTarget(models.Model):
 			else:
 				return [0,0,0]
 		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_manager'):
-			leader = self.env['crm.team'].search([('active','=',True),('user_id','=',self.env.user.id)])
-			sales_person = "AND so.user_id in %s" % str(tuple([y.id for y in leader.member_ids])) if len([y.id for y in leader.member_ids])>1 else "AND so.user_id = %s" % str([y.id for y in leader.member_ids][0])
+			leader = self.sudo().with_context(force_company=[1,2]).env['crm.team'].search([('active','=',True),('user_id','=',self.env.user.id)])
+			acc_idss = "AND sol.analytic_account_so in %s" % str(tuple([y.id for y in leader.analytic_ac_id])) if leader.analytic_ac_id else "--AND so.user_id"
+			sales_person = "AND so.user_id in %s" % str(tuple([y.id for y in leader.members])) if len([y.id for y in leader.members])>1 else "AND so.user_id = %s" % str([y.id for y in leader.members][0])
 			select_date = """
 			SELECT date_trunc('month', current_date)::DATE AS start_date,(date_trunc('month', current_date) +
 			interval '1 month - 1 day')::DATE AS end_date
@@ -157,6 +158,7 @@ class WuSalesTarget(models.Model):
 			-- WHERE so.company_id = 1
 			WHERE so.state = 'done'
 			"""+sales_person+"""
+			"""+acc_idss+"""
 			--"""+m_comp+"""
 			AND so.invoice_status = 'invoiced'
 			AND so.date_order + interval '7 hour' BETWEEN %s AND %s
@@ -185,10 +187,11 @@ class WuSalesTarget(models.Model):
 				ct= self.env.cr
 				ct.execute(data_target,(resultv[0]['start_date'],resultv[0]['end_date']))
 				resultq= ct.fetchone()
+				target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda c:c.analytic == False and c.name.id in [x['user_id'] for x in results] and str(c.date_from) >= str(resultv[0]['start_date']) and  str(c.date_to) <= str(resultv[0]['end_date']) if not leader.analytic_ac_id else c.analytic == True and tuple(c.analytic_ac_id.ids) == tuple([y.id for y in leader.analytic_ac_id]) and c.name.id in [x['user_id'] for x in results] and str(c.date_from) >= str(resultv[0]['start_date']) and  str(c.date_to) <= str(resultv[0]['end_date']))
 				perc = 0
-				if resultq[0]>0:
-					perc = (totals/resultq[0])*100
-				return [resultq[0],totals,perc]
+				if sum([x.target for x in target])>0:
+					perc = (totals/sum([x.target for x in target]))*100
+				return [sum([x.target for x in target]),totals,perc]
 			else:
 				return [0,0,0]
 		else:
