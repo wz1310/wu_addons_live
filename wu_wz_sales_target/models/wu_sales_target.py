@@ -36,7 +36,6 @@ class WuSalesTarget(models.Model):
 			cr= self.env.cr
 			cr.execute(select_date,())
 			resultv= cr.dictfetchall()
-			print("MULAI AKHIR",m_comp, sales_person, resultv[0]['start_date'],resultv[0]['end_date'])
 			query="""
 			SELECT ru.login AS cs_name,
 			sum(sol.price_total) AS total_am,
@@ -59,10 +58,8 @@ class WuSalesTarget(models.Model):
 			if results:
 				totals = sum([x['total_am'] for x in results])
 				if len([x['user_id'] for x in results])>1:
-					print("LEBIH SATU")
 					users_id = "AND name in %s" % str(tuple([x['user_id'] for x in results]))
 				else:
-					print("CUMA SATU",results)
 					users_id = "AND name = %s" % str([x['user_id'] for x in results][0])
 				data_target="""
 				SELECT
@@ -91,7 +88,6 @@ class WuSalesTarget(models.Model):
 			cr= self.env.cr
 			cr.execute(select_date,())
 			resultv= cr.dictfetchall()
-			print("MULAI AKHIR",m_comp, sales_person, resultv[0]['start_date'],resultv[0]['end_date'])
 			query="""
 			SELECT ru.login AS cs_name,
 			sum(sol.price_total) AS total_am,
@@ -104,7 +100,7 @@ class WuSalesTarget(models.Model):
 			"""+sales_person+"""
 			--"""+m_comp+"""
 			AND so.invoice_status = 'invoiced'
-			AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+			AND so.date_order::DATE BETWEEN %s AND %s
 			GROUP BY ru.login,so.user_id
 			ORDER BY cs_name
 			"""
@@ -113,12 +109,10 @@ class WuSalesTarget(models.Model):
 			results= cr.dictfetchall()
 			if results:
 				totals = sum([x['total_am'] for x in results])
-				if len([x['user_id'] for x in results])>1:
-					print("LEBIH SATU")
-					users_id = "AND name in %s" % str(tuple([x['user_id'] for x in results]))
+				if len([y.id for y in leader.members])>1:
+					users_id = "AND name in %s" % str(tuple([y.id for y in leader.members]))
 				else:
-					print("CUMA SATU",results)
-					users_id = "AND name = %s" % str([x['user_id'] for x in results][0])
+					users_id = "AND name = %s" % str([y.id for y in leader.members][0])
 				data_target="""
 				SELECT
 				COALESCE(sum(target),0)
@@ -147,7 +141,6 @@ class WuSalesTarget(models.Model):
 			cr= self.env.cr
 			cr.execute(select_date,())
 			resultv= cr.dictfetchall()
-			print("MULAI AKHIR",m_comp, sales_person, resultv[0]['start_date'],resultv[0]['end_date'])
 			query="""
 			SELECT ru.login AS cs_name,
 			sum(sol.price_total) AS total_am,
@@ -161,7 +154,7 @@ class WuSalesTarget(models.Model):
 			"""+acc_idss+"""
 			--"""+m_comp+"""
 			AND so.invoice_status = 'invoiced'
-			AND so.date_order + interval '7 hour' BETWEEN %s AND %s
+			AND so.date_order::DATE BETWEEN %s AND %s
 			GROUP BY ru.login,so.user_id
 			ORDER BY cs_name
 			"""
@@ -170,12 +163,10 @@ class WuSalesTarget(models.Model):
 			results= cr.dictfetchall()
 			if results:
 				totals = sum([x['total_am'] for x in results])
-				if len([x['user_id'] for x in results])>1:
-					print("LEBIH SATU")
-					users_id = "AND name in %s" % str(tuple([x['user_id'] for x in results]))
+				if len([y.id for y in leader.members])>1:
+					users_id = "AND name in %s" % str(tuple([y.id for y in leader.members]))
 				else:
-					print("CUMA SATU",results)
-					users_id = "AND name = %s" % str([x['user_id'] for x in results][0])
+					users_id = "AND name = %s" % str([y.id for y in leader.members][0])
 				data_target="""
 				SELECT
 				COALESCE(sum(target),0)
@@ -187,7 +178,11 @@ class WuSalesTarget(models.Model):
 				ct= self.env.cr
 				ct.execute(data_target,(resultv[0]['start_date'],resultv[0]['end_date']))
 				resultq= ct.fetchone()
-				target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda c:c.analytic == False and c.name.id in [x['user_id'] for x in results] and str(c.date_from) >= str(resultv[0]['start_date']) and  str(c.date_to) <= str(resultv[0]['end_date']) if not leader.analytic_ac_id else c.analytic == True and tuple(c.analytic_ac_id.ids) == tuple([y.id for y in leader.analytic_ac_id]) and c.name.id in [x['user_id'] for x in results] and str(c.date_from) >= str(resultv[0]['start_date']) and  str(c.date_to) <= str(resultv[0]['end_date']))
+				if leader.analytic_ac_id:
+					target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([('analytic_ac_id','in',tuple([y.id for y in leader.analytic_ac_id]))]).filtered(lambda c:c.analytic == True  and c.name.id in tuple([y.id for y in leader.members]) and str(c.date_from) >= str(resultv[0]['start_date']) and  str(c.date_to) <= str(resultv[0]['end_date']))
+				else:
+					target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda c:c.analytic == False and c.name.id in tuple([y.id for y in leader.members]) and str(c.date_from) >= str(resultv[0]['start_date']) and  str(c.date_to) <= str(resultv[0]['end_date']))
+				# target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda c:c.analytic == False and c.name.id in [x['user_id'] for x in results] and str(c.date_from) >= str(resultv[0]['start_date']) and  str(c.date_to) <= str(resultv[0]['end_date']) if not leader.analytic_ac_id else c.analytic == True and c.analytic_ac_id in tuple([y.id for y in leader.analytic_ac_id]) and c.name.id in [x['user_id'] for x in results] and str(c.date_from) >= str(resultv[0]['start_date']) and  str(c.date_to) <= str(resultv[0]['end_date']))
 				perc = 0
 				if sum([x.target for x in target])>0:
 					perc = (totals/sum([x.target for x in target]))*100
