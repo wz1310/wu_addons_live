@@ -565,7 +565,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 									cs= self.env.cr
 									cs.execute(target,(str(linex['monthly'].strftime('%Y-%m-%d')),months))
 									resulti= cs.fetchone()[0] or 0
-									targetx = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda x:x.analytic == True and tuple(x.analytic_ac_id.ids) == aac_ids and x.name.id == values['user_id'] and str(x.date_from) >= str(linex['monthly'].strftime('%Y-%m-%d')) and  str(x.date_to) <= months)
+									targetx = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([('analytic_ac_id','=',aac_ids)]).filtered(lambda x:x.analytic == True and x.name.id == values['user_id'] and str(x.date_from) >= str(linex['monthly'].strftime('%Y-%m-%d')) and  str(x.date_to) <= months)
 									if targetx:
 										percents = (linex['tot_month'] / sum([x.target for x in targetx]))
 									else:
