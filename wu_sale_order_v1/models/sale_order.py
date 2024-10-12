@@ -18,6 +18,11 @@ class SaleOrderv1(models.Model):
     customer_state = fields.Char()
     customer_city = fields.Char()
 
+    @api.onchange('user_id')
+    def onchange_user_id(self):
+        if self.user_id:
+            self.team_id = 1
+
     @api.onchange('partner_id')
     def onchange_partner_id_state(self):
         for x in self:
