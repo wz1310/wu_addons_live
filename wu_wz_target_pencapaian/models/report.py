@@ -567,7 +567,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 									resulti= cs.fetchone()[0] or 0
 									targetx = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([('analytic_ac_id','=',aac_ids)]).filtered(lambda x:x.analytic == True and x.name.id == values['user_id'] and str(x.date_from) >= str(linex['monthly'].strftime('%Y-%m-%d')) and  str(x.date_to) <= months)
 									if targetx:
-										percents = (linex['tot_month'] / sum([x.target for x in targetx]))
+										percents = (linex['tot_month'] / sum([x.target for x in targetx])) if sum([x.target for x in targetx])>0 else 0
 									else:
 										percents = 0
 									vals = {
@@ -905,7 +905,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 									# resulti= cs.fetchone()[0] or 0
 									targetz = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda d:d.analytic == False and d.name.id == values['user_id'] and str(d.date_from) >= str(linex['monthly'].strftime('%Y-%m-%d')) and  str(d.date_to) <= months if not x.analytic_ac_id else d.analytic == True and tuple(d.analytic_ac_id.ids) == tuple([y.id for y in x.analytic_ac_id]) and d.name.id == values['user_id'] and str(d.date_from) >= str(linex['monthly'].strftime('%Y-%m-%d')) and  str(d.date_to) <= months)
 									if targetz:
-										percents = (linex['tot_month'] / sum([x.target for x in targetz]))
+										percents = (linex['tot_month'] / sum([x.target for x in targetz])) if sum([x.target for x in targetz])>0 else 0
 									else:
 										percents = 0
 									vals = {
@@ -1237,7 +1237,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 									# resulti= cs.fetchone()[0] or 0
 									targetz = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([('analytic_ac_id','=',tuple([y.id for y in x.analytic_ac_id]))]).filtered(lambda d:d.analytic == True and d.name.id == values['user_id'] and str(d.date_from) >= str(linex['monthly'].strftime('%Y-%m-%d')) and  str(d.date_to) <= months)
 									if targetz:
-										percents = (linex['tot_month'] / sum([x.target for x in targetz]))
+										percents = (linex['tot_month'] / sum([x.target for x in targetz])) if sum([x.target for x in targetz])>0 else 0
 									else:
 										percents = 0
 									vals = {
