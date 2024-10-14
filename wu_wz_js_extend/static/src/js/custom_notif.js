@@ -83,7 +83,7 @@ var HomeMenus = homes.include({
                     method: 'calc_target',
                     args: [[]],
                 }).then(function (data) {
-                    if (data[1]<data[0] || data[1]==0 && data[0]==0){
+                    if (data[1]<data[0] || data[1]==0 && data[0]==0 || data[2]<=0){
                     // $('.o_home_menu').after('<style>.o_home_menu {display: none;}</style>')
                         $('.o_main_navbar').after(
                             '<div class="blockUI blockOverlay" style="z-index: 1100; border: none;margin: 0px;'+
@@ -178,7 +178,7 @@ var HomeMenus = homes.include({
                         });
                     }
                     // akhir if persen    
-                    if (data[1]>=data[0] && data[1]>0){
+                    if (data[1]>=data[0] && data[1]>0 && data[2]>0){
                         $('.o_main_navbar').after(
                         '<div class="blockUI blockOverlay" style="z-index: 1100; border: none;margin: 0px;'+
                         'padding: 0px;width: 100%; height: 100%; top: 0px; left: 0px;'+
