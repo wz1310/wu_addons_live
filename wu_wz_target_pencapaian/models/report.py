@@ -145,7 +145,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				resulta= cr.dictfetchall()
 				target = self.env['wu.sales.target'].search([]).filtered(lambda c:c.name.id in [y.id for y in x.members] and  str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
 				if target:
-					percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target]))
+					percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 				else:
 					percent = 0
 				vals = {
@@ -190,7 +190,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
 						target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and str(x.date_from) >= self._context['date_from'] and  str(x.date_to) <= self._context['date_to'])
 						if target:
-							percent = (values['total_am'] / sum([x.target for x in target]))
+							percent = (values['total_am'] / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 						else:
 							percent = 0
 						vals = {
@@ -454,7 +454,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 					resulta= cr.dictfetchall()
 					target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([('analytic_ac_id','=',aac_ids)]).filtered(lambda c:c.analytic == True and c.name.id in [y.id for y in x.members] and  str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
 					if target:
-						percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target]))
+						percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 					else:
 						percent = 0
 					vals = {
@@ -500,7 +500,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 							# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
 							target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([('analytic_ac_id','=',aac_ids)]).filtered(lambda x:x.analytic == True and x.name.id == values['user_id'] and str(x.date_from) >= self._context['date_from'] and  str(x.date_to) <= self._context['date_to'])
 							if target:
-								percent = (values['total_am'] / sum([x.target for x in target]))
+								percent = (values['total_am'] / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 							else:
 								percent = 0
 							vals = {
@@ -792,7 +792,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 					resulta= cr.dictfetchall()
 					target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda c:c.analytic == False and c.name.id in [y.id for y in x.members] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'] if not x.analytic_ac_id else c.analytic == True and tuple(c.analytic_ac_id.ids) == tuple([y.id for y in x.analytic_ac_id]) and c.name.id in [y.id for y in x.members] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
 					if target:
-						percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target]))
+						percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 					else:
 						percent = 0
 					# print("NAME", [y.name for y in x.member_ids])
@@ -838,7 +838,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 							# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
 							target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda d:d.analytic == False and d.name.id == values['user_id'] and str(d.date_from) >= self._context['date_from'] and  str(d.date_to) <= self._context['date_to'] if not x.analytic_ac_id else d.analytic == True and tuple(d.analytic_ac_id.ids) == tuple([y.id for y in x.analytic_ac_id]) and d.name.id == values['user_id'] and str(d.date_from) >= self._context['date_from'] and  str(d.date_to) <= self._context['date_to'])
 							if target:
-								percent = (values['total_am'] / sum([x.target for x in target]))
+								percent = (values['total_am'] / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 							else:
 								percent = 0
 							vals = {
@@ -1124,7 +1124,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 					resulta= cr.dictfetchall()
 					target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([('analytic_ac_id','=',tuple([y.id for y in x.analytic_ac_id]))]).filtered(lambda c:c.analytic == True and c.name.id in [y.id for y in x.members] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
 					if target:
-						percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target]))
+						percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 					else:
 						percent = 0
 					# print("NAME", [y.name for y in x.member_ids])
@@ -1170,7 +1170,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 							# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
 							target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([('analytic_ac_id','=',tuple([y.id for y in x.analytic_ac_id]))]).filtered(lambda d:d.analytic == True and d.name.id == values['user_id'] and str(d.date_from) >= self._context['date_from'] and  str(d.date_to) <= self._context['date_to'])
 							if target:
-								percent = (values['total_am'] / sum([x.target for x in target]))
+								percent = (values['total_am'] / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 							else:
 								percent = 0
 							vals = {
@@ -1450,7 +1450,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				# target = self.env['wu.sales.target'].search([('name','=',values['user_id']),('date_from','>=',self._context['date_from']),('date_to','<=',self._context['date_to'])])
 				target = self.env['wu.sales.target'].search([]).filtered(lambda x:x.name.id == values['user_id'] and str(x.date_from) >= self._context['date_from'] and  str(x.date_to) <= self._context['date_to'])
 				if target:
-					percent = (values['total_am'] / sum([x.target for x in target]))
+					percent = (values['total_am'] / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 				else:
 					percent = 0
 				vals = {
