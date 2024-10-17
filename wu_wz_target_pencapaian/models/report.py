@@ -1480,7 +1480,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'partner_id': user_id,
 					}
 					lines.append(vals)
-					sales_person = "AND so.user_id in %s" % str(tuple([y.id for y in x.members])) if len([y.id for y in x.members])>1 else "AND so.user_id = %s" % str([y.id for y in x.members][0])
+					sales_person = "AND so.user_id = %s" % str(self.env.user.id)
 					if 'leader_%s' % (user_id,) in options.get('unfolded_lines'):
 						# print("SALEEEEPERRRR", sales_person)
 						query = """SELECT
