@@ -28,6 +28,8 @@ class WuSalesTarget(models.Model):
 		else:
 			m_comp = "AND so.company_id = %s" % str(self.env.company.id)
 		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_staff'):
+			leader = self.sudo().with_context(force_company=[1,2]).env['crm.team'].search([('active','=',True),('members','in',self.env.user.id)])
+			acc_idss = "AND sol.analytic_account_so in %s" % str(tuple([y.id for y in leader.analytic_ac_id])) if leader.analytic_ac_id else "--AND so.user_id"
 			sales_person = "AND so.user_id = %s"%str(self.env.user.id)
 			select_date = """
 			SELECT date_trunc('month', current_date)::DATE AS start_date,(date_trunc('month', current_date) +
@@ -46,6 +48,7 @@ class WuSalesTarget(models.Model):
 			-- WHERE so.company_id = 1
 			WHERE so.state = 'done'
 			"""+sales_person+"""
+			"""+acc_idss+"""
 			--"""+m_comp+"""
 			AND so.invoice_status = 'invoiced'
 			AND so.date_order + interval '7 hour' BETWEEN %s AND %s
