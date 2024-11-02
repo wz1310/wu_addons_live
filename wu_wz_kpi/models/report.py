@@ -824,10 +824,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				result_cs_new= cr.dictfetchall()
 				valsz = {
 				'id': 'new_customer_wu',
-				'name': 'New Customer (Wujud Unggul) %s'%("{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0))+'%',
+				'name': 'New Customer (Wujud Unggul) [%s]'%(len([x['cs_id'] for x in result_cs_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [],
+				'columns': [{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}],
 				}
 				lines.append(valsz)
 				if result_cs_new:
@@ -920,10 +920,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				result_cs_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_wu',
-				'name': 'Old Customer (Wujud Unggul) %s'%("{:.2f}".format((len([x['cs_id'] for x in result_cs_old])/result_count_new[0])*100 if result_count_new[0]>0 else 0))+'%',
+				'name': 'Old Customer (Wujud Unggul) [%s]'%(len([x['cs_id'] for x in result_cs_old])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [],
+				'columns': [{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_old])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}],
 				}
 				lines.append(valsw)
 				if result_cs_old:
@@ -1080,10 +1080,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				result_cs_sub_new= cr.dictfetchall()
 				valsh = {
 				'id': 'new_customer_sub',
-				'name': 'New Customer (Subagio) %s'%("{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0))+'%',
+				'name': 'New Customer (Subagio) [%s]'%(len([x['cs_id'] for x in result_cs_sub_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [],
+				'columns': [{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}],
 				}
 				lines.append(valsh)
 				if result_cs_sub_new:
@@ -1176,10 +1176,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				result_cs_sub_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_sub',
-				'name': 'Old Customer (Subagio) %s'%("{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_old])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0))+'%',
+				'name': 'Old Customer (Subagio) [%s]'%(len([x['cs_id'] for x in result_cs_sub_old])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [],
+				'columns': [{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_old])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}],
 				}
 				lines.append(valsw)
 				if result_cs_sub_old:
