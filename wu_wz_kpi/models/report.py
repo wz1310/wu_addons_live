@@ -56,6 +56,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 	def _get_columns_name(self, options):
 		columns = [
 			{},
+			{'name': _("SO awal"),'class': 'date','style': 'white-space:nowrap;'},
+			{'name': _("Tanggal SO awal"),'class': 'date','style': 'white-space:nowrap;'},
+			{'name': _("Tanggal SO akhir"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Target"),'class': 'number','style': 'white-space:nowrap;'},
 			{'name': _("Pencapaian"),'class': 'number','style': 'white-space:nowrap;'},
 			{'name': _("%"),'class': 'number','style': 'white-space:nowrap;'}
@@ -126,7 +129,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'leader_%s' % (user_id,),
 						'name': x.name,
 						'level': 2,
-						'columns': [{'name':self.format_value(sum([x.target for x in target]))},
+						'columns': [{'name':''},{'name':''},{'name':''},
+						{'name':self.format_value(sum([x.target for x in target]))},
 						{'name':self.format_value(sum(x['total_am'] for x in resulta))},
 						{'name':f"{percent:.1%}"}],
 						'unfoldable': True,
@@ -167,7 +171,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 								'id': 'sales_%s_%s' % (values['user_id'],user_id),
 								'name': str(result_awal['date_trunc'].strftime('%Y')),
 								'level': 2,
-								'columns': [{'name':self.format_value(sum([x.target for x in target]))},{'name':self.format_value(values['total_am'])},{'name':f"{percent:.1%}"}],
+								'columns': [{'name':''},{'name':''},{'name':''},
+								{'name':self.format_value(sum([x.target for x in target]))},{'name':self.format_value(values['total_am'])},{'name':f"{percent:.1%}"}],
 								'unfoldable': True,
 								'trust': 'normal',
 								'parent_id': 'leader_%s' % (user_id,)
@@ -223,7 +228,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 										'name': str(linex['monthly'].strftime('%B')),
 										'level': 3,
 										'trust': 'normal',
-										'columns': [{'name':self.format_value(sum([x.target for x in targetz]))},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
+										'columns': [{'name':''},{'name':''},{'name':''},
+										{'name':self.format_value(sum([x.target for x in targetz]))},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
 										# 'unfoldable': True,
 										'parent_id': 'sales_%s_%s' % (values['user_id'],user_id)
 									}
@@ -437,7 +443,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'leader_%s_%s' % (user_id,accs_ids),
 						'name': x.name,
 						'level': 2,
-						'columns': [{'name':self.format_value(sum([x.target for x in target]))},
+						'columns': [{'name':''},{'name':''},{'name':''},
+						{'name':self.format_value(sum([x.target for x in target]))},
 						{'name':self.format_value(sum(x['total_am'] for x in resulta))},
 						{'name':f"{percent:.1%}"}],
 						'unfoldable': True,
@@ -483,7 +490,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 								'id': 'sales_%s_%s_%s' % (values['user_id'],user_id,accs_ids),
 								'name': str(result_awal['date_trunc'].strftime('%Y')),
 								'level': 2,
-								'columns': [{'name':self.format_value(sum([x.target for x in target]))},{'name':self.format_value(values['total_am'])},{'name':f"{percent:.1%}"}],
+								'columns': [{'name':''},{'name':''},{'name':''},
+								{'name':self.format_value(sum([x.target for x in target]))},{'name':self.format_value(values['total_am'])},{'name':f"{percent:.1%}"}],
 								'unfoldable': True,
 								'trust': 'normal',
 								# 'unfolded': 'sales_%s_%s' % (values['user_id'],user_id) in options.get('unfolded_lines'),
@@ -543,7 +551,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 										'name': str(linex['monthly'].strftime('%B')),
 										'level': 3,
 										'trust': 'normal',
-										'columns': [{'name':self.format_value(sum([x.target for x in targetz]))},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
+										'columns': [{'name':''},{'name':''},{'name':''},
+										{'name':self.format_value(sum([x.target for x in targetz]))},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
 										# 'unfoldable': True,
 										'parent_id': 'sales_%s_%s_%s' % (values['user_id'],user_id,accs_ids)
 									}
@@ -715,7 +724,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				END AS tgl_order_between
 				FROM
 				(
-				SELECT date_order,name,login,user_id,cs_id,cs_name,
+				SELECT date_order::DATE,name,login,user_id,cs_id,cs_name,
 				CASE WHEN cs_id IS NOT NULL THEN
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
@@ -779,7 +788,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				END AS tgl_order_between
 				FROM
 				(
-				SELECT date_order,name,login,user_id,cs_id,cs_name,
+				SELECT date_order::DATE,name,login,user_id,cs_id,cs_name,
 				CASE WHEN cs_id IS NOT NULL THEN
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
@@ -827,7 +836,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'New Customer (Wujud Unggul) [%s]'%(len([x['cs_id'] for x in result_cs_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}],
+				'columns': [{'name':''},{'name':''},{'name':''},
+				{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}],
 				}
 				lines.append(valsz)
 				if result_cs_new:
@@ -836,7 +846,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [],
+						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['end_max']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'new_customer_wu'
@@ -875,7 +885,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				END AS tgl_order_between
 				FROM
 				(
-				SELECT date_order,name,login,user_id,cs_id,cs_name,
+				SELECT date_order::DATE,name,login,user_id,cs_id,cs_name,
 				CASE WHEN cs_id IS NOT NULL THEN
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
@@ -923,7 +933,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'Old Customer (Wujud Unggul) [%s]'%(len([x['cs_id'] for x in result_cs_old])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_old])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}],
+				'columns': [{'name':''},{'name':''},{'name':''},
+				{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_old])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}],
 				}
 				lines.append(valsw)
 				if result_cs_old:
@@ -932,7 +943,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_old_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [],
+						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['end_max']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'old_customer_wu'
@@ -971,7 +982,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				END AS tgl_order_between
 				FROM
 				(
-				SELECT date_order,name,login,user_id,cs_id,cs_name,
+				SELECT date_order::DATE,name,login,user_id,cs_id,cs_name,
 				CASE WHEN cs_id IS NOT NULL THEN
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
@@ -1035,7 +1046,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				END AS tgl_order_between
 				FROM
 				(
-				SELECT date_order,name,login,user_id,cs_id,cs_name,
+				SELECT date_order::DATE,name,login,user_id,cs_id,cs_name,
 				CASE WHEN cs_id IS NOT NULL THEN
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
@@ -1083,7 +1094,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'New Customer (Subagio) [%s]'%(len([x['cs_id'] for x in result_cs_sub_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}],
+				'columns': [{'name':''},{'name':''},{'name':''},
+				{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}],
 				}
 				lines.append(valsh)
 				if result_cs_sub_new:
@@ -1092,7 +1104,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_sub',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [],
+						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['end_max']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'new_customer_sub'
@@ -1131,7 +1143,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				END AS tgl_order_between
 				FROM
 				(
-				SELECT date_order,name,login,user_id,cs_id,cs_name,
+				SELECT date_order::DATE,name,login,user_id,cs_id,cs_name,
 				CASE WHEN cs_id IS NOT NULL THEN
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
@@ -1179,7 +1191,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'Old Customer (Subagio) [%s]'%(len([x['cs_id'] for x in result_cs_sub_old])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_old])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}],
+				'columns': [{'name':''},{'name':''},{'name':''},
+				{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_old])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}],
 				}
 				lines.append(valsw)
 				if result_cs_sub_old:
@@ -1188,7 +1201,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_old_sub',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [],
+						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['end_max']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'old_customer_sub'
