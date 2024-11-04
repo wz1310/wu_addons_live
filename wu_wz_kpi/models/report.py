@@ -714,7 +714,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				SELECT * ,
 				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order) FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
@@ -778,7 +778,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				SELECT * ,
 				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order) FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
@@ -846,7 +846,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['end_max']}],
+						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['tgl_order_between']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'new_customer_wu'
@@ -875,7 +875,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				SELECT * ,
 				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order) FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
@@ -943,7 +943,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_old_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['end_max']}],
+						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['tgl_order_between']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'old_customer_wu'
@@ -972,7 +972,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				SELECT * ,
 				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order) FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
@@ -1036,7 +1036,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				SELECT * ,
 				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order) FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
@@ -1104,7 +1104,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_sub',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['end_max']}],
+						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['tgl_order_between']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'new_customer_sub'
@@ -1133,7 +1133,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				SELECT * ,
 				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order) FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
@@ -1201,7 +1201,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_old_sub',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['end_max']}],
+						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['tgl_order_between']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'old_customer_sub'
