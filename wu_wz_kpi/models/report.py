@@ -703,133 +703,140 @@ class report_my_target_pencapaian(models.AbstractModel):
 									# 						lines.append(vals)
 			if not line_id:
 				query_count_new = """
-				SELECT count(cs_id) FROM
-				(SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL THEN
-				'lama'
-				ELSE
-				'baru'
-				END AS KET_CUSTOMER
-				FROM
-				(
-				SELECT * ,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE BETWEEN start_max+interval '1 day' AND end_max
-				)
-				END AS tgl_order_between
-				FROM
-				(
-				SELECT date_order::DATE,name,login,user_id,cs_id,cs_name,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE)
-				END AS start_max
-				,CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT (max(date_order) + interval '365 day')::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE) END AS end_max
-				FROM
-				(
+				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
 				WHERE
-				-- so.partner_id =186367
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
+				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
-				ORDER BY so.partner_id) data_a
-				WHERE data_a.user_id =%s)AS datas
-				)AS datas
-				ORDER BY cs_name)AS datas
+				ORDER BY so.partner_id,so.date_order DESC
+				
+				)
+				SELECT count(cs_id) FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between
+				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
+				THEN 'lama'
+				ELSE 'baru'
+				END AS ket_customer
+				FROM
+				(
+				SELECT *,
+				CASE WHEN end_funct IS NOT NULL
+				THEN
+				(SELECT min(date_order)::DATE FROM sale_order
+				WHERE partner_id = cs_id
+				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 1
+				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				)
+				END AS tgl_order_between
+				FROM
+				(
+				SELECT *,
+				(SELECT
+				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
+				THEN  
+				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
+				END AS end_funct
+				)
+				FROM(
+				SELECT *,
+				(SELECT max(date_order)::DATE FROM sale_order
+				WHERE partner_id = cs_id
+				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 1)
+				AS start_max
+				FROM abc
+				WHERE abc.sales_id = %s
+				ORDER BY
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
+				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
-				SELECT * FROM
-				(SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL THEN
-				'lama'
-				ELSE
-				'baru'
-				END AS KET_CUSTOMER
-				FROM
-				(
-				SELECT * ,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE BETWEEN start_max+interval '1 day' AND end_max
-				)
-				END AS tgl_order_between
-				FROM
-				(
-				SELECT date_order::DATE,name,login,user_id,cs_id,cs_name,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE)
-				END AS start_max
-				,CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT (max(date_order) + interval '365 day')::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE) END AS end_max
-				FROM
-				(
+				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
 				WHERE
-				-- so.partner_id =186367
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
+				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
-				ORDER BY so.partner_id) data_a
-				WHERE data_a.user_id =%s)AS datas
-				)AS datas
-				ORDER BY cs_name)AS datas
-				WHERE KET_CUSTOMER = 'baru'
+				ORDER BY so.partner_id,so.date_order DESC				
+				)
+				SELECT * FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between
+				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
+				THEN 'lama'
+				ELSE 'baru'
+				END AS ket_customer
+				FROM
+				(
+				SELECT *,
+				CASE WHEN end_funct IS NOT NULL
+				THEN
+				(SELECT min(date_order)::DATE FROM sale_order
+				WHERE partner_id = cs_id
+				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 1
+				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				)
+				END AS tgl_order_between
+				FROM
+				(
+				SELECT *,
+				(SELECT
+				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
+				THEN  
+				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
+				END AS end_funct
+				)
+				FROM(
+				SELECT *,
+				(SELECT max(date_order)::DATE FROM sale_order
+				WHERE partner_id = cs_id
+				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 1)
+				AS start_max
+				FROM abc
+				WHERE abc.sales_id = %s
+				ORDER BY
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas
+				WHERE ket_customer = 'baru'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
+				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
 				result_cs_new= cr.dictfetchall()
 				valsz = {
 				'id': 'new_customer_wu',
@@ -837,7 +844,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'level': 2,
 				'unfoldable': True,
 				'columns': [{'name':''},{'name':''},{'name':''},
-				{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}],
+				{'name':''},{'name':''},
+				{'name':''}
+				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}
+				],
 				}
 				lines.append(valsz)
 				if result_cs_new:
@@ -846,7 +856,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'new_customer_wu'
@@ -864,69 +874,72 @@ class report_my_target_pencapaian(models.AbstractModel):
 					}
 					lines.append(valsx)
 				query_cs_old = """
-				SELECT * FROM
-				(SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL THEN
-				'lama'
-				ELSE
-				'baru'
-				END AS KET_CUSTOMER
-				FROM
-				(
-				SELECT * ,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE BETWEEN start_max+interval '1 day' AND end_max
-				)
-				END AS tgl_order_between
-				FROM
-				(
-				SELECT date_order::DATE,name,login,user_id,cs_id,cs_name,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE)
-				END AS start_max
-				,CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT (max(date_order) + interval '365 day')::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE) END AS end_max
-				FROM
-				(
+				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
 				WHERE
-				-- so.partner_id =186367
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
+				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
-				ORDER BY so.partner_id) data_a
-				WHERE data_a.user_id =%s)AS datas
-				)AS datas
-				ORDER BY cs_name)AS datas
-				WHERE KET_CUSTOMER = 'lama'
+				ORDER BY so.partner_id,so.date_order DESC				
+				)
+				SELECT * FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between
+				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
+				THEN 'lama'
+				ELSE 'baru'
+				END AS ket_customer
+				FROM
+				(
+				SELECT *,
+				CASE WHEN end_funct IS NOT NULL
+				THEN
+				(SELECT min(date_order)::DATE FROM sale_order
+				WHERE partner_id = cs_id
+				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 1
+				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				)
+				END AS tgl_order_between
+				FROM
+				(
+				SELECT *,
+				(SELECT
+				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
+				THEN  
+				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
+				END AS end_funct
+				)
+				FROM(
+				SELECT *,
+				(SELECT max(date_order)::DATE FROM sale_order
+				WHERE partner_id = cs_id
+				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 1)
+				AS start_max
+				FROM abc
+				WHERE abc.sales_id = %s
+				ORDER BY
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas
+				WHERE ket_customer = 'lama'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
+				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
 				result_cs_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_wu',
@@ -934,7 +947,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'level': 2,
 				'unfoldable': True,
 				'columns': [{'name':''},{'name':''},{'name':''},
-				{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_old])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}],
+				{'name':''},
+				{'name':''}
+				# {'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_old])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}
+				],
 				}
 				lines.append(valsw)
 				if result_cs_old:
@@ -943,7 +959,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_old_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'old_customer_wu'
@@ -961,133 +977,140 @@ class report_my_target_pencapaian(models.AbstractModel):
 					}
 					lines.append(valsx)
 				query_count_new_sub = """
-				SELECT count(cs_id) FROM
-				(SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL THEN
-				'lama'
-				ELSE
-				'baru'
-				END AS KET_CUSTOMER
-				FROM
-				(
-				SELECT * ,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE BETWEEN start_max+interval '1 day' AND end_max
-				)
-				END AS tgl_order_between
-				FROM
-				(
-				SELECT date_order::DATE,name,login,user_id,cs_id,cs_name,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE)
-				END AS start_max
-				,CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT (max(date_order) + interval '365 day')::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE) END AS end_max
-				FROM
-				(
+				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
 				WHERE
-				-- so.partner_id =186367
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 2
+				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
+				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
-				ORDER BY so.partner_id) data_a
-				WHERE data_a.user_id =%s)AS datas
-				)AS datas
-				ORDER BY cs_name)AS datas
+				ORDER BY so.partner_id,so.date_order DESC
+				
+				)
+				SELECT count(cs_id) FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between
+				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
+				THEN 'lama'
+				ELSE 'baru'
+				END AS ket_customer
+				FROM
+				(
+				SELECT *,
+				CASE WHEN end_funct IS NOT NULL
+				THEN
+				(SELECT min(date_order)::DATE FROM sale_order
+				WHERE partner_id = cs_id
+				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 2
+				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				)
+				END AS tgl_order_between
+				FROM
+				(
+				SELECT *,
+				(SELECT
+				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
+				THEN  
+				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
+				END AS end_funct
+				)
+				FROM(
+				SELECT *,
+				(SELECT max(date_order)::DATE FROM sale_order
+				WHERE partner_id = cs_id
+				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 2)
+				AS start_max
+				FROM abc
+				WHERE abc.sales_id = %s
+				ORDER BY
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
+				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
-				SELECT * FROM(
-				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL THEN
-				'lama'
-				ELSE
-				'baru'
-				END AS KET_CUSTOMER
-				FROM
-				(
-				SELECT * ,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE BETWEEN start_max+interval '1 day' AND end_max
-				)
-				END AS tgl_order_between
-				FROM
-				(
-				SELECT date_order::DATE,name,login,user_id,cs_id,cs_name,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE)
-				END AS start_max
-				,CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT (max(date_order) + interval '365 day')::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE) END AS end_max
-				FROM
-				(
+				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
 				WHERE
-				-- so.partner_id =186367
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 2
+				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
+				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
-				ORDER BY so.partner_id) data_a
-				WHERE data_a.user_id =%s)AS datas
-				)AS datas
-				ORDER BY cs_name)AS datas
-				WHERE KET_CUSTOMER = 'baru'
+				ORDER BY so.partner_id,so.date_order DESC				
+				)
+				SELECT * FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between
+				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
+				THEN 'lama'
+				ELSE 'baru'
+				END AS ket_customer
+				FROM
+				(
+				SELECT *,
+				CASE WHEN end_funct IS NOT NULL
+				THEN
+				(SELECT min(date_order)::DATE FROM sale_order
+				WHERE partner_id = cs_id
+				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 2
+				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				)
+				END AS tgl_order_between
+				FROM
+				(
+				SELECT *,
+				(SELECT
+				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
+				THEN  
+				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
+				END AS end_funct
+				)
+				FROM(
+				SELECT *,
+				(SELECT max(date_order)::DATE FROM sale_order
+				WHERE partner_id = cs_id
+				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 2)
+				AS start_max
+				FROM abc
+				WHERE abc.sales_id = %s
+				ORDER BY
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas
+				WHERE ket_customer = 'baru'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
+				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
 				result_cs_sub_new= cr.dictfetchall()
 				valsh = {
 				'id': 'new_customer_sub',
@@ -1095,7 +1118,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'level': 2,
 				'unfoldable': True,
 				'columns': [{'name':''},{'name':''},{'name':''},
-				{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}],
+				{'name':''},{'name':''},
+				{'name':''}
+				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}
+				],
 				}
 				lines.append(valsh)
 				if result_cs_sub_new:
@@ -1104,7 +1130,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_sub',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'new_customer_sub'
@@ -1122,69 +1148,72 @@ class report_my_target_pencapaian(models.AbstractModel):
 					}
 					lines.append(valsx)
 				query_cs_sub_old = """
-				SELECT * FROM(
-				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL THEN
-				'lama'
-				ELSE
-				'baru'
-				END AS KET_CUSTOMER
-				FROM
-				(
-				SELECT * ,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE BETWEEN start_max+interval '1 day' AND end_max
-				)
-				END AS tgl_order_between
-				FROM
-				(
-				SELECT date_order::DATE,name,login,user_id,cs_id,cs_name,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE)
-				END AS start_max
-				,CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT (max(date_order) + interval '365 day')::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE) END AS end_max
-				FROM
-				(
+				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
 				WHERE
-				-- so.partner_id =186367
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 2
+				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
+				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
-				ORDER BY so.partner_id) data_a
-				WHERE data_a.user_id =%s)AS datas
-				)AS datas
-				ORDER BY cs_name)AS datas
-				WHERE KET_CUSTOMER = 'lama'
+				ORDER BY so.partner_id,so.date_order DESC				
+				)
+				SELECT * FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between
+				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
+				THEN 'lama'
+				ELSE 'baru'
+				END AS ket_customer
+				FROM
+				(
+				SELECT *,
+				CASE WHEN end_funct IS NOT NULL
+				THEN
+				(SELECT min(date_order)::DATE FROM sale_order
+				WHERE partner_id = cs_id
+				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 2
+				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				)
+				END AS tgl_order_between
+				FROM
+				(
+				SELECT *,
+				(SELECT
+				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
+				THEN  
+				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
+				END AS end_funct
+				)
+				FROM(
+				SELECT *,
+				(SELECT max(date_order)::DATE FROM sale_order
+				WHERE partner_id = cs_id
+				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 2)
+				AS start_max
+				FROM abc
+				WHERE abc.sales_id = %s
+				ORDER BY
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas
+				WHERE ket_customer = 'lama'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
+				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
 				result_cs_sub_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_sub',
@@ -1192,7 +1221,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'level': 2,
 				'unfoldable': True,
 				'columns': [{'name':''},{'name':''},{'name':''},
-				{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_old])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}],
+				{'name':''},{'name':''},
+				{'name':''}
+				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_old])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}
+				],
 				}
 				lines.append(valsw)
 				if result_cs_sub_old:
@@ -1201,7 +1233,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_old_sub',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'old_customer_sub'
@@ -1848,7 +1880,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -1857,59 +1889,66 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
+				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
-				ORDER BY so.partner_id
-
+				ORDER BY so.partner_id,so.date_order DESC
+				
 				)
-				SELECT count(cs_id) FROM(
+				SELECT count(cs_id) FROM
+				(
 				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL THEN
-				'lama'
-				ELSE
-				'baru'
-				END AS KET_CUSTOMER
+				CASE WHEN tgl_order_between
+				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
+				THEN 'lama'
+				ELSE 'baru'
+				END AS ket_customer
 				FROM
-				(SELECT * ,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order) FROM sale_order
+				(
+				SELECT *,
+				CASE WHEN end_funct IS NOT NULL
+				THEN
+				(SELECT min(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
+				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 1
-				AND date_order::DATE BETWEEN start_max+interval '1 day' AND end_max
+				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
 				)
 				END AS tgl_order_between
 				FROM
-				(select *,
+				(
+				SELECT *,
+				(SELECT
+				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
+				THEN  
+				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
+				END AS end_funct
+				)
+				FROM(
+				SELECT *,
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
+				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE)
-				AS start_max,
-				(SELECT (max(date_order) + interval '365 day')::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE) AS end_max
-				from abc
+				AND company_id = 1)
+				AS start_max
+				FROM abc
+				-- WHERE abc.sales_id
 				ORDER BY
-				abc.cs_name
-				) AS aaa) AS aaa)AS aaa
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -1918,53 +1957,59 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
+				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
-				ORDER BY so.partner_id
-
+				ORDER BY so.partner_id,so.date_order DESC				
 				)
-				SELECT cs_id,cs_name,name,date_order::DATE,tgl_order_between::DATE,end_max::DATE FROM(
+				SELECT * FROM
+				(
 				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL THEN
-				'lama'
-				ELSE
-				'baru'
-				END AS KET_CUSTOMER
+				CASE WHEN tgl_order_between
+				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
+				THEN 'lama'
+				ELSE 'baru'
+				END AS ket_customer
 				FROM
-				(SELECT * ,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order) FROM sale_order
+				(
+				SELECT *,
+				CASE WHEN end_funct IS NOT NULL
+				THEN
+				(SELECT min(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
+				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 1
-				AND date_order::DATE BETWEEN start_max+interval '1 day' AND end_max
+				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
 				)
 				END AS tgl_order_between
 				FROM
-				(select *,
+				(
+				SELECT *,
+				(SELECT
+				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
+				THEN  
+				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
+				END AS end_funct
+				)
+				FROM(
+				SELECT *,
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
+				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE)
-				AS start_max,
-				(SELECT (max(date_order) + interval '365 day')::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE) AS end_max
-				from abc
+				AND company_id = 1)
+				AS start_max
+				FROM abc
+				-- WHERE abc.sales_id
 				ORDER BY
-				abc.cs_name
-				) AS aaa) AS aaa)AS aaa
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				WHERE ket_customer = 'baru'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_cs_new= cr.dictfetchall()
 				valsz = {
 				'id': 'new_customer_wu',
@@ -1972,7 +2017,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'level': 2,
 				'unfoldable': True,
 				'columns': [{'name':''},{'name':''},{'name':''},
-				{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}],
+				{'name':''},{'name':''},
+				{'name':''}
+				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}
+				],
 				}
 				lines.append(valsz)
 				if result_cs_new:
@@ -2003,7 +2051,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -2012,53 +2060,59 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
+				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
-				ORDER BY so.partner_id
-
+				ORDER BY so.partner_id,so.date_order DESC				
 				)
-				SELECT cs_id,cs_name,name,date_order::DATE,tgl_order_between::DATE,end_max::DATE FROM(
+				SELECT * FROM
+				(
 				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL THEN
-				'lama'
-				ELSE
-				'baru'
-				END AS KET_CUSTOMER
+				CASE WHEN tgl_order_between
+				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
+				THEN 'lama'
+				ELSE 'baru'
+				END AS ket_customer
 				FROM
-				(SELECT * ,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order) FROM sale_order
+				(
+				SELECT *,
+				CASE WHEN end_funct IS NOT NULL
+				THEN
+				(SELECT min(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
+				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 1
-				AND date_order::DATE BETWEEN start_max+interval '1 day' AND end_max
+				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
 				)
 				END AS tgl_order_between
 				FROM
-				(select *,
+				(
+				SELECT *,
+				(SELECT
+				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
+				THEN  
+				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
+				END AS end_funct
+				)
+				FROM(
+				SELECT *,
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
+				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE)
-				AS start_max,
-				(SELECT (max(date_order) + interval '365 day')::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE) AS end_max
-				from abc
+				AND company_id = 1)
+				AS start_max
+				FROM abc
+				-- WHERE abc.sales_id
 				ORDER BY
-				abc.cs_name
-				) AS aaa) AS aaa)AS aaa
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				WHERE ket_customer = 'lama'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_cs_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_wu',
@@ -2066,7 +2120,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'level': 2,
 				'unfoldable': True,
 				'columns': [{'name':''},{'name':''},{'name':''},
-				{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_old])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}],
+				{'name':''},{'name':''},
+				{'name':''}
+				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_old])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}
+				],
 				}
 				lines.append(valsw)
 				if result_cs_old:
@@ -2097,7 +2154,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -2106,59 +2163,66 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 2
+				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
+				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
-				ORDER BY so.partner_id
-
+				ORDER BY so.partner_id,so.date_order DESC
+				
 				)
-				SELECT count(cs_id) FROM(
+				SELECT count(cs_id) FROM
+				(
 				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL THEN
-				'lama'
-				ELSE
-				'baru'
-				END AS KET_CUSTOMER
+				CASE WHEN tgl_order_between
+				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
+				THEN 'lama'
+				ELSE 'baru'
+				END AS ket_customer
 				FROM
-				(SELECT * ,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order) FROM sale_order
+				(
+				SELECT *,
+				CASE WHEN end_funct IS NOT NULL
+				THEN
+				(SELECT min(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
+				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 2
-				AND date_order::DATE BETWEEN start_max+interval '1 day' AND end_max
+				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
 				)
 				END AS tgl_order_between
 				FROM
-				(select *,
+				(
+				SELECT *,
+				(SELECT
+				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
+				THEN  
+				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
+				END AS end_funct
+				)
+				FROM(
+				SELECT *,
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
+				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE)
-				AS start_max,
-				(SELECT (max(date_order) + interval '365 day')::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE) AS end_max
-				from abc
+				AND company_id = 2)
+				AS start_max
+				FROM abc
+				-- WHERE abc.sales_id
 				ORDER BY
-				abc.cs_name
-				) AS aaa) AS aaa)AS aaa
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -2167,53 +2231,59 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 2
+				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
+				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
-				ORDER BY so.partner_id
-
+				ORDER BY so.partner_id,so.date_order DESC				
 				)
-				SELECT cs_id,cs_name,name,date_order::DATE,tgl_order_between::DATE,end_max::DATE FROM(
+				SELECT * FROM
+				(
 				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL THEN
-				'lama'
-				ELSE
-				'baru'
-				END AS KET_CUSTOMER
+				CASE WHEN tgl_order_between
+				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
+				THEN 'lama'
+				ELSE 'baru'
+				END AS ket_customer
 				FROM
-				(SELECT * ,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order) FROM sale_order
+				(
+				SELECT *,
+				CASE WHEN end_funct IS NOT NULL
+				THEN
+				(SELECT min(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
+				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 2
-				AND date_order::DATE BETWEEN start_max+interval '1 day' AND end_max
+				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
 				)
 				END AS tgl_order_between
 				FROM
-				(select *,
+				(
+				SELECT *,
+				(SELECT
+				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
+				THEN  
+				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
+				END AS end_funct
+				)
+				FROM(
+				SELECT *,
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
+				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE)
-				AS start_max,
-				(SELECT (max(date_order) + interval '365 day')::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE) AS end_max
-				from abc
+				AND company_id = 2)
+				AS start_max
+				FROM abc
+				-- WHERE abc.sales_id
 				ORDER BY
-				abc.cs_name
-				) AS aaa) AS aaa)AS aaa
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				WHERE ket_customer = 'baru'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_cs_sub_new= cr.dictfetchall()
 				valsh = {
 				'id': 'new_customer_sub',
@@ -2221,7 +2291,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'level': 2,
 				'unfoldable': True,
 				'columns': [{'name':''},{'name':''},{'name':''},
-				{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}],
+				{'name':''},{'name':''},
+				{'name':''}
+				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}
+				],
 				}
 				lines.append(valsh)
 				if result_cs_sub_new:
@@ -2252,7 +2325,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -2260,54 +2333,60 @@ class report_my_target_pencapaian(models.AbstractModel):
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
 				AND rp.active = 't'
-				AND so.company_id = 2
+				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
+				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
-				ORDER BY so.partner_id
-
+				ORDER BY so.partner_id,so.date_order DESC				
 				)
-				SELECT cs_id,cs_name,name,date_order::DATE,tgl_order_between::DATE,end_max::DATE FROM(
+				SELECT * FROM
+				(
 				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL THEN
-				'lama'
-				ELSE
-				'baru'
-				END AS KET_CUSTOMER
+				CASE WHEN tgl_order_between
+				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
+				THEN 'lama'
+				ELSE 'baru'
+				END AS ket_customer
 				FROM
-				(SELECT * ,
-				CASE WHEN cs_id IS NOT NULL THEN
-				(SELECT max(date_order) FROM sale_order
+				(
+				SELECT *,
+				CASE WHEN end_funct IS NOT NULL
+				THEN
+				(SELECT min(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
+				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE BETWEEN start_max+interval '1 day' AND end_max
+				AND company_id = 1
+				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
 				)
 				END AS tgl_order_between
 				FROM
-				(select *,
+				(
+				SELECT *,
+				(SELECT
+				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
+				THEN  
+				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
+				END AS end_funct
+				)
+				FROM(
+				SELECT *,
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
+				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE)
-				AS start_max,
-				(SELECT (max(date_order) + interval '365 day')::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order BETWEEN (SELECT (date_trunc('year', date(%s))::DATE - interval '365 day')::DATE)
-				AND (SELECT date_trunc('year', date(%s)) - interval '1 day')::DATE) AS end_max
-				from abc
+				AND company_id = 1)
+				AS start_max
+				FROM abc
+				-- WHERE abc.sales_id
 				ORDER BY
-				abc.cs_name
-				) AS aaa) AS aaa)AS aaa
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				WHERE ket_customer = 'lama'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_cs_sub_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_sub',
@@ -2315,7 +2394,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'level': 2,
 				'unfoldable': True,
 				'columns': [{'name':''},{'name':''},{'name':''},
-				{'name':''},{'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_old])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}],
+				{'name':''},{'name':''},
+				{'name':''}
+				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_old])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}
+				],
 				}
 				lines.append(valsw)
 				if result_cs_sub_old:
