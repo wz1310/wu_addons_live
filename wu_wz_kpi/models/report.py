@@ -2029,7 +2029,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'new_customer_wu'
@@ -2132,7 +2132,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_old_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'old_customer_wu'
@@ -2303,7 +2303,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_sub',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'new_customer_sub'
@@ -2406,7 +2406,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_old_sub',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['date_order']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'old_customer_sub'
