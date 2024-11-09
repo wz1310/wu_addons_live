@@ -2333,7 +2333,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
 				AND rp.active = 't'
-				AND so.company_id = 1
+				AND so.company_id = 2
 				AND so.date_order::DATE BETWEEN (SELECT(SELECT date(%s) - interval '365 day')::DATE)
 				AND (SELECT date(%s)::DATE)
 				GROUP BY so.date_order,so.name,ru.login,rp.id,rp.name,so.partner_id,so.user_id
@@ -2357,7 +2357,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 1
+				AND company_id = 2
 				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
 				)
 				END AS tgl_order_between
@@ -2377,7 +2377,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 1)
+				AND company_id = 2)
 				AS start_max
 				FROM abc
 				-- WHERE abc.sales_id
