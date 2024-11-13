@@ -42,13 +42,19 @@ class UpdateCS(models.TransientModel):
 class SaleOrdervLine1(models.Model):
     _inherit = 'sale.order'
 
-    # def action_confirm(self):
-    #     # add validation
-    #     for x in self.order_line:
-    #         if x.product_id.type == 'product':
-    #             if x.virtual_available_at_date < x.product_uom_qty:
-    #                 raise UserError("Remaining stock of %s -> %s "%(x.product_id.name,x.virtual_available_at_date))
-    #     return super(SaleOrdervLine1, self).action_confirm()
+    allow_m_qty = fields.Boolean(default=False)
+
+    def allow_mn_qty(self):
+        for x in self:
+            x.allow_m_qty = True
+
+    def action_confirm(self):
+        # add validation
+        for x in self.order_line:
+            if x.product_id.type == 'product' and self.allow_m_qty == False:
+                if x.virtual_available_at_date < x.product_uom_qty:
+                    raise UserError("Remaining stock of %s -> %s "%(x.product_id.name,x.virtual_available_at_date))
+        return super(SaleOrdervLine1, self).action_confirm()
 
     def delete_qty(self):
         for x in self.order_line:

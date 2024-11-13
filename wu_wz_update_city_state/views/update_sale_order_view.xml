@@ -30,6 +30,15 @@
     <field name="inherit_id" ref="sale.view_order_form" />
     <field name="arch" type="xml">
 
+    <xpath expr="//field[@name='date_order']" position="after">
+      <field string="Allow M Qty" name="allow_m_qty" invisible="1"/>
+    </xpath>
+
+    <xpath expr="//button[@name='action_cancel']" position="after">
+      <button string="Allow Min Qty" type="object" name="allow_mn_qty" confirm="Are you sure?"
+        groups="wu_wz_validasi_uom_po.group_open_po_qty"/>
+    </xpath>
+
     <xpath expr="//form/sheet/notebook/page/field[@name='order_line']" position="before">
       <button string="Delete Qty" type="object" name="delete_qty" confirm="Are you sure?"/>
     </xpath>
