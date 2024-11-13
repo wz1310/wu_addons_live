@@ -276,6 +276,55 @@ class NewApiPr(http.Controller):
 
 class DOApiPr(http.Controller):
 
+    @http.route("/api/check_spk", type="json",auth='none', methods=["POST"], csrf=False)
+    def check_spk(self, **payload):
+        
+        request._json_response = alternative_json_response.__get__(request, JsonRequest)
+        db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
+        usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
+        usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
+        db=db_name.value
+        login=usr_login.value
+        password=usr_pass.value
+        request.session.authenticate(db,login,password)
+        payload = json.loads(request.httprequest.data)
+        hit_date = (payload.get("date"))
+        validates = all([hit_date])
+        entries = False
+        before_date = (datetime.strptime(str(payload['date']), "%d/%m/%Y").date()-timedelta(days=1)).strftime("%Y-%m-%d")
+        till_date = (datetime.strptime(str(payload['date']), "%d/%m/%Y").date().strftime("%Y-%m-%d"))
+        if payload and validates:
+            query ="""WITH cek_spk AS
+            (SELECT sp.id,sp.name,sp.date_done FROM stock_picking sp
+            WHERE sp.state ='done'
+            AND spk='t'
+            AND sp.date_done::DATE BETWEEN %s AND %s
+            )
+            SELECT * FROM cek_spk"""
+            # request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
+            request.env.cr.execute(query,(before_date,till_date))
+            result  = request.env.cr.dictfetchall()
+            for x in result:
+                cv_date = str(datetime.strftime(x["date_done"], "%d-%m-%Y"))
+                x['date_done'] = cv_date
+            if result:
+                for x in result:
+                    query_list="""
+                    SELECT pt.default_code,pt.name,sml.qty_done FROM stock_move_line sml
+                    LEFT JOIN product_product pp ON pp.id= sml.product_id
+                    LEFT JOIN product_template pt ON pt.id = pp.product_tmpl_id 
+                    WHERE picking_id = %s
+                    """
+                    request.env.cr.execute(query_list,(x['id'],))
+                    result_list  = request.env.cr.dictfetchall()
+                    x['list_data']=result_list
+                respond={'status_code':'00','data': result}
+            else:
+                respond={'status_code':-99,'status_msg':"Data tidak ada ..."}
+        elif not validates:
+            respond={'status_code':'-99','status_msg':'Mandatory tidak boleh kosong!'}
+        return respond
+
     @http.route("/api/check_do", type="json",auth='none', methods=["POST"], csrf=False)
     def check_do(self, **payload):
         
