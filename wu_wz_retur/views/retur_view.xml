@@ -26,6 +26,7 @@
                 </xpath>
                 <xpath expr="//field[@name='ns_expedition_and_driver']" position="after">
                        <field name="titip"/>
+                       <field name="spk"/>
                 </xpath>
             </data>
         </field>

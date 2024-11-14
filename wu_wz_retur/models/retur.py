@@ -33,3 +33,4 @@ class inherit_sp(models.Model):
     retur = fields.Boolean(string="Retur")
     batal = fields.Boolean(string="Pembatalan Nota")
     titip = fields.Boolean(string="DO Titipan")
+    spk = fields.Boolean(string="SPK Teknisi")
