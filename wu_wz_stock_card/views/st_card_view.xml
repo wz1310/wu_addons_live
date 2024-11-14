@@ -1,0 +1,26 @@
+<odoo>
+
+
+        <template id="test_reportx" inherit_id="stock_card_report.report_stock_card_report_base">
+            <xpath expr="//div[@class='act_as_row lines']/div[1]" position="after">
+                        <div class="act_as_cell"/>
+            </xpath>
+        </template>
+
+
+        <template id="test_report" inherit_id="stock_card_report.report_stock_card_lines_header">
+            <xpath expr="///div/div[2]" position="before">
+                <div class="act_as_cell">Source</div>
+            </xpath>
+        </template>
+
+
+        <template id="test_reports" inherit_id="stock_card_report.report_stock_card_lines">
+            <xpath expr="///div/div[2]" position="before">
+            <div class="act_as_cell left">
+                <t t-esc="product_line.origin" />
+            </div>
+            </xpath>
+        </template>
+
+</odoo>
