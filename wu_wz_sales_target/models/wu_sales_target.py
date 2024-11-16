@@ -103,7 +103,7 @@ class WuSalesTarget(models.Model):
 			"""+sales_person+"""
 			--"""+m_comp+"""
 			AND so.invoice_status = 'invoiced'
-			AND so.date_order::DATE BETWEEN %s AND %s
+			AND so.date_order BETWEEN date(%s) - interval '7 hour' AND %s
 			GROUP BY ru.login,so.user_id
 			ORDER BY cs_name
 			"""
