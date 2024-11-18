@@ -52,6 +52,38 @@ class PrdAPI(http.Controller):
             respond={'status_code':'-99','status_message': "Key salah"}
         return respond
 
+class CustAPIByName(http.Controller):
+
+    @http.route("/api/check_customer_by_name", type="json",auth='none', methods=["POST"], csrf=False)
+    def check_cst_by_name(self, **payload):
+        
+        request._json_response = alternative_json_response.__get__(request, JsonRequest)
+        db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
+        usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
+        usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
+        db=db_name.value
+        login=usr_login.value
+        password=usr_pass.value
+        request.session.authenticate(db,login,password)
+        payload = json.loads(request.httprequest.data)
+        pd_key = payload.get("key")
+        pd_name = payload.get("name")
+        if pd_key == "@1QWPQv/{5ky#0VF#m%:(ih9.":
+            query ="""
+            SELECT id,name,street,email,phone,company_id FROM res_partner
+            WHERE name ILIKE %s
+            """
+            # request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
+            request.env.cr.execute(query,('%'+pd_name+'%',))
+            result  = request.env.cr.dictfetchall()
+            if result:
+                respond={'status_code':'00','data': result}
+            else:
+                respond={'status_code':'00','data': "Data tidak ditemukan"}
+        else:
+            respond={'status_code':'-99','status_message': "Key salah"}
+        return respond
+
 class CustAPI(http.Controller):
 
     @http.route("/api/check_customer", type="json",auth='none', methods=["POST"], csrf=False)
