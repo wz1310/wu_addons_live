@@ -725,10 +725,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT count(cs_id) FROM
 				(
 				SELECT *,
-				CASE WHEN tgl_order_between
-				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
-				THEN 'lama'
-				ELSE 'baru'
+				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
+				OR tgl_order_between IS NULL
+				THEN 'baru'
+				ELSE 'lama'
 				END AS ket_customer
 				FROM
 				(
@@ -764,11 +764,16 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS start_max
 				FROM abc
 				WHERE abc.sales_id = %s
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
+				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
 				with abc as (
@@ -792,10 +797,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT * FROM
 				(
 				SELECT *,
-				CASE WHEN tgl_order_between
-				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
-				THEN 'lama'
-				ELSE 'baru'
+				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
+				OR tgl_order_between IS NULL
+				THEN 'baru'
+				ELSE 'lama'
 				END AS ket_customer
 				FROM
 				(
@@ -831,12 +836,17 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS start_max
 				FROM abc
 				WHERE abc.sales_id = %s
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				WHERE ket_customer = 'baru'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
+				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_cs_new= cr.dictfetchall()
 				valsz = {
 				'id': 'new_customer_wu',
@@ -895,10 +905,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT * FROM
 				(
 				SELECT *,
-				CASE WHEN tgl_order_between
-				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
-				THEN 'lama'
-				ELSE 'baru'
+				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
+				OR tgl_order_between IS NULL
+				THEN 'baru'
+				ELSE 'lama'
 				END AS ket_customer
 				FROM
 				(
@@ -934,12 +944,17 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS start_max
 				FROM abc
 				WHERE abc.sales_id = %s
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				WHERE ket_customer = 'lama'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
+				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_cs_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_wu',
@@ -999,10 +1014,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT count(cs_id) FROM
 				(
 				SELECT *,
-				CASE WHEN tgl_order_between
-				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
-				THEN 'lama'
-				ELSE 'baru'
+				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
+				OR tgl_order_between IS NULL
+				THEN 'baru'
+				ELSE 'lama'
 				END AS ket_customer
 				FROM
 				(
@@ -1038,11 +1053,16 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS start_max
 				FROM abc
 				WHERE abc.sales_id = %s
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
+				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
 				with abc as (
@@ -1066,10 +1086,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT * FROM
 				(
 				SELECT *,
-				CASE WHEN tgl_order_between
-				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
-				THEN 'lama'
-				ELSE 'baru'
+				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
+				OR tgl_order_between IS NULL
+				THEN 'baru'
+				ELSE 'lama'
 				END AS ket_customer
 				FROM
 				(
@@ -1105,12 +1125,17 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS start_max
 				FROM abc
 				WHERE abc.sales_id = %s
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				WHERE ket_customer = 'baru'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
+				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_cs_sub_new= cr.dictfetchall()
 				valsh = {
 				'id': 'new_customer_sub',
@@ -1169,10 +1194,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT * FROM
 				(
 				SELECT *,
-				CASE WHEN tgl_order_between
-				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
-				THEN 'lama'
-				ELSE 'baru'
+				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
+				OR tgl_order_between IS NULL
+				THEN 'baru'
+				ELSE 'lama'
 				END AS ket_customer
 				FROM
 				(
@@ -1208,12 +1233,17 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS start_max
 				FROM abc
 				WHERE abc.sales_id = %s
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				WHERE ket_customer = 'lama'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id))
+				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_cs_sub_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_sub',
@@ -1898,10 +1928,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT count(cs_id) FROM
 				(
 				SELECT *,
-				CASE WHEN tgl_order_between
-				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
-				THEN 'lama'
-				ELSE 'baru'
+				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
+				OR tgl_order_between IS NULL
+				THEN 'baru'
+				ELSE 'lama'
 				END AS ket_customer
 				FROM
 				(
@@ -1936,12 +1966,17 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND company_id = 1)
 				AS start_max
 				FROM abc
-				-- WHERE abc.sales_id
+				WHERE
+				date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
 				with abc as (
@@ -1965,10 +2000,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT * FROM
 				(
 				SELECT *,
-				CASE WHEN tgl_order_between
-				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
-				THEN 'lama'
-				ELSE 'baru'
+				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
+				OR tgl_order_between IS NULL
+				THEN 'baru'
+				ELSE 'lama'
 				END AS ket_customer
 				FROM
 				(
@@ -2004,12 +2039,18 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS start_max
 				FROM abc
 				-- WHERE abc.sales_id
+				WHERE
+				date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				WHERE ket_customer = 'baru'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_cs_new= cr.dictfetchall()
 				valsz = {
 				'id': 'new_customer_wu',
@@ -2068,10 +2109,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT * FROM
 				(
 				SELECT *,
-				CASE WHEN tgl_order_between
-				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
-				THEN 'lama'
-				ELSE 'baru'
+				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
+				OR tgl_order_between IS NULL
+				THEN 'baru'
+				ELSE 'lama'
 				END AS ket_customer
 				FROM
 				(
@@ -2106,13 +2147,18 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND company_id = 1)
 				AS start_max
 				FROM abc
-				-- WHERE abc.sales_id
+				WHERE
+				date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				WHERE ket_customer = 'lama'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_cs_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_wu',
@@ -2172,10 +2218,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT count(cs_id) FROM
 				(
 				SELECT *,
-				CASE WHEN tgl_order_between
-				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
-				THEN 'lama'
-				ELSE 'baru'
+				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
+				OR tgl_order_between IS NULL
+				THEN 'baru'
+				ELSE 'lama'
 				END AS ket_customer
 				FROM
 				(
@@ -2210,12 +2256,17 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND company_id = 2)
 				AS start_max
 				FROM abc
-				-- WHERE abc.sales_id
+				WHERE
+				date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
 				with abc as (
@@ -2239,10 +2290,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT * FROM
 				(
 				SELECT *,
-				CASE WHEN tgl_order_between
-				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
-				THEN 'lama'
-				ELSE 'baru'
+				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
+				OR tgl_order_between IS NULL
+				THEN 'baru'
+				ELSE 'lama'
 				END AS ket_customer
 				FROM
 				(
@@ -2277,13 +2328,18 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND company_id = 2)
 				AS start_max
 				FROM abc
-				-- WHERE abc.sales_id
+				WHERE
+				date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				WHERE ket_customer = 'baru'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_cs_sub_new= cr.dictfetchall()
 				valsh = {
 				'id': 'new_customer_sub',
@@ -2342,10 +2398,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT * FROM
 				(
 				SELECT *,
-				CASE WHEN tgl_order_between
-				BETWEEN end_funct AND (start_max - interval '365 day')::DATE
-				THEN 'lama'
-				ELSE 'baru'
+				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
+				OR tgl_order_between IS NULL
+				THEN 'baru'
+				ELSE 'lama'
 				END AS ket_customer
 				FROM
 				(
@@ -2380,13 +2436,18 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND company_id = 2)
 				AS start_max
 				FROM abc
-				-- WHERE abc.sales_id
+				WHERE
+				date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				WHERE ket_customer = 'lama'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_cs_sub_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_sub',
