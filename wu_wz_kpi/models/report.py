@@ -760,7 +760,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 1)
+				AND company_id = 1
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
+				)
 				AS start_max
 				FROM abc
 				WHERE abc.sales_id = %s
@@ -773,7 +779,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
+				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
 				with abc as (
@@ -832,7 +838,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 1)
+				AND company_id = 1
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
+				)
 				AS start_max
 				FROM abc
 				WHERE abc.sales_id = %s
@@ -846,7 +858,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				WHERE ket_customer = 'baru'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_cs_new= cr.dictfetchall()
 				valsz = {
 				'id': 'new_customer_wu',
@@ -940,7 +952,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 1)
+				AND company_id = 1
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
+				)
 				AS start_max
 				FROM abc
 				WHERE abc.sales_id = %s
@@ -954,7 +972,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				WHERE ket_customer = 'lama'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_cs_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_wu',
@@ -1049,7 +1067,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 2)
+				AND company_id = 2
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
+				)
 				AS start_max
 				FROM abc
 				WHERE abc.sales_id = %s
@@ -1062,7 +1086,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
+				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
 				with abc as (
@@ -1121,7 +1145,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 2)
+				AND company_id = 2
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
+				)
 				AS start_max
 				FROM abc
 				WHERE abc.sales_id = %s
@@ -1135,7 +1165,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				WHERE ket_customer = 'baru'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_cs_sub_new= cr.dictfetchall()
 				valsh = {
 				'id': 'new_customer_sub',
@@ -1229,7 +1259,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 2)
+				AND company_id = 2
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
+				)
 				AS start_max
 				FROM abc
 				WHERE abc.sales_id = %s
@@ -1243,7 +1279,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				WHERE ket_customer = 'lama'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_cs_sub_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_sub',
@@ -1963,7 +1999,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 1)
+				AND company_id = 1
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
+				)
 				AS start_max
 				FROM abc
 				WHERE
@@ -1976,7 +2018,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
 				with abc as (
@@ -2035,7 +2077,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 1)
+				AND company_id = 1
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
+				)
 				AS start_max
 				FROM abc
 				-- WHERE abc.sales_id
@@ -2050,7 +2098,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				WHERE ket_customer = 'baru'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_cs_new= cr.dictfetchall()
 				valsz = {
 				'id': 'new_customer_wu',
@@ -2144,7 +2192,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 1)
+				AND company_id = 1
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
+				)
 				AS start_max
 				FROM abc
 				WHERE
@@ -2158,7 +2212,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				WHERE ket_customer = 'lama'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_cs_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_wu',
@@ -2253,7 +2307,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 2)
+				AND company_id = 2
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
+				)
 				AS start_max
 				FROM abc
 				WHERE
@@ -2266,7 +2326,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
 				with abc as (
@@ -2325,7 +2385,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 2)
+				AND company_id = 2
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
+				)
 				AS start_max
 				FROM abc
 				WHERE
@@ -2339,7 +2405,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				WHERE ket_customer = 'baru'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_cs_sub_new= cr.dictfetchall()
 				valsh = {
 				'id': 'new_customer_sub',
@@ -2433,7 +2499,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
-				AND company_id = 2)
+				AND company_id = 2
+				AND date_order BETWEEN 
+				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND
+				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
+				- interval '1 day')::DATE)
+				)
 				AS start_max
 				FROM abc
 				WHERE
@@ -2447,7 +2519,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				WHERE ket_customer = 'lama'
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_cs_sub_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_sub',
