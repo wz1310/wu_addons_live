@@ -1976,7 +1976,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				THEN
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
-				AND user_id = sales_id
+				--AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 1
@@ -2054,7 +2054,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				THEN
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
-				AND user_id = sales_id
+				--AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 1
@@ -2169,7 +2169,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				THEN
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
-				AND user_id = sales_id
+				--AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 1
@@ -2284,7 +2284,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				THEN
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
-				AND user_id = sales_id
+				--AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 2
@@ -2362,7 +2362,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				THEN
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
-				AND user_id = sales_id
+				--AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 2
@@ -2476,7 +2476,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				THEN
 				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
-				AND user_id = sales_id
+				--AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 2
