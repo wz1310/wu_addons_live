@@ -735,13 +735,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN end_funct IS NOT NULL
 				THEN
-				(SELECT min(date_order)::DATE FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 1
-				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				AND date_order < start_max
 				)
 				END AS tgl_order_between
 				FROM
@@ -813,13 +813,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN end_funct IS NOT NULL
 				THEN
-				(SELECT min(date_order)::DATE FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 1
-				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				AND date_order < start_max
 				)
 				END AS tgl_order_between
 				FROM
@@ -927,13 +927,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN end_funct IS NOT NULL
 				THEN
-				(SELECT min(date_order)::DATE FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 1
-				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				AND date_order < start_max
 				)
 				END AS tgl_order_between
 				FROM
@@ -1042,13 +1042,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN end_funct IS NOT NULL
 				THEN
-				(SELECT min(date_order)::DATE FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 2
-				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				AND date_order < start_max
 				)
 				END AS tgl_order_between
 				FROM
@@ -1120,13 +1120,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN end_funct IS NOT NULL
 				THEN
-				(SELECT min(date_order)::DATE FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 2
-				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				AND date_order < start_max
 				)
 				END AS tgl_order_between
 				FROM
@@ -1234,13 +1234,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN end_funct IS NOT NULL
 				THEN
-				(SELECT min(date_order)::DATE FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 2
-				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				AND date_order < start_max
 				)
 				END AS tgl_order_between
 				FROM
@@ -1974,13 +1974,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN end_funct IS NOT NULL
 				THEN
-				(SELECT min(date_order)::DATE FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 1
-				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				AND date_order < start_max
 				)
 				END AS tgl_order_between
 				FROM
@@ -2052,13 +2052,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN end_funct IS NOT NULL
 				THEN
-				(SELECT min(date_order)::DATE FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 1
-				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				AND date_order < start_max
 				)
 				END AS tgl_order_between
 				FROM
@@ -2167,13 +2167,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN end_funct IS NOT NULL
 				THEN
-				(SELECT min(date_order)::DATE FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 1
-				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				AND date_order < start_max
 				)
 				END AS tgl_order_between
 				FROM
@@ -2282,13 +2282,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN end_funct IS NOT NULL
 				THEN
-				(SELECT min(date_order)::DATE FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 2
-				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				AND date_order < start_max
 				)
 				END AS tgl_order_between
 				FROM
@@ -2360,13 +2360,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN end_funct IS NOT NULL
 				THEN
-				(SELECT min(date_order)::DATE FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 2
-				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				AND date_order < start_max
 				)
 				END AS tgl_order_between
 				FROM
@@ -2474,13 +2474,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN end_funct IS NOT NULL
 				THEN
-				(SELECT min(date_order)::DATE FROM sale_order
+				(SELECT max(date_order)::DATE FROM sale_order
 				WHERE partner_id = cs_id
 				AND user_id = sales_id
 				AND invoice_status = 'invoiced'
 				AND state = 'done'
 				AND company_id = 2
-				AND date_order::DATE BETWEEN end_funct and start_max - interval '1 day'
+				AND date_order < start_max
 				)
 				END AS tgl_order_between
 				FROM
