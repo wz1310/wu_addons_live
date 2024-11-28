@@ -2026,7 +2026,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -2119,7 +2119,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']},{'name':x['city']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'new_customer_wu'
