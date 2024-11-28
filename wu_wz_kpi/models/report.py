@@ -79,7 +79,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 
 	@api.model
 	def _get_lines(self, options, line_id=None):
-		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_staff'):
+		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_staff') or self.env.user.has_group('wu_wz_target_pencapaian.group_target_manager'):
 			lines = []
 			domain = [('active','=',True),('members','in',self.env.user.id)]
 			leaders = self.sudo().with_context(force_company=[1,2]).env['crm.team'].search(domain)
