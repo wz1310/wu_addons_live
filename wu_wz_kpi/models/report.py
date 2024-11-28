@@ -59,6 +59,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 			{'name': _("SO awal"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Tanggal SO awal"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Tanggal SO akhir"),'class': 'date','style': 'white-space:nowrap;'},
+			{'name': _("Kota"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Target"),'class': 'number','style': 'white-space:nowrap;'},
 			{'name': _("Pencapaian"),'class': 'number','style': 'white-space:nowrap;'},
 			{'name': _("%"),'class': 'number','style': 'white-space:nowrap;'}
@@ -129,7 +130,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'leader_%s' % (user_id,),
 						'name': x.name,
 						'level': 2,
-						'columns': [{'name':''},{'name':''},{'name':''},
+						'columns': [{'name':''},{'name':''},{'name':''},{},
 						{'name':self.format_value(sum([x.target for x in target]))},
 						{'name':self.format_value(sum(x['total_am'] for x in resulta))},
 						{'name':f"{percent:.1%}"}],
@@ -171,7 +172,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 								'id': 'sales_%s_%s' % (values['user_id'],user_id),
 								'name': str(result_awal['date_trunc'].strftime('%Y')),
 								'level': 2,
-								'columns': [{'name':''},{'name':''},{'name':''},
+								'columns': [{'name':''},{'name':''},{'name':''},{},
 								{'name':self.format_value(sum([x.target for x in target]))},{'name':self.format_value(values['total_am'])},{'name':f"{percent:.1%}"}],
 								'unfoldable': True,
 								'trust': 'normal',
@@ -228,7 +229,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 										'name': str(linex['monthly'].strftime('%B')),
 										'level': 3,
 										'trust': 'normal',
-										'columns': [{'name':''},{'name':''},{'name':''},
+										'columns': [{'name':''},{'name':''},{'name':''},{},
 										{'name':self.format_value(sum([x.target for x in targetz]))},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
 										# 'unfoldable': True,
 										'parent_id': 'sales_%s_%s' % (values['user_id'],user_id)
@@ -443,7 +444,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'leader_%s_%s' % (user_id,accs_ids),
 						'name': x.name,
 						'level': 2,
-						'columns': [{'name':''},{'name':''},{'name':''},
+						'columns': [{'name':''},{'name':''},{'name':''},{},
 						{'name':self.format_value(sum([x.target for x in target]))},
 						{'name':self.format_value(sum(x['total_am'] for x in resulta))},
 						{'name':f"{percent:.1%}"}],
@@ -490,7 +491,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 								'id': 'sales_%s_%s_%s' % (values['user_id'],user_id,accs_ids),
 								'name': str(result_awal['date_trunc'].strftime('%Y')),
 								'level': 2,
-								'columns': [{'name':''},{'name':''},{'name':''},
+								'columns': [{'name':''},{'name':''},{'name':''},{},
 								{'name':self.format_value(sum([x.target for x in target]))},{'name':self.format_value(values['total_am'])},{'name':f"{percent:.1%}"}],
 								'unfoldable': True,
 								'trust': 'normal',
@@ -551,7 +552,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 										'name': str(linex['monthly'].strftime('%B')),
 										'level': 3,
 										'trust': 'normal',
-										'columns': [{'name':''},{'name':''},{'name':''},
+										'columns': [{'name':''},{'name':''},{'name':''},{},
 										{'name':self.format_value(sum([x.target for x in targetz]))},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
 										# 'unfoldable': True,
 										'parent_id': 'sales_%s_%s_%s' % (values['user_id'],user_id,accs_ids)
@@ -786,7 +787,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -865,7 +866,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'New Customer (Wujud Unggul) [%s]'%(len([x['cs_id'] for x in result_cs_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},
+				'columns': [{'name':''},{'name':''},{'name':''},{},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}
@@ -878,7 +879,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']},{'name':x['city']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'new_customer_wu'
@@ -900,7 +901,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -979,7 +980,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'Old Customer (Wujud Unggul) [%s]'%(len([x['cs_id'] for x in result_cs_old])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},
+				'columns': [{'name':''},{'name':''},{'name':''},{},
 				{'name':''},
 				{'name':''}
 				# {'name':''},{'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_old])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}
@@ -992,7 +993,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_old_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']},{'name':x['city']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'old_customer_wu'
@@ -1093,7 +1094,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -1172,7 +1173,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'New Customer (Subagio) [%s]'%(len([x['cs_id'] for x in result_cs_sub_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},
+				'columns': [{'name':''},{'name':''},{'name':''},{},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}
@@ -1185,7 +1186,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_sub',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']},{'name':x['city']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'new_customer_sub'
@@ -1207,7 +1208,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -1286,7 +1287,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'Old Customer (Subagio) [%s]'%(len([x['cs_id'] for x in result_cs_sub_old])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},
+				'columns': [{'name':''},{'name':''},{'name':''},{},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_old])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}
@@ -1299,7 +1300,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_old_sub',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']},{'name':x['city']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'old_customer_sub'
@@ -1368,7 +1369,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'leader_%s' % (user_id,),
 						'name': x.name,
 						'level': 2,
-						'columns': [{'name':''},{'name':''},{'name':''},
+						'columns': [{'name':''},{'name':''},{'name':''},{},
 						{'name':self.format_value(sum([x.target for x in target]))},
 						{'name':self.format_value(sum(x['total_am'] for x in resulta))},
 						{'name':f"{percent:.1%}"}],
@@ -1410,7 +1411,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 								'id': 'sales_%s_%s' % (values['user_id'],user_id),
 								'name': str(result_awal['date_trunc'].strftime('%Y')),
 								'level': 2,
-								'columns': [{'name':''},{'name':''},{'name':''},
+								'columns': [{'name':''},{'name':''},{'name':''},{},
 								{'name':self.format_value(sum([x.target for x in target]))},{'name':self.format_value(values['total_am'])},{'name':f"{percent:.1%}"}],
 								'unfoldable': True,
 								'trust': 'normal',
@@ -1467,7 +1468,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 										'name': str(linex['monthly'].strftime('%B')),
 										'level': 3,
 										'trust': 'normal',
-										'columns': [{'name':''},{'name':''},{'name':''},
+										'columns': [{'name':''},{'name':''},{'name':''},{},
 										{'name':self.format_value(sum([x.target for x in targetz]))},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
 										# 'unfoldable': True,
 										'parent_id': 'sales_%s_%s' % (values['user_id'],user_id)
@@ -1682,7 +1683,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'leader_%s_%s' % (user_id,accs_ids),
 						'name': x.name,
 						'level': 2,
-						'columns': [{'name':''},{'name':''},{'name':''},
+						'columns': [{'name':''},{'name':''},{'name':''},{},
 						{'name':self.format_value(sum([x.target for x in target]))},
 						{'name':self.format_value(sum(x['total_am'] for x in resulta))},
 						{'name':f"{percent:.1%}"}],
@@ -1729,7 +1730,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 								'id': 'sales_%s_%s_%s' % (values['user_id'],user_id,accs_ids),
 								'name': str(result_awal['date_trunc'].strftime('%Y')),
 								'level': 2,
-								'columns': [{'name':''},{'name':''},{'name':''},
+								'columns': [{'name':''},{'name':''},{'name':''},{},
 								{'name':self.format_value(sum([x.target for x in target]))},{'name':self.format_value(values['total_am'])},{'name':f"{percent:.1%}"}],
 								'unfoldable': True,
 								'trust': 'normal',
@@ -1790,7 +1791,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 										'name': str(linex['monthly'].strftime('%B')),
 										'level': 3,
 										'trust': 'normal',
-										'columns': [{'name':''},{'name':''},{'name':''},
+										'columns': [{'name':''},{'name':''},{'name':''},{},
 										{'name':self.format_value(sum([x.target for x in targetz]))},{'name':self.format_value(linex['tot_month'])},{'name':f"{percents:.1%}"}],
 										# 'unfoldable': True,
 										'parent_id': 'sales_%s_%s_%s' % (values['user_id'],user_id,accs_ids)
@@ -2105,7 +2106,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'New Customer (Wujud Unggul) [%s]'%(len([x['cs_id'] for x in result_cs_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},
+				'columns': [{'name':''},{'name':''},{'name':''},{},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}
@@ -2140,7 +2141,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -2219,7 +2220,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'Old Customer (Wujud Unggul) [%s]'%(len([x['cs_id'] for x in result_cs_old])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},
+				'columns': [{'name':''},{'name':''},{'name':''},{},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_old])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}
@@ -2232,7 +2233,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_old_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']},{'name':x['city']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'old_customer_wu'
@@ -2333,7 +2334,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -2412,7 +2413,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'New Customer (Subagio) [%s]'%(len([x['cs_id'] for x in result_cs_sub_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},
+				'columns': [{'name':''},{'name':''},{'name':''},{},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}
@@ -2425,7 +2426,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_sub',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']},{'name':x['city']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'new_customer_sub'
@@ -2447,7 +2448,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT 
 				DISTINCT ON (so.partner_id)
 				so.date_order,so.name,ru.login,
-				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name
+				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
@@ -2526,7 +2527,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'Old Customer (Subagio) [%s]'%(len([x['cs_id'] for x in result_cs_sub_old])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},
+				'columns': [{'name':''},{'name':''},{'name':''},{},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_old])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}
@@ -2539,7 +2540,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_old_sub',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']}],
+						'columns': [{'name':x['name']},{'name':x['start_max']},{'name':x['tgl_order_between']},{'name':x['city']}],
 						'unfoldable': False,
 						'trust': 'normal',
 						'parent_id': 'old_customer_sub'
