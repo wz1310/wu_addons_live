@@ -24,12 +24,12 @@
         </record>
 
         <record id="inherit_nrs_komisi_action" model="ir.actions.act_window">
-            <field name="name">Sales Komisi</field>
+            <field name="name">Komisi</field>
             <field name="res_model">kms.report</field>
             <field name="type">ir.actions.act_window</field>
             <field name="view_mode">tree</field>
             <!-- <field name="domain">[('nrs_salesperson', '=', uid)]</field> -->
         </record>
 
-        <menuitem action="inherit_nrs_komisi_action" id="inherit_nrs_komisi_action_menu" name="Sales Komisi" groups="nurosoft_wu_komisi.group_view_komisi_tree" parent="wu_wz_target_pencapaian.sale_performance" sequence="22"/>
+        <menuitem action="inherit_nrs_komisi_action" id="inherit_nrs_komisi_action_menu" name="Komisi" groups="nurosoft_wu_komisi.group_view_komisi_tree" parent="wu_wz_target_pencapaian.sale_performance" sequence="22"/>
 </odoo>
