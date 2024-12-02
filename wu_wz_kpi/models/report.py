@@ -56,9 +56,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 	def _get_columns_name(self, options):
 		columns = [
 			{},
-			{'name': _("SO awal"),'class': 'date','style': 'white-space:nowrap;'},
-			{'name': _("Tanggal SO awal"),'class': 'date','style': 'white-space:nowrap;'},
-			{'name': _("Tanggal SO akhir"),'class': 'date','style': 'white-space:nowrap;'},
+			{'name': _("SO terakhir"),'class': 'date','style': 'white-space:nowrap;'},
+			{'name': _("Tanggal SO terakhir"),'class': 'date','style': 'white-space:nowrap;'},
+			{'name': _("Tanggal SO sebelumnya"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Kota"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Provinsi"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Target"),'class': 'number','style': 'white-space:nowrap;'},
