@@ -102,6 +102,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 			# else:
 			# 	sales_person = '--ABC'
 			lines = []
+			total_resulta = []
+			total_target = []
 			domain = [('active','=',True),('user_id','!=',False),('analytic','=',False)]
 			ac_domain = [('active','=',True),('user_id','!=',False),('analytic','=',True)]
 			if line_id and 'leader_' in line_id or line_id and 'sales_' in line_id or line_id and 'month_' in line_id or line_id and 'week' in line_id or line_id and 'day' in line_id or line_id and 'so_' in line_id:
@@ -143,7 +145,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr= self.env.cr
 				cr.execute(querya,(self._context['date_from'],self._context['date_to']))
 				resulta= cr.dictfetchall()
+				total_resulta.append(sum(x['total_am'] for x in resulta))
 				target = self.env['wu.sales.target'].search([]).filtered(lambda c:c.name.id in [y.id for y in x.members] and  str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
+				total_target.append(sum([x.target for x in target]))
 				if target:
 					percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 				else:
@@ -452,7 +456,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 					cr= self.env.cr
 					cr.execute(querya,(self._context['date_from'],self._context['date_to'],aac_ids))
 					resulta= cr.dictfetchall()
+					total_resulta.append(sum(x['total_am'] for x in resulta))
 					target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([('analytic_ac_id','=',aac_ids)]).filtered(lambda c:c.analytic == True and c.name.id in [y.id for y in x.members] and  str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
+					total_target.append(sum([x.target for x in target]))
 					if target:
 						percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 					else:
@@ -739,6 +745,21 @@ class report_my_target_pencapaian(models.AbstractModel):
 																'parent_id': 'day_%s_%s_%s_%s_%s_%s' % (linez['days'],liney['weekly'],linex['monthly'],linex['us_id'],user_id,aac_ids)
 															}
 															lines.append(vals)
+			percentage = 0
+			if sum(total_resulta) != 0 and sum(total_target) != 0:
+				percentage = sum(total_resulta) / sum(total_target)
+			if not line_id:
+				vals = {
+				'id':'Total',
+				'name':_('Total'),
+				'level': 2,
+				'columns':[
+				{'name':self.format_value(sum(total_target))},
+				{'name':self.format_value(sum(total_resulta))},
+				{'name':f"{percentage:.1%}"}
+				]
+				}
+				lines.append(vals)										# t_day = sum([x['total'] for x in resultm])
 			return lines										# t_day = sum([x['total'] for x in resultm])
 		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_manager'):
 			# print("INI MANGERRRRRRRRR")
@@ -746,6 +767,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 			# else:
 			# 	sales_person = '--ABC'
 			lines = []
+			total_resulta = []
+			total_target = []
 			domain = [('active','=',True),('user_id','=',self.env.user.id)]
 			leaders = self.sudo().with_context(force_company=[1,2]).env['crm.team'].search(domain)
 			if not [y.id for y in leaders.analytic_ac_id]:
@@ -790,7 +813,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 					cr= self.env.cr
 					cr.execute(querya,(self._context['date_from'],self._context['date_to']))
 					resulta= cr.dictfetchall()
+					total_resulta.append(sum(x['total_am'] for x in resulta))
 					target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda c:c.analytic == False and c.name.id in [y.id for y in x.members] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'] if not x.analytic_ac_id else c.analytic == True and tuple(c.analytic_ac_id.ids) == tuple([y.id for y in x.analytic_ac_id]) and c.name.id in [y.id for y in x.members] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
+					total_target.append(sum([x.target for x in target]))
 					if target:
 						percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 					else:
@@ -1122,7 +1147,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 					cr= self.env.cr
 					cr.execute(querya,(self._context['date_from'],self._context['date_to']))
 					resulta= cr.dictfetchall()
+					total_resulta.append(sum(x['total_am'] for x in resulta))
 					target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([('analytic_ac_id','=',tuple([y.id for y in x.analytic_ac_id]))]).filtered(lambda c:c.analytic == True and c.name.id in [y.id for y in x.members] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
+					total_target.append(sum([x.target for x in target]))
 					if target:
 						percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 					else:
@@ -1411,13 +1438,30 @@ class report_my_target_pencapaian(models.AbstractModel):
 																'parent_id': 'day_%s_%s_%s_%s_%s_%s' % (linez['days'],liney['weekly'],linex['monthly'],linex['us_id'],user_id,accs_ids)
 															}
 															lines.append(vals)
-			return lines										# t_day = sum([x['total'] for x in resultm])
+			percentage = 0
+			if sum(total_resulta) != 0 and sum(total_target) != 0:
+				percentage = sum(total_resulta) / sum(total_target)
+			if not line_id:
+				vals = {
+				'id':'Total',
+				'name':_('Total'),
+				'level': 2,
+				'columns':[
+				{'name':self.format_value(sum(total_target))},
+				{'name':self.format_value(sum(total_resulta))},
+				{'name':f"{percentage:.1%}"}
+				]
+				}
+				lines.append(vals)
+			return lines
 		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_staff'):
 			# print("INI MANGERRRRRRRRR")
 			# 	sales_person = "AND so.user_id = %s"%str(self.env.user.id)
 			# else:
 			# 	sales_person = '--ABC'
 			lines = []
+			total_resulta = []
+			total_target = []
 			domain = [('active','=',True),('members','in',self.env.user.id)]
 			leaders = self.sudo().with_context(force_company=[1,2]).env['crm.team'].search(domain)
 			if not [y.id for y in leaders.analytic_ac_id]:
@@ -1462,7 +1506,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 					cr= self.env.cr
 					cr.execute(querya,(self._context['date_from'],self._context['date_to']))
 					resulta= cr.dictfetchall()
+					total_resulta.append(sum(x['total_am'] for x in resulta))
 					target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([]).filtered(lambda c:c.analytic == False and c.name.id == self.env.user.id and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'] if not x.analytic_ac_id else c.analytic == True and tuple(c.analytic_ac_id.ids) == tuple([y.id for y in x.analytic_ac_id]) and c.name.id in [y.id for y in x.members] and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
+					total_target.append(sum([x.target for x in target]))
 					if target:
 						percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 					else:
@@ -1794,7 +1840,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 					cr= self.env.cr
 					cr.execute(querya,(self._context['date_from'],self._context['date_to']))
 					resulta= cr.dictfetchall()
+					total_resulta.append(sum(x['total_am'] for x in resulta))
 					target = self.sudo().with_context(force_company=[1,2]).env['wu.sales.target'].search([('analytic_ac_id','=',tuple([y.id for y in x.analytic_ac_id]))]).filtered(lambda c:c.analytic == True and c.name.id == self.env.user.id and str(c.date_from) >= self._context['date_from'] and  str(c.date_to) <= self._context['date_to'])
+					total_target.append(sum([x.target for x in target]))
 					if target:
 						percent = (sum(x['total_am'] for x in resulta) / sum([x.target for x in target])) if sum([x.target for x in target])>0 else 0
 					else:
@@ -2082,6 +2130,21 @@ class report_my_target_pencapaian(models.AbstractModel):
 																'parent_id': 'day_%s_%s_%s_%s_%s_%s' % (linez['days'],liney['weekly'],linex['monthly'],linex['us_id'],user_id,accs_ids)
 															}
 															lines.append(vals)
+			percentage = 0
+			if sum(total_resulta) != 0 and sum(total_target) != 0:
+				percentage = sum(total_resulta) / sum(total_target)
+			if not line_id:
+				vals = {
+				'id':'Total',
+				'name':_('Total'),
+				'level': 2,
+				'columns':[
+				{'name':self.format_value(sum(total_target))},
+				{'name':self.format_value(sum(total_resulta))},
+				{'name':f"{percentage:.1%}"}
+				]
+				}
+				lines.append(vals)
 			return lines										# t_day = sum([x['total'] for x in resultm])
 		if self.env.user.has_group('wu_wz_target_pencapaian.group_target_staffx'):
 			sales_person = "AND so.user_id = %s"%str(self.env.user.id)
