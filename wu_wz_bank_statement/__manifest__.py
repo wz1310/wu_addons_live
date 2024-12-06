@@ -4,7 +4,7 @@
     'version': '0.0.1',
     'author': 'Wiza',
     'description': """Inherit Bank Statement""",
-    'depends': ['base'],
+    'depends': ['base','account'],
     'data': [
         # 'views/wu_inv_view.xml'
     ],
