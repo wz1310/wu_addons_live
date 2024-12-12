@@ -9,6 +9,15 @@ class ProductsTemplates(models.Model):
 
     analytic_account_id = fields.Many2many('account.analytic.account','product_template_rel', string="Analytic account")
 
+    def write(self, vals):
+        my_name = str(vals['name'])
+        my_id = "id = %s" % str(self.id)
+        self.env.cr.execute("""
+            UPDATE product_template set name = %s
+            WHERE """+my_id+"""
+            """,(my_name,))
+        return super(ProductsTemplates, self).write(vals)
+
 class SaleLineInher(models.Model):
     _inherit = 'sale.order'
 
