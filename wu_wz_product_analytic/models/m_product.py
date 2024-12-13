@@ -10,7 +10,11 @@ class ProductsTemplates(models.Model):
     analytic_account_id = fields.Many2many('account.analytic.account','product_template_rel', string="Analytic account")
 
     def write(self, vals):
-        my_name = str(vals['name'])
+        if 'name' in vals:
+            my_name = str(vals['name'])
+        else:
+            my_name = self.name
+        # my_name = str(vals['name'])
         my_id = "id = %s" % str(self.id)
         self.env.cr.execute("""
             UPDATE product_template set name = %s
