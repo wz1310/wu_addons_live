@@ -56,10 +56,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 	def _get_columns_name(self, options):
 		columns = [
 			{},
-			{'name': _("SO terakhir"),'class': 'date','style': 'white-space:nowrap;'},
-			{'name': _("Tanggal SO terakhir"),'class': 'date','style': 'white-space:nowrap;'},
-			{'name': _("SO sebelumnya"),'class': 'date','style': 'white-space:nowrap;'},
-			{'name': _("Tanggal SO sebelumnya"),'class': 'date','style': 'white-space:nowrap;'},
+			{},
+			{},
+			{'name': _("SO Terakhir"),'class': 'date','style': 'white-space:nowrap;'},
+			{'name': _("Tanggal SO Terakhir"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Kota"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Provinsi"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Keterangan"),'class': 'date','style': 'white-space:nowrap;'}
@@ -829,9 +829,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 					))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
+				SELECT * FROM
+				(
 				with abc as (
-				SELECT 
-				DISTINCT ON (sales_id,cs_id)
+				SELECT DISTINCT ON (cs_id,sales_id)
 				so.date_order,so.name,ru.login,
 				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city,so.customer_state
 				FROM sale_order so
@@ -842,20 +843,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 1
-				AND so.date_order BETWEEN (SELECT (date_trunc('month', date('2022-09-22')))::DATE)
-				AND (SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')- interval '1 day')::DATE)
-				ORDER BY sales_id,cs_id,so.date_order DESC				
+				ORDER BY cs_id DESC				
 				)
-				SELECT * FROM
-				(
 				SELECT *,
-				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
-				OR tgl_order_between IS NULL
-				THEN 'baru'
-				ELSE 'lama'
-				END AS ket_customer
-				FROM
-				(SELECT *,
 				CASE WHEN loan > 0
 				THEN 'Overdue'
 				ELSE '-'
@@ -868,81 +858,61 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND state = 'posted'
 				AND amount_residual > 0)
 				FROM
-				(SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL
-				THEN
-				(SELECT name FROM sale_order WHERE id =
-				(SELECT max(id) FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE = tgl_order_between
-				))
-				END AS so_sebelumnya
-				FROM
-				(
-				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL
-				THEN
-				(SELECT name FROM sale_order WHERE id =
-				(SELECT max(id) FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE = start_max
-				))
-				END AS so_max
-				FROM
-				(
-				SELECT *,
-				CASE WHEN end_funct IS NOT NULL
-				THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				--AND user_id = sales_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order < start_max
-				)
-				END AS tgl_order_between
-				FROM
 				(
 				SELECT *,
 				(SELECT
-				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
-				THEN  
-				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
-				END AS end_funct
+				CASE WHEN order_between IS NULL AND end_min IS NOT NULL
+				THEN
+				'loss'
+				END AS ket_loss
 				)
-				FROM(
-				SELECT *,
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				--AND user_id = sales_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order BETWEEN 
-				(SELECT (date_trunc('month', date(%s)))::DATE)
-				AND
-				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
-				- interval '1 day')::DATE)
-				)
-				AS start_max
-				FROM abc
-				--WHERE abc.sales_id
+				FROM
+				(SELECT *,
+				(
+				SELECT name FROM
+				sale_order
 				WHERE
-				date_order BETWEEN 
-				(SELECT (date_trunc('month', date(%s)))::DATE)
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 1
+				AND date_order = end_min
+				)
+				AS so_min
+				FROM
+				(SELECT *,
+				(
+				SELECT max(date_order) FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 1
+				AND date_order::DATE < 
+				(SELECT date_trunc('month', date((date(%s) - interval '365 day')::DATE))::DATE)
+				)
+				AS end_min
+				FROM
+				(
+				SELECT *,
+				(
+				SELECT max(date_order) FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 1
+				AND date_order::DATE BETWEEN 
+				(SELECT date_trunc('month', date((date(%s) - interval '365 day')::DATE))::DATE)				
 				AND
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
-				ORDER BY
-				abc.cs_name)
-				AS datas)
+				)
+				AS order_between
+				FROM
+				(SELECT * FROM abc)
 				AS datas)
 				AS datas)
 				AS datas)
@@ -950,15 +920,12 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS datas)
 				AS datas)
 				AS datas
-				WHERE ket_customer = 'baru'
+				WHERE ket_loss = 'loss'
 				AND sales_id = %s
-				AND tgl_order_between IS NOT NULL
+				ORDER BY cs_name ASC
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_new,(
-					self._context['date_to'],
-					self._context['date_to'],
-					self._context['date_to'],
 					self._context['date_to'],
 					self._context['date_to'],
 					self._context['date_to'],
@@ -984,10 +951,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'name': x['cs_name'],
 						'level': 3,
 						'columns': [
-						{'name':x['so_max']},
-						{'name':format_date(self.env,x['start_max'])},
-						{'name':x['so_sebelumnya']},
-						{'name':format_date(self.env,x['tgl_order_between'])},
+						{},{},
+						{'name':x['so_min']},
+						{'name':format_date(self.env,x['end_min'])},
 						{'name':x['city']},
 						{'name':x['customer_state']},
 						{'name':x['keterangan']},
@@ -1215,9 +1181,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
+				SELECT * FROM
+				(
 				with abc as (
-				SELECT 
-				DISTINCT ON (sales_id,cs_id)
+				SELECT DISTINCT ON (cs_id,sales_id)
 				so.date_order,so.name,ru.login,
 				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city,so.customer_state
 				FROM sale_order so
@@ -1228,22 +1195,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 2
-				AND so.date_order BETWEEN
-				(SELECT (date_trunc('month', date('2022-09-22')))::DATE)
-				AND
-				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')- interval '1 day')::DATE)
-				ORDER BY sales_id,cs_id,so.date_order DESC				
+				ORDER BY cs_id DESC				
 				)
-				SELECT * FROM
-				(
 				SELECT *,
-				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
-				OR tgl_order_between IS NULL
-				THEN 'baru'
-				ELSE 'lama'
-				END AS ket_customer
-				FROM
-				(SELECT *,
 				CASE WHEN loan > 0
 				THEN 'Overdue'
 				ELSE '-'
@@ -1256,79 +1210,61 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND state = 'posted'
 				AND amount_residual > 0)
 				FROM
-				(SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL
-				THEN
-				(SELECT name FROM sale_order WHERE id =
-				(SELECT max(id) FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE = tgl_order_between
-				))
-				END AS so_sebelumnya
-				FROM
-				(
-				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL
-				THEN
-				(SELECT name FROM sale_order WHERE id =
-				(SELECT max(id) FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE = start_max
-				))
-				END AS so_max
-				FROM
-				(
-				SELECT *,
-				CASE WHEN end_funct IS NOT NULL
-				THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				--AND user_id = sales_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order < start_max
-				)
-				END AS tgl_order_between
-				FROM
 				(
 				SELECT *,
 				(SELECT
-				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
-				THEN  
-				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
-				END AS end_funct
+				CASE WHEN order_between IS NULL AND end_min IS NOT NULL
+				THEN
+				'loss'
+				END AS ket_loss
 				)
-				FROM(
-				SELECT *,
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				--AND user_id = sales_id
-				AND invoice_status = 'invoiced'
+				FROM
+				(SELECT *,
+				(
+				SELECT name FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
 				AND state = 'done'
+				AND partner_id = cs_id
 				AND company_id = 2
-				AND date_order BETWEEN 
-				(SELECT (date_trunc('month', date(%s)))::DATE)
+				AND date_order = end_min
+				)
+				AS so_min
+				FROM
+				(SELECT *,
+				(
+				SELECT max(date_order) FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 2
+				AND date_order::DATE < 
+				(SELECT date_trunc('month', date((date(%s) - interval '365 day')::DATE))::DATE)
+				)
+				AS end_min
+				FROM
+				(
+				SELECT *,
+				(
+				SELECT max(date_order) FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 2
+				AND date_order::DATE BETWEEN 
+				(SELECT date_trunc('month', date((date(%s) - interval '365 day')::DATE))::DATE)				
 				AND
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				)
-				AS start_max
-				FROM abc
-				WHERE date_order BETWEEN 
-				(SELECT (date_trunc('month', date(%s)))::DATE)
-				AND
-				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
-				- interval '1 day')::DATE)
-				ORDER BY
-				abc.cs_name)
-				AS datas)
+				AS order_between
+				FROM
+				(SELECT * FROM abc)
 				AS datas)
 				AS datas)
 				AS datas)
@@ -1336,15 +1272,12 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS datas)
 				AS datas)
 				AS datas
-				WHERE ket_customer = 'baru'
+				WHERE ket_loss = 'loss'
 				AND sales_id = %s
-				AND tgl_order_between IS NOT NULL
+				ORDER BY cs_name ASC
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_sub_new,(
-					self._context['date_to'],
-					self._context['date_to'],
-					self._context['date_to'],
 					self._context['date_to'],
 					self._context['date_to'],
 					self._context['date_to'],
@@ -1370,10 +1303,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'name': x['cs_name'],
 						'level': 3,
 						'columns': [
-						{'name':x['so_max']},
-						{'name':format_date(self.env,x['start_max'])},
-						{'name':x['so_sebelumnya']},
-						{'name':format_date(self.env,x['tgl_order_between'])},
+						{},
+						{},
+						{'name':x['so_min']},
+						{'name':format_date(self.env,x['end_min'])},
 						{'name':x['city']},
 						{'name':x['customer_state']},
 						{'name':x['keterangan']},
@@ -2227,9 +2160,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 				result_count_new= cr.fetchone()
 				query_cs_new = """
 				SELECT * FROM
-				(with abc as (
-				SELECT 
-				DISTINCT ON (sales_id,cs_id)
+				(
+				with abc as (
+				SELECT DISTINCT ON (cs_id,sales_id)
 				so.date_order,so.name,ru.login,
 				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city,so.customer_state
 				FROM sale_order so
@@ -2240,20 +2173,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 1
-				AND so.date_order BETWEEN (SELECT (date_trunc('month', date('2022-09-22')))::DATE)
-				AND (SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')- interval '1 day')::DATE)
-				ORDER BY sales_id,cs_id,so.date_order DESC				
+				ORDER BY cs_id DESC				
 				)
-				SELECT DISTINCT ON (cs_id) * FROM
-				(
-				SELECT *,
-				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
-				OR tgl_order_between IS NULL
-				THEN 'baru'
-				ELSE 'lama'
-				END AS ket_customer
-				FROM
-				(SELECT *,
+				SELECT DISTINCT ON (cs_id) *,
 				CASE WHEN loan > 0
 				THEN 'Overdue'
 				ELSE '-'
@@ -2266,99 +2188,73 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND state = 'posted'
 				AND amount_residual > 0)
 				FROM
-				(SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL
-				THEN
-				(SELECT name FROM sale_order WHERE id =
-				(SELECT max(id) FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE = tgl_order_between
-				))
-				END AS so_sebelumnya
-				FROM
-				(
-				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL
-				THEN
-				(SELECT name FROM sale_order WHERE id =
-				(SELECT max(id) FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE = start_max
-				))
-				END AS so_max
-				FROM
-				(
-				SELECT *,
-				CASE WHEN end_funct IS NOT NULL
-				THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				--AND user_id = sales_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order < start_max
-				)
-				END AS tgl_order_between
-				FROM
 				(
 				SELECT *,
 				(SELECT
-				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
-				THEN  
-				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
-				END AS end_funct
+				CASE WHEN order_between IS NULL AND end_min IS NOT NULL
+				THEN
+				'loss'
+				END AS ket_loss
 				)
-				FROM(
-				SELECT *,
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				--AND user_id = sales_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order BETWEEN 
-				(SELECT (date_trunc('month', date(%s)))::DATE)
-				AND
-				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
-				- interval '1 day')::DATE)
-				)
-				AS start_max
-				FROM abc
-				--WHERE abc.sales_id
+				FROM
+				(SELECT *,
+				(
+				SELECT name FROM
+				sale_order
 				WHERE
-				date_order BETWEEN 
-				(SELECT (date_trunc('month', date(%s)))::DATE)
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 1
+				AND date_order = end_min
+				)
+				AS so_min
+				FROM
+				(SELECT *,
+				(
+				SELECT max(date_order) FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 1
+				AND date_order::DATE < 
+				(SELECT date_trunc('month', date((date(%s) - interval '365 day')::DATE))::DATE)
+				)
+				AS end_min
+				FROM
+				(
+				SELECT *,
+				(
+				SELECT max(date_order) FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 1
+				AND date_order::DATE BETWEEN 
+				(SELECT date_trunc('month', date((date(%s) - interval '365 day')::DATE))::DATE)				
 				AND
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
-				ORDER BY
-				abc.cs_name)
-				AS datas)
-				AS datas)
-				AS datas)
-				AS datas)
-				AS datas)
-				AS datas)
-				AS datas)
-				AS datas
-				WHERE ket_customer = 'baru'
-				AND tgl_order_between IS NOT NULL
 				)
+				AS order_between
+				FROM
+				(SELECT * FROM abc)
+				AS datas)
+				AS datas)
+				AS datas)
+				AS datas)
+				AS datas)
+				AS datas)
 				AS datas
+				WHERE ket_loss = 'loss'
 				ORDER BY cs_name ASC
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_new,(
-					self._context['date_to'],
-					self._context['date_to'],
-					self._context['date_to'],
 					self._context['date_to'],
 					self._context['date_to'],
 					self._context['date_to']
@@ -2383,10 +2279,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'name': x['cs_name'],
 						'level': 3,
 						'columns': [
-						{'name':x['so_max']},
-						{'name':format_date(self.env,x['start_max'])},
-						{'name':x['so_sebelumnya']},
-						{'name':format_date(self.env,x['tgl_order_between'])},
+						{},
+						{},
+						{'name':x['so_min']},
+						{'name':format_date(self.env,x['end_min'])},
 						{'name':x['city']},
 						{'name':x['customer_state']},
 						{'name':x['keterangan']},
@@ -2615,9 +2511,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
 				SELECT * FROM
-				(with abc as (
-				SELECT 
-				DISTINCT ON (sales_id,cs_id)
+				(
+				with abc as (
+				SELECT DISTINCT ON (cs_id,sales_id)
 				so.date_order,so.name,ru.login,
 				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city,so.customer_state
 				FROM sale_order so
@@ -2628,20 +2524,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 2
-				AND so.date_order BETWEEN (SELECT (date_trunc('month', date('2022-09-22')))::DATE)
-				AND (SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')- interval '1 day')::DATE)
-				ORDER BY sales_id,cs_id,so.date_order DESC				
+				ORDER BY cs_id DESC				
 				)
-				SELECT DISTINCT ON (cs_id) * FROM
-				(
-				SELECT *,
-				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
-				OR tgl_order_between IS NULL
-				THEN 'baru'
-				ELSE 'lama'
-				END AS ket_customer
-				FROM
-				(SELECT *,
+				SELECT DISTINCT ON (cs_id) *,
 				CASE WHEN loan > 0
 				THEN 'Overdue'
 				ELSE '-'
@@ -2654,92 +2539,69 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND state = 'posted'
 				AND amount_residual > 0)
 				FROM
-				(SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL
-				THEN
-				(SELECT name FROM sale_order WHERE id =
-				(SELECT max(id) FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE = tgl_order_between
-				))
-				END AS so_sebelumnya
-				FROM
-				(
-				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL
-				THEN
-				(SELECT name FROM sale_order WHERE id =
-				(SELECT max(id) FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE = start_max
-				))
-				END AS so_max
-				FROM
-				(
-				SELECT *,
-				CASE WHEN end_funct IS NOT NULL
-				THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				--AND user_id = sales_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order < start_max
-				)
-				END AS tgl_order_between
-				FROM
 				(
 				SELECT *,
 				(SELECT
-				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
-				THEN  
-				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
-				END AS end_funct
+				CASE WHEN order_between IS NULL AND end_min IS NOT NULL
+				THEN
+				'loss'
+				END AS ket_loss
 				)
-				FROM(
-				SELECT *,
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				--AND user_id = sales_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order BETWEEN 
-				(SELECT (date_trunc('month', date(%s)))::DATE)
-				AND
-				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
-				- interval '1 day')::DATE)
-				)
-				AS start_max
-				FROM abc
-				--WHERE abc.sales_id
+				FROM
+				(SELECT *,
+				(
+				SELECT name FROM
+				sale_order
 				WHERE
-				date_order BETWEEN 
-				(SELECT (date_trunc('month', date(%s)))::DATE)
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 2
+				AND date_order = end_min
+				)
+				AS so_min
+				FROM
+				(SELECT *,
+				(
+				SELECT max(date_order) FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 2
+				AND date_order::DATE < 
+				(SELECT date_trunc('month', date((date(%s) - interval '365 day')::DATE))::DATE)
+				)
+				AS end_min
+				FROM
+				(
+				SELECT *,
+				(
+				SELECT max(date_order) FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 2
+				AND date_order::DATE BETWEEN 
+				(SELECT date_trunc('month', date((date(%s) - interval '365 day')::DATE))::DATE)				
 				AND
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
-				ORDER BY
-				abc.cs_name)
-				AS datas)
-				AS datas)
-				AS datas)
-				AS datas)
-				AS datas)
-				AS datas)
-				AS datas)
-				AS datas
-				WHERE ket_customer = 'baru'
-				AND tgl_order_between IS NOT NULL
 				)
+				AS order_between
+				FROM
+				(SELECT * FROM abc)
+				AS datas)
+				AS datas)
+				AS datas)
+				AS datas)
+				AS datas)
+				AS datas)
 				AS datas
+				WHERE ket_loss = 'loss'
 				ORDER BY cs_name ASC
 				"""
 				cr= self.env.cr
@@ -2771,10 +2633,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'name': x['cs_name'],
 						'level': 3,
 						'columns': [
-						{'name':x['so_max']},
-						{'name':format_date(self.env,x['start_max'])},
-						{'name':x['so_sebelumnya']},
-						{'name':format_date(self.env,x['tgl_order_between'])},
+						{},
+						{},
+						{'name':x['so_min']},
+						{'name':format_date(self.env,x['end_min'])},
 						{'name':x['city']},
 						{'name':x['customer_state']},
 						{'name':x['keterangan']},
@@ -3633,8 +3495,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT * FROM
 				(
 				with abc as (
-				SELECT 
-				DISTINCT ON (sales_id,cs_id)
+				SELECT DISTINCT ON (cs_id,sales_id)
 				so.date_order,so.name,ru.login,
 				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city,so.customer_state
 				FROM sale_order so
@@ -3645,20 +3506,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 1
-				AND so.date_order BETWEEN (SELECT (date_trunc('month', date('2022-09-22')))::DATE)
-				AND (SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')- interval '1 day')::DATE)
-				ORDER BY sales_id,cs_id,so.date_order DESC				
+				ORDER BY cs_id DESC				
 				)
-				SELECT DISTINCT ON (cs_id) * FROM
-				(
-				SELECT *,
-				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
-				OR tgl_order_between IS NULL
-				THEN 'baru'
-				ELSE 'lama'
-				END AS ket_customer
-				FROM
-				(SELECT *,
+				SELECT DISTINCT ON (cs_id) *,
 				CASE WHEN loan > 0
 				THEN 'Overdue'
 				ELSE '-'
@@ -3671,81 +3521,61 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND state = 'posted'
 				AND amount_residual > 0)
 				FROM
-				(SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL
-				THEN
-				(SELECT name FROM sale_order WHERE id =
-				(SELECT max(id) FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE = tgl_order_between
-				))
-				END AS so_sebelumnya
-				FROM
-				(
-				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL
-				THEN
-				(SELECT name FROM sale_order WHERE id =
-				(SELECT max(id) FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order::DATE = start_max
-				))
-				END AS so_max
-				FROM
-				(
-				SELECT *,
-				CASE WHEN end_funct IS NOT NULL
-				THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				--AND user_id = sales_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order < start_max
-				)
-				END AS tgl_order_between
-				FROM
 				(
 				SELECT *,
 				(SELECT
-				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
-				THEN  
-				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
-				END AS end_funct
+				CASE WHEN order_between IS NULL AND end_min IS NOT NULL
+				THEN
+				'loss'
+				END AS ket_loss
 				)
-				FROM(
-				SELECT *,
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				--AND user_id = sales_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 1
-				AND date_order BETWEEN 
-				(SELECT (date_trunc('month', date(%s)))::DATE)
-				AND
-				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
-				- interval '1 day')::DATE)
-				)
-				AS start_max
-				FROM abc
-				--WHERE abc.sales_id
+				FROM
+				(SELECT *,
+				(
+				SELECT name FROM
+				sale_order
 				WHERE
-				date_order BETWEEN 
-				(SELECT (date_trunc('month', date(%s)))::DATE)
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 1
+				AND date_order = end_min
+				)
+				AS so_min
+				FROM
+				(SELECT *,
+				(
+				SELECT max(date_order) FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 1
+				AND date_order::DATE < 
+				(SELECT date_trunc('month', date((date(%s) - interval '365 day')::DATE))::DATE)
+				)
+				AS end_min
+				FROM
+				(
+				SELECT *,
+				(
+				SELECT max(date_order) FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 1
+				AND date_order::DATE BETWEEN 
+				(SELECT date_trunc('month', date((date(%s) - interval '365 day')::DATE))::DATE)				
 				AND
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
-				ORDER BY
-				abc.cs_name)
-				AS datas)
+				)
+				AS order_between
+				FROM
+				(SELECT * FROM abc)
 				AS datas)
 				AS datas)
 				AS datas)
@@ -3753,18 +3583,12 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS datas)
 				AS datas)
 				AS datas
-				WHERE ket_customer = 'baru'
-				AND tgl_order_between IS NOT NULL
+				WHERE ket_loss = 'loss'
 				"""+sales_person+"""
-				)AS datas
 				ORDER BY cs_name ASC
 				"""
-				# print("SALESSSSS", sales_person)
 				cr= self.env.cr
 				cr.execute(query_cs_new,(
-					self._context['date_to'],
-					self._context['date_to'],
-					self._context['date_to'],
 					self._context['date_to'],
 					self._context['date_to'],
 					self._context['date_to']))
@@ -3787,10 +3611,11 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'id': 'cs_new_wu',
 						'name': x['cs_name'],
 						'level': 3,
-						'columns': [{'name':x['so_max']},
-						{'name':format_date(self.env,x['start_max'])},
-						{'name':x['so_sebelumnya']},
-						{'name':format_date(self.env,x['tgl_order_between'])},
+						'columns': [
+						{},
+						{},
+						{'name':x['so_min']},
+						{'name':format_date(self.env,x['end_min'])},
 						{'name':x['city']},
 						{'name':x['customer_state']},
 						{'name':x['keterangan']},
@@ -4022,8 +3847,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT * FROM
 				(
 				with abc as (
-				SELECT 
-				DISTINCT ON (sales_id,cs_id)
+				SELECT DISTINCT ON (cs_id,sales_id)
 				so.date_order,so.name,ru.login,
 				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city,so.customer_state
 				FROM sale_order so
@@ -4034,20 +3858,9 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.state = 'done'
 				AND rp.active = 't'
 				AND so.company_id = 2
-				AND so.date_order BETWEEN (SELECT (date_trunc('month', date('2022-09-22')))::DATE)
-				AND (SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')- interval '1 day')::DATE)
-				ORDER BY sales_id,cs_id,so.date_order DESC				
+				ORDER BY cs_id DESC				
 				)
-				SELECT * FROM
-				(
-				SELECT *,
-				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
-				OR tgl_order_between IS NULL
-				THEN 'baru'
-				ELSE 'lama'
-				END AS ket_customer
-				FROM
-				(SELECT *,
+				SELECT DISTINCT ON (cs_id) *,
 				CASE WHEN loan > 0
 				THEN 'Overdue'
 				ELSE '-'
@@ -4060,81 +3873,61 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND state = 'posted'
 				AND amount_residual > 0)
 				FROM
-				(SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL
-				THEN
-				(SELECT name FROM sale_order WHERE id =
-				(SELECT max(id) FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE = tgl_order_between
-				))
-				END AS so_sebelumnya
-				FROM
-				(
-				SELECT *,
-				CASE WHEN tgl_order_between IS NOT NULL
-				THEN
-				(SELECT name FROM sale_order WHERE id =
-				(SELECT max(id) FROM sale_order
-				WHERE partner_id = cs_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order::DATE = start_max
-				))
-				END AS so_max
-				FROM
-				(
-				SELECT *,
-				CASE WHEN end_funct IS NOT NULL
-				THEN
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				--AND user_id = sales_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order < start_max
-				)
-				END AS tgl_order_between
-				FROM
 				(
 				SELECT *,
 				(SELECT
-				CASE WHEN DATE_PART('year', start_max) >= DATE_PART('year', date(%s)::DATE)
-				THEN  
-				date_trunc('month', date((start_max - interval '365 day')::DATE))::DATE
-				END AS end_funct
+				CASE WHEN order_between IS NULL AND end_min IS NOT NULL
+				THEN
+				'loss'
+				END AS ket_loss
 				)
-				FROM(
-				SELECT *,
-				(SELECT max(date_order)::DATE FROM sale_order
-				WHERE partner_id = cs_id
-				--AND user_id = sales_id
-				AND invoice_status = 'invoiced'
-				AND state = 'done'
-				AND company_id = 2
-				AND date_order BETWEEN 
-				(SELECT (date_trunc('month', date(%s)))::DATE)
-				AND
-				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
-				- interval '1 day')::DATE)
-				)
-				AS start_max
-				FROM abc
-				--WHERE abc.sales_id
+				FROM
+				(SELECT *,
+				(
+				SELECT name FROM
+				sale_order
 				WHERE
-				date_order BETWEEN 
-				(SELECT (date_trunc('month', date(%s)))::DATE)
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 2
+				AND date_order = end_min
+				)
+				AS so_min
+				FROM
+				(SELECT *,
+				(
+				SELECT max(date_order) FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 2
+				AND date_order::DATE < 
+				(SELECT date_trunc('month', date((date(%s) - interval '365 day')::DATE))::DATE)
+				)
+				AS end_min
+				FROM
+				(
+				SELECT *,
+				(
+				SELECT max(date_order) FROM
+				sale_order
+				WHERE
+				invoice_status = 'invoiced'
+				AND state = 'done'
+				AND partner_id = cs_id
+				AND company_id = 2
+				AND date_order::DATE BETWEEN 
+				(SELECT date_trunc('month', date((date(%s) - interval '365 day')::DATE))::DATE)				
 				AND
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
-				ORDER BY
-				abc.cs_name)
-				AS datas)
+				)
+				AS order_between
+				FROM
+				(SELECT * FROM abc)
 				AS datas)
 				AS datas)
 				AS datas)
@@ -4142,17 +3935,12 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS datas)
 				AS datas)
 				AS datas
-				WHERE ket_customer = 'baru'
-				AND tgl_order_between IS NOT NULL
+				WHERE ket_loss = 'loss'
 				"""+sales_person+"""
-				)AS datas
 				ORDER BY cs_name ASC
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_sub_new,(
-					self._context['date_to'],
-					self._context['date_to'],
-					self._context['date_to'],
 					self._context['date_to'],
 					self._context['date_to'],
 					self._context['date_to']
@@ -4177,10 +3965,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 						'name': x['cs_name'],
 						'level': 3,
 						'columns': [
-						{'name':x['so_max']},
-						{'name':format_date(self.env,x['start_max'])},
-						{'name':x['so_sebelumnya']},
-						{'name':format_date(self.env,x['tgl_order_between'])},
+						{},
+						{},
+						{'name':x['so_min']},
+						{'name':format_date(self.env,x['end_min'])},
 						{'name':x['city']},
 						{'name':x['customer_state']},
 						{'name':x['keterangan']},
