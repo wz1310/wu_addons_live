@@ -936,6 +936,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY cs_name ASC
 				)
 				SELECT * FROM abc)AS datas
+				ORDER BY cs_name ASC
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_new,(
@@ -1301,6 +1302,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY cs_name ASC
 				)
 				SELECT * FROM abc)AS datas
+				ORDER BY cs_name ASC
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_sub_new,(
@@ -2185,7 +2187,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
-				SELECT DISTINCT ON (cs_id) *,
+				SELECT *,
 				(SELECT sum(amount_residual) AS loan FROM "account_move"
 				WHERE partner_id = cs_id
 				AND company_id = 1
@@ -2196,7 +2198,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				WITH abc AS
 				(
-				SELECT * FROM
+				SELECT DISTINCT ON (cs_id) * FROM
 				(
 				with abc as (
 				SELECT DISTINCT ON (cs_id,sales_id)
@@ -2288,9 +2290,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				-- AS datas)
 				AS datas
 				WHERE ket_loss = 'loss'
-				ORDER BY cs_name ASC
+				ORDER BY cs_id ASC
 				)
 				SELECT * FROM abc)AS datas
+				ORDER BY cs_name ASC
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_new,(
@@ -2549,7 +2552,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
-				SELECT DISTINCT ON (cs_id) *,
+				SELECT *,
 				(SELECT sum(amount_residual) AS loan FROM "account_move"
 				WHERE partner_id = cs_id
 				AND company_id = 2
@@ -2560,7 +2563,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				WITH abc AS
 				(
-				SELECT * FROM
+				SELECT DISTINCT ON (cs_id) * FROM
 				(
 				with abc as (
 				SELECT DISTINCT ON (cs_id,sales_id)
@@ -2652,9 +2655,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				-- AS datas)
 				AS datas
 				WHERE ket_loss = 'loss'
-				ORDER BY cs_name ASC
+				ORDER BY cs_id ASC
 				)
 				SELECT * FROM abc)AS datas
+				ORDER BY cs_name ASC
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_sub_new,(
@@ -3544,7 +3548,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
-				SELECT DISTINCT ON (cs_id) *,
+				SELECT *,
 				(SELECT sum(amount_residual) AS loan FROM "account_move"
 				WHERE partner_id = cs_id
 				AND company_id = 1
@@ -3555,7 +3559,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				WITH abc AS
 				(
-				SELECT * FROM
+				SELECT DISTINCT ON (cs_id) * FROM
 				(
 				with abc as (
 				SELECT DISTINCT ON (cs_id,sales_id)
@@ -3648,9 +3652,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS datas
 				WHERE ket_loss = 'loss'
 				"""+sales_person+"""
-				ORDER BY cs_name ASC
+				ORDER BY cs_id ASC
 				)
 				SELECT * FROM abc)AS datas
+				ORDER BY cs_name ASC
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_new,(
@@ -3909,7 +3914,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
-				SELECT DISTINCT ON (cs_id) *,
+				SELECT *,
 				(SELECT sum(amount_residual) AS loan FROM "account_move"
 				WHERE partner_id = cs_id
 				AND company_id = 2
@@ -3920,7 +3925,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				WITH abc AS
 				(
-				SELECT * FROM
+				SELECT DISTINCT ON (cs_id) * FROM
 				(
 				with abc as (
 				SELECT DISTINCT ON (cs_id,sales_id)
@@ -4013,9 +4018,10 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS datas
 				WHERE ket_loss = 'loss'
 				"""+sales_person+"""
-				ORDER BY cs_name ASC
+				ORDER BY cs_id ASC
 				)
 				SELECT * FROM abc)AS datas
+				ORDER BY cs_name ASC
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_sub_new,(
