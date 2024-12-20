@@ -829,6 +829,17 @@ class report_my_target_pencapaian(models.AbstractModel):
 					))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
+				SELECT *,
+				(SELECT sum(amount_residual) AS loan FROM "account_move"
+				WHERE partner_id = cs_id
+				AND company_id = 1
+				AND state = 'posted'
+				AND invoice_payment_state ='not_paid'
+				AND type='out_invoice')
+				FROM
+				(
+				WITH abc AS
+				(
 				SELECT * FROM
 				(
 				with abc as (
@@ -845,20 +856,20 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.company_id = 1
 				ORDER BY cs_id DESC				
 				)
-				SELECT *,
-				CASE WHEN loan > 0
-				THEN 'Overdue'
-				ELSE '-'
-				END AS keterangan
-				FROM
-				(SELECT *,
-				(SELECT sum(amount_residual) AS loan FROM "account_move"
-				WHERE partner_id = cs_id
-				AND company_id = 1
-				AND state = 'posted'
-				AND amount_residual > 0)
-				FROM
-				(
+				-- SELECT *,
+				-- CASE WHEN loan > 0
+				-- THEN 'Overdue'
+				-- ELSE '-'
+				-- END AS keterangan
+				-- FROM
+				-- (SELECT *,
+				-- (SELECT sum(amount_residual) AS loan FROM "account_move"
+				-- WHERE partner_id = cs_id
+				-- AND company_id = 1
+				-- AND state = 'posted'
+				-- AND amount_residual > 0)
+				-- FROM
+				-- (
 				SELECT *,
 				(SELECT
 				CASE WHEN order_between IS NULL AND end_min IS NOT NULL
@@ -917,12 +928,14 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS datas)
 				AS datas)
 				AS datas)
-				AS datas)
-				AS datas)
+				-- AS datas)
+				-- AS datas)
 				AS datas
 				WHERE ket_loss = 'loss'
 				AND sales_id = %s
 				ORDER BY cs_name ASC
+				)
+				SELECT * FROM abc)AS datas
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_new,(
@@ -956,7 +969,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						{'name':format_date(self.env,x['end_min'])},
 						{'name':x['city']},
 						{'name':x['customer_state']},
-						{'name':x['keterangan']},
+						{'name':'Overdue' if x['loan'] else '-'},
 						],
 						'unfoldable': False,
 						'trust': 'normal',
@@ -1181,6 +1194,17 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
+				SELECT *,
+				(SELECT sum(amount_residual) AS loan FROM "account_move"
+				WHERE partner_id = cs_id
+				AND company_id = 2
+				AND state = 'posted'
+				AND invoice_payment_state ='not_paid'
+				AND type='out_invoice')
+				FROM
+				(
+				WITH abc AS
+				(
 				SELECT * FROM
 				(
 				with abc as (
@@ -1197,20 +1221,20 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.company_id = 2
 				ORDER BY cs_id DESC				
 				)
-				SELECT *,
-				CASE WHEN loan > 0
-				THEN 'Overdue'
-				ELSE '-'
-				END AS keterangan
-				FROM
-				(SELECT *,
-				(SELECT sum(amount_residual) AS loan FROM "account_move"
-				WHERE partner_id = cs_id
-				AND company_id = 2
-				AND state = 'posted'
-				AND amount_residual > 0)
-				FROM
-				(
+				-- SELECT *,
+				-- CASE WHEN loan > 0
+				-- THEN 'Overdue'
+				-- ELSE '-'
+				-- END AS keterangan
+				-- FROM
+				-- (SELECT *,
+				-- (SELECT sum(amount_residual) AS loan FROM "account_move"
+				-- WHERE partner_id = cs_id
+				-- AND company_id = 1
+				-- AND state = 'posted'
+				-- AND amount_residual > 0)
+				-- FROM
+				-- (
 				SELECT *,
 				(SELECT
 				CASE WHEN order_between IS NULL AND end_min IS NOT NULL
@@ -1269,12 +1293,14 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS datas)
 				AS datas)
 				AS datas)
-				AS datas)
-				AS datas)
+				-- AS datas)
+				-- AS datas)
 				AS datas
 				WHERE ket_loss = 'loss'
 				AND sales_id = %s
 				ORDER BY cs_name ASC
+				)
+				SELECT * FROM abc)AS datas
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_sub_new,(
@@ -1309,7 +1335,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						{'name':format_date(self.env,x['end_min'])},
 						{'name':x['city']},
 						{'name':x['customer_state']},
-						{'name':x['keterangan']},
+						{'name':'Overdue' if x['loan'] else '-'},
 						],
 						'unfoldable': False,
 						'trust': 'normal',
@@ -2159,6 +2185,17 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
+				SELECT DISTINCT ON (cs_id) *,
+				(SELECT sum(amount_residual) AS loan FROM "account_move"
+				WHERE partner_id = cs_id
+				AND company_id = 1
+				AND state = 'posted'
+				AND invoice_payment_state ='not_paid'
+				AND type='out_invoice')
+				FROM
+				(
+				WITH abc AS
+				(
 				SELECT * FROM
 				(
 				with abc as (
@@ -2175,20 +2212,20 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.company_id = 1
 				ORDER BY cs_id DESC				
 				)
-				SELECT DISTINCT ON (cs_id) *,
-				CASE WHEN loan > 0
-				THEN 'Overdue'
-				ELSE '-'
-				END AS keterangan
-				FROM
-				(SELECT *,
-				(SELECT sum(amount_residual) AS loan FROM "account_move"
-				WHERE partner_id = cs_id
-				AND company_id = 1
-				AND state = 'posted'
-				AND amount_residual > 0)
-				FROM
-				(
+				-- SELECT DISTINCT ON (cs_id) *,
+				-- CASE WHEN loan > 0
+				-- THEN 'Overdue'
+				-- ELSE '-'
+				-- END AS keterangan
+				-- FROM
+				-- (SELECT *,
+				-- (SELECT sum(amount_residual) AS loan FROM "account_move"
+				-- WHERE partner_id = cs_id
+				-- AND company_id = 1
+				-- AND state = 'posted'
+				-- AND amount_residual > 0)
+				-- FROM
+				-- (
 				SELECT *,
 				(SELECT
 				CASE WHEN order_between IS NULL AND end_min IS NOT NULL
@@ -2247,11 +2284,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS datas)
 				AS datas)
 				AS datas)
-				AS datas)
-				AS datas)
+				-- AS datas)
+				-- AS datas)
 				AS datas
 				WHERE ket_loss = 'loss'
 				ORDER BY cs_name ASC
+				)
+				SELECT * FROM abc)AS datas
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_new,(
@@ -2285,7 +2324,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						{'name':format_date(self.env,x['end_min'])},
 						{'name':x['city']},
 						{'name':x['customer_state']},
-						{'name':x['keterangan']},
+						{'name':'Overdue' if x['loan'] else '-'},
 						],
 						'unfoldable': False,
 						'trust': 'normal',
@@ -2510,6 +2549,17 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
+				SELECT DISTINCT ON (cs_id) *,
+				(SELECT sum(amount_residual) AS loan FROM "account_move"
+				WHERE partner_id = cs_id
+				AND company_id = 2
+				AND state = 'posted'
+				AND invoice_payment_state ='not_paid'
+				AND type='out_invoice')
+				FROM
+				(
+				WITH abc AS
+				(
 				SELECT * FROM
 				(
 				with abc as (
@@ -2526,20 +2576,20 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.company_id = 2
 				ORDER BY cs_id DESC				
 				)
-				SELECT DISTINCT ON (cs_id) *,
-				CASE WHEN loan > 0
-				THEN 'Overdue'
-				ELSE '-'
-				END AS keterangan
-				FROM
-				(SELECT *,
-				(SELECT sum(amount_residual) AS loan FROM "account_move"
-				WHERE partner_id = cs_id
-				AND company_id = 2
-				AND state = 'posted'
-				AND amount_residual > 0)
-				FROM
-				(
+				-- SELECT DISTINCT ON (cs_id) *,
+				-- CASE WHEN loan > 0
+				-- THEN 'Overdue'
+				-- ELSE '-'
+				-- END AS keterangan
+				-- FROM
+				-- (SELECT *,
+				-- (SELECT sum(amount_residual) AS loan FROM "account_move"
+				-- WHERE partner_id = cs_id
+				-- AND company_id = 1
+				-- AND state = 'posted'
+				-- AND amount_residual > 0)
+				-- FROM
+				-- (
 				SELECT *,
 				(SELECT
 				CASE WHEN order_between IS NULL AND end_min IS NOT NULL
@@ -2598,11 +2648,13 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS datas)
 				AS datas)
 				AS datas)
-				AS datas)
-				AS datas)
+				-- AS datas)
+				-- AS datas)
 				AS datas
 				WHERE ket_loss = 'loss'
 				ORDER BY cs_name ASC
+				)
+				SELECT * FROM abc)AS datas
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_sub_new,(
@@ -2639,7 +2691,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						{'name':format_date(self.env,x['end_min'])},
 						{'name':x['city']},
 						{'name':x['customer_state']},
-						{'name':x['keterangan']},
+						{'name':'Overdue' if x['loan'] else '-'},
 						],
 						'unfoldable': False,
 						'trust': 'normal',
@@ -3492,6 +3544,17 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
+				SELECT DISTINCT ON (cs_id) *,
+				(SELECT sum(amount_residual) AS loan FROM "account_move"
+				WHERE partner_id = cs_id
+				AND company_id = 1
+				AND state = 'posted'
+				AND invoice_payment_state ='not_paid'
+				AND type='out_invoice')
+				FROM
+				(
+				WITH abc AS
+				(
 				SELECT * FROM
 				(
 				with abc as (
@@ -3508,20 +3571,20 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.company_id = 1
 				ORDER BY cs_id DESC				
 				)
-				SELECT DISTINCT ON (cs_id) *,
-				CASE WHEN loan > 0
-				THEN 'Overdue'
-				ELSE '-'
-				END AS keterangan
-				FROM
-				(SELECT *,
-				(SELECT sum(amount_residual) AS loan FROM "account_move"
-				WHERE partner_id = cs_id
-				AND company_id = 1
-				AND state = 'posted'
-				AND amount_residual > 0)
-				FROM
-				(
+				-- SELECT DISTINCT ON (cs_id) *,
+				-- CASE WHEN loan > 0
+				-- THEN 'Overdue'
+				-- ELSE '-'
+				-- END AS keterangan
+				-- FROM
+				-- (SELECT *,
+				-- (SELECT sum(amount_residual) AS loan FROM "account_move"
+				-- WHERE partner_id = cs_id
+				-- AND company_id = 1
+				-- AND state = 'posted'
+				-- AND amount_residual > 0)
+				-- FROM
+				-- (
 				SELECT *,
 				(SELECT
 				CASE WHEN order_between IS NULL AND end_min IS NOT NULL
@@ -3580,12 +3643,14 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS datas)
 				AS datas)
 				AS datas)
-				AS datas)
-				AS datas)
+				-- AS datas)
+				-- AS datas)
 				AS datas
 				WHERE ket_loss = 'loss'
 				"""+sales_person+"""
 				ORDER BY cs_name ASC
+				)
+				SELECT * FROM abc)AS datas
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_new,(
@@ -3618,7 +3683,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						{'name':format_date(self.env,x['end_min'])},
 						{'name':x['city']},
 						{'name':x['customer_state']},
-						{'name':x['keterangan']},
+						{'name':'Overdue' if x['loan'] else '-'},
 						],
 						'unfoldable': False,
 						'trust': 'normal',
@@ -3844,6 +3909,17 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
+				SELECT DISTINCT ON (cs_id) *,
+				(SELECT sum(amount_residual) AS loan FROM "account_move"
+				WHERE partner_id = cs_id
+				AND company_id = 2
+				AND state = 'posted'
+				AND invoice_payment_state ='not_paid'
+				AND type='out_invoice')
+				FROM
+				(
+				WITH abc AS
+				(
 				SELECT * FROM
 				(
 				with abc as (
@@ -3860,20 +3936,20 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND so.company_id = 2
 				ORDER BY cs_id DESC				
 				)
-				SELECT DISTINCT ON (cs_id) *,
-				CASE WHEN loan > 0
-				THEN 'Overdue'
-				ELSE '-'
-				END AS keterangan
-				FROM
-				(SELECT *,
-				(SELECT sum(amount_residual) AS loan FROM "account_move"
-				WHERE partner_id = cs_id
-				AND company_id = 2
-				AND state = 'posted'
-				AND amount_residual > 0)
-				FROM
-				(
+				-- SELECT DISTINCT ON (cs_id) *,
+				-- CASE WHEN loan > 0
+				-- THEN 'Overdue'
+				-- ELSE '-'
+				-- END AS keterangan
+				-- FROM
+				-- (SELECT *,
+				-- (SELECT sum(amount_residual) AS loan FROM "account_move"
+				-- WHERE partner_id = cs_id
+				-- AND company_id = 1
+				-- AND state = 'posted'
+				-- AND amount_residual > 0)
+				-- FROM
+				-- (
 				SELECT *,
 				(SELECT
 				CASE WHEN order_between IS NULL AND end_min IS NOT NULL
@@ -3932,12 +4008,14 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AS datas)
 				AS datas)
 				AS datas)
-				AS datas)
-				AS datas)
+				-- AS datas)
+				-- AS datas)
 				AS datas
 				WHERE ket_loss = 'loss'
 				"""+sales_person+"""
 				ORDER BY cs_name ASC
+				)
+				SELECT * FROM abc)AS datas
 				"""
 				cr= self.env.cr
 				cr.execute(query_cs_sub_new,(
@@ -3971,7 +4049,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						{'name':format_date(self.env,x['end_min'])},
 						{'name':x['city']},
 						{'name':x['customer_state']},
-						{'name':x['keterangan']},
+						{'name':'Overdue' if x['loan'] else '-'},
 						],
 						'unfoldable': False,
 						'trust': 'normal',
