@@ -2664,9 +2664,6 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_cs_sub_new,(
 					self._context['date_to'],
 					self._context['date_to'],
-					self._context['date_to'],
-					self._context['date_to'],
-					self._context['date_to'],
 					self._context['date_to']
 					))
 				result_cs_sub_new= cr.dictfetchall()
