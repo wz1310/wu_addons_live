@@ -829,6 +829,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
+				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -845,6 +846,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND date_order::DATE = tgl_order_between
 				))
 				END AS so_sebelumnya
+				FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between IS NOT NULL
+				THEN
+				(SELECT to_char(min(date_order)::DATE, 'YYYY-MM') FROM sale_order
+				WHERE partner_id = cs_id
+-- 				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 1
+				)
+				END AS tgl_create_cs
 				FROM
 				(
 				SELECT *,
@@ -890,7 +904,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				ORDER BY
-				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas)AS datas
 				WHERE ket_customer = 'baru'
 				)
 				SELECT * FROM abc				
@@ -990,6 +1004,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
+				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -1006,6 +1021,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND date_order::DATE = tgl_order_between
 				))
 				END AS so_sebelumnya
+				FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between IS NOT NULL
+				THEN
+				(SELECT to_char(min(date_order)::DATE, 'YYYY-MM') FROM sale_order
+				WHERE partner_id = cs_id
+-- 				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 1
+				)
+				END AS tgl_create_cs
 				FROM
 				(
 				SELECT *,
@@ -1051,7 +1079,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				ORDER BY
-				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas)AS datas
 				WHERE ket_customer = 'lama'
 				)
 				SELECT * FROM abc				
@@ -1230,6 +1258,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
+				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -1246,6 +1275,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND date_order::DATE = tgl_order_between
 				))
 				END AS so_sebelumnya
+				FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between IS NOT NULL
+				THEN
+				(SELECT to_char(min(date_order)::DATE, 'YYYY-MM') FROM sale_order
+				WHERE partner_id = cs_id
+-- 				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 2
+				)
+				END AS tgl_create_cs
 				FROM
 				(
 				SELECT *,
@@ -1291,7 +1333,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				ORDER BY
-				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas)AS datas
 				WHERE ket_customer = 'baru'
 				)
 				SELECT * FROM abc				
@@ -1391,6 +1433,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
+				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -1407,6 +1450,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND date_order::DATE = tgl_order_between
 				))
 				END AS so_sebelumnya
+				FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between IS NOT NULL
+				THEN
+				(SELECT to_char(min(date_order)::DATE, 'YYYY-MM') FROM sale_order
+				WHERE partner_id = cs_id
+-- 				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 2
+				)
+				END AS tgl_create_cs
 				FROM
 				(
 				SELECT *,
@@ -1452,7 +1508,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				ORDER BY
-				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas)AS datas
 				WHERE ket_customer = 'lama'
 				)
 				SELECT * FROM abc				
@@ -2256,6 +2312,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
+				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -2272,6 +2329,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND date_order::DATE = tgl_order_between
 				))
 				END AS so_sebelumnya
+				FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between IS NOT NULL
+				THEN
+				(SELECT to_char(min(date_order)::DATE, 'YYYY-MM') FROM sale_order
+				WHERE partner_id = cs_id
+-- 				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 1
+				)
+				END AS tgl_create_cs
 				FROM
 				(
 				SELECT *,
@@ -2319,7 +2389,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				ORDER BY
-				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas)AS datas
 				WHERE ket_customer = 'baru'
 				)
 				SELECT * FROM abc				
@@ -2418,6 +2488,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
+				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -2434,6 +2505,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND date_order::DATE = tgl_order_between
 				))
 				END AS so_sebelumnya
+				FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between IS NOT NULL
+				THEN
+				(SELECT to_char(min(date_order)::DATE, 'YYYY-MM') FROM sale_order
+				WHERE partner_id = cs_id
+-- 				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 1
+				)
+				END AS tgl_create_cs
 				FROM
 				(
 				SELECT *,
@@ -2481,7 +2565,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				ORDER BY
-				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas)AS datas
 				WHERE ket_customer = 'lama'
 				)
 				SELECT * FROM abc				
@@ -2659,6 +2743,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
+				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -2675,6 +2760,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND date_order::DATE = tgl_order_between
 				))
 				END AS so_sebelumnya
+				FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between IS NOT NULL
+				THEN
+				(SELECT to_char(min(date_order)::DATE, 'YYYY-MM') FROM sale_order
+				WHERE partner_id = cs_id
+-- 				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 2
+				)
+				END AS tgl_create_cs
 				FROM
 				(
 				SELECT *,
@@ -2722,7 +2820,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				ORDER BY
-				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas)AS datas
 				WHERE ket_customer = 'baru'
 				)
 				SELECT * FROM abc				
@@ -2821,6 +2919,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
+				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -2837,6 +2936,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND date_order::DATE = tgl_order_between
 				))
 				END AS so_sebelumnya
+				FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between IS NOT NULL
+				THEN
+				(SELECT to_char(min(date_order)::DATE, 'YYYY-MM') FROM sale_order
+				WHERE partner_id = cs_id
+-- 				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 2
+				)
+				END AS tgl_create_cs
 				FROM
 				(
 				SELECT *,
@@ -2884,7 +2996,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				ORDER BY
-				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas)AS datas
 				WHERE ket_customer = 'lama'
 				)
 				SELECT * FROM abc				
@@ -3690,6 +3802,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
+				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -3706,6 +3819,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND date_order::DATE = tgl_order_between
 				))
 				END AS so_sebelumnya
+				FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between IS NOT NULL
+				THEN
+				(SELECT to_char(min(date_order)::DATE, 'YYYY-MM') FROM sale_order
+				WHERE partner_id = cs_id
+-- 				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 1
+				)
+				END AS tgl_create_cs
 				FROM
 				(
 				SELECT *,
@@ -3753,7 +3879,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				ORDER BY
-				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas)AS datas
 				WHERE ket_customer = 'baru'
 				)
 				SELECT * FROM abc				
@@ -3845,6 +3971,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
+				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -3861,6 +3988,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND date_order::DATE = tgl_order_between
 				))
 				END AS so_sebelumnya
+				FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between IS NOT NULL
+				THEN
+				(SELECT to_char(min(date_order)::DATE, 'YYYY-MM') FROM sale_order
+				WHERE partner_id = cs_id
+-- 				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 1
+				)
+				END AS tgl_create_cs
 				FROM
 				(
 				SELECT *,
@@ -3908,7 +4048,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				ORDER BY
-				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas)AS datas
 				WHERE ket_customer = 'lama'
 				)
 				SELECT * FROM abc				
@@ -4079,6 +4219,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
+				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -4095,6 +4236,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND date_order::DATE = tgl_order_between
 				))
 				END AS so_sebelumnya
+				FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between IS NOT NULL
+				THEN
+				(SELECT to_char(min(date_order)::DATE, 'YYYY-MM') FROM sale_order
+				WHERE partner_id = cs_id
+-- 				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 2
+				)
+				END AS tgl_create_cs
 				FROM
 				(
 				SELECT *,
@@ -4142,7 +4296,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				ORDER BY
-				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas)AS datas
 				WHERE ket_customer = 'baru'
 				)
 				SELECT * FROM abc				
@@ -4234,6 +4388,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
+				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -4250,6 +4405,19 @@ class report_my_target_pencapaian(models.AbstractModel):
 				AND date_order::DATE = tgl_order_between
 				))
 				END AS so_sebelumnya
+				FROM
+				(
+				SELECT *,
+				CASE WHEN tgl_order_between IS NOT NULL
+				THEN
+				(SELECT to_char(min(date_order)::DATE, 'YYYY-MM') FROM sale_order
+				WHERE partner_id = cs_id
+-- 				AND user_id = sales_id
+				AND invoice_status = 'invoiced'
+				AND state = 'done'
+				AND company_id = 2
+				)
+				END AS tgl_create_cs
 				FROM
 				(
 				SELECT *,
@@ -4297,7 +4465,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
 				- interval '1 day')::DATE)
 				ORDER BY
-				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
+				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas)AS datas
 				WHERE ket_customer = 'lama'
 				)
 				SELECT * FROM abc				
