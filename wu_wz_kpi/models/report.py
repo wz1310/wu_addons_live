@@ -785,6 +785,27 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
+				SELECT * FROM
+				(
+				SELECT *
+				,
+				(SELECT user_id AS sales_pertama
+				FROM sale_order
+				WHERE id IN
+				(
+				(SELECT min(id)
+				FROM sale_order so
+				WHERE
+				so.invoice_status = 'invoiced'
+				AND so.partner_id = cs_id
+				AND so.state = 'done'
+				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN end_funct AND start_max
+				)))
+				FROM
+				(
+				WITH abc AS
+				(
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
@@ -863,8 +884,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				)
 				AS start_max
 				FROM abc
-				WHERE abc.sales_id = %s
-				AND date_order BETWEEN 
+				WHERE date_order BETWEEN 
 				(SELECT (date_trunc('month', date(%s)))::DATE)
 				AND
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
@@ -872,9 +892,23 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
 				WHERE ket_customer = 'baru'
+				)
+				SELECT * FROM abc				
+				)
+				AS datas
+				)AS datas
+				WHERE sales_pertama = %s
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_new,(
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self.env.user.id))
 				result_cs_new= cr.dictfetchall()
 				valsz = {
 				'id': 'new_customer_wu',
@@ -912,6 +946,27 @@ class report_my_target_pencapaian(models.AbstractModel):
 					}
 					lines.append(valsx)
 				query_cs_old = """
+				SELECT * FROM
+				(
+				SELECT *
+				,
+				(SELECT user_id AS sales_pertama
+				FROM sale_order
+				WHERE id IN
+				(
+				(SELECT min(id)
+				FROM sale_order so
+				WHERE
+				so.invoice_status = 'invoiced'
+				AND so.partner_id = cs_id
+				AND so.state = 'done'
+				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN end_funct AND start_max
+				)))
+				FROM
+				(
+				WITH abc AS
+				(
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
@@ -990,8 +1045,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				)
 				AS start_max
 				FROM abc
-				WHERE abc.sales_id = %s
-				AND date_order BETWEEN 
+				WHERE date_order BETWEEN 
 				(SELECT (date_trunc('month', date(%s)))::DATE)
 				AND
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
@@ -999,9 +1053,23 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
 				WHERE ket_customer = 'lama'
+				)
+				SELECT * FROM abc				
+				)
+				AS datas
+				)AS datas
+				WHERE sales_pertama = %s
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_old,(
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self.env.user.id))
 				result_cs_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_wu',
@@ -1118,6 +1186,27 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
+				SELECT * FROM
+				(
+				SELECT *
+				,
+				(SELECT user_id AS sales_pertama
+				FROM sale_order
+				WHERE id IN
+				(
+				(SELECT min(id)
+				FROM sale_order so
+				WHERE
+				so.invoice_status = 'invoiced'
+				AND so.partner_id = cs_id
+				AND so.state = 'done'
+				AND so.company_id = 2
+				AND so.date_order::DATE BETWEEN end_funct AND start_max
+				)))
+				FROM
+				(
+				WITH abc AS
+				(
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
@@ -1196,8 +1285,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				)
 				AS start_max
 				FROM abc
-				WHERE abc.sales_id = %s
-				AND date_order BETWEEN 
+				WHERE date_order BETWEEN 
 				(SELECT (date_trunc('month', date(%s)))::DATE)
 				AND
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
@@ -1205,9 +1293,23 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
 				WHERE ket_customer = 'baru'
+				)
+				SELECT * FROM abc				
+				)
+				AS datas
+				)AS datas
+				WHERE sales_pertama = %s
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_sub_new,(
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self.env.user.id))
 				result_cs_sub_new= cr.dictfetchall()
 				valsh = {
 				'id': 'new_customer_sub',
@@ -1245,6 +1347,27 @@ class report_my_target_pencapaian(models.AbstractModel):
 					}
 					lines.append(valsx)
 				query_cs_sub_old = """
+				SELECT * FROM
+				(
+				SELECT *
+				,
+				(SELECT user_id AS sales_pertama
+				FROM sale_order
+				WHERE id IN
+				(
+				(SELECT min(id)
+				FROM sale_order so
+				WHERE
+				so.invoice_status = 'invoiced'
+				AND so.partner_id = cs_id
+				AND so.state = 'done'
+				AND so.company_id = 2
+				AND so.date_order::DATE BETWEEN end_funct AND start_max
+				)))
+				FROM
+				(
+				WITH abc AS
+				(
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
@@ -1323,8 +1446,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				)
 				AS start_max
 				FROM abc
-				WHERE abc.sales_id = %s
-				AND date_order BETWEEN 
+				WHERE date_order BETWEEN 
 				(SELECT (date_trunc('month', date(%s)))::DATE)
 				AND
 				(SELECT (((date_trunc('month', date(%s)))::DATE + interval '1 month')
@@ -1332,9 +1454,23 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
 				WHERE ket_customer = 'lama'
+				)
+				SELECT * FROM abc				
+				)
+				AS datas
+				)AS datas
+				WHERE sales_pertama = %s
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self.env.user.id,self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_sub_new,(
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self.env.user.id))
 				result_cs_sub_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_sub',
@@ -2076,6 +2212,27 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
+				SELECT * FROM
+				(
+				SELECT *
+				,
+				(SELECT user_id AS sales_pertama
+				FROM sale_order
+				WHERE id IN
+				(
+				(SELECT min(id)
+				FROM sale_order so
+				WHERE
+				so.invoice_status = 'invoiced'
+				AND so.partner_id = cs_id
+				AND so.state = 'done'
+				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN end_funct AND start_max
+				)))
+				FROM
+				(
+				WITH abc AS
+				(
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
@@ -2164,9 +2321,22 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
 				WHERE ket_customer = 'baru'
+				)
+				SELECT * FROM abc				
+				)
+				AS datas
+				)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_new,(
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to']
+					))
 				result_cs_new= cr.dictfetchall()
 				valsz = {
 				'id': 'new_customer_wu',
@@ -2204,6 +2374,27 @@ class report_my_target_pencapaian(models.AbstractModel):
 					}
 					lines.append(valsx)
 				query_cs_old = """
+				SELECT * FROM
+				(
+				SELECT *
+				,
+				(SELECT user_id AS sales_pertama
+				FROM sale_order
+				WHERE id IN
+				(
+				(SELECT min(id)
+				FROM sale_order so
+				WHERE
+				so.invoice_status = 'invoiced'
+				AND so.partner_id = cs_id
+				AND so.state = 'done'
+				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN end_funct AND start_max
+				)))
+				FROM
+				(
+				WITH abc AS
+				(
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
@@ -2282,6 +2473,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				)
 				AS start_max
 				FROM abc
+				-- WHERE abc.sales_id
 				WHERE
 				date_order BETWEEN 
 				(SELECT (date_trunc('month', date(%s)))::DATE)
@@ -2291,9 +2483,22 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
 				WHERE ket_customer = 'lama'
+				)
+				SELECT * FROM abc				
+				)
+				AS datas
+				)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_old,(
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to']
+					))
 				result_cs_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_wu',
@@ -2410,6 +2615,27 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
+				SELECT * FROM
+				(
+				SELECT *
+				,
+				(SELECT user_id AS sales_pertama
+				FROM sale_order
+				WHERE id IN
+				(
+				(SELECT min(id)
+				FROM sale_order so
+				WHERE
+				so.invoice_status = 'invoiced'
+				AND so.partner_id = cs_id
+				AND so.state = 'done'
+				AND so.company_id = 2
+				AND so.date_order::DATE BETWEEN end_funct AND start_max
+				)))
+				FROM
+				(
+				WITH abc AS
+				(
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
@@ -2488,6 +2714,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				)
 				AS start_max
 				FROM abc
+				-- WHERE abc.sales_id
 				WHERE
 				date_order BETWEEN 
 				(SELECT (date_trunc('month', date(%s)))::DATE)
@@ -2497,9 +2724,22 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
 				WHERE ket_customer = 'baru'
+				)
+				SELECT * FROM abc				
+				)
+				AS datas
+				)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_sub_new,(
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to']
+					))
 				result_cs_sub_new= cr.dictfetchall()
 				valsh = {
 				'id': 'new_customer_sub',
@@ -2537,6 +2777,27 @@ class report_my_target_pencapaian(models.AbstractModel):
 					}
 					lines.append(valsx)
 				query_cs_sub_old = """
+				SELECT * FROM
+				(
+				SELECT *
+				,
+				(SELECT user_id AS sales_pertama
+				FROM sale_order
+				WHERE id IN
+				(
+				(SELECT min(id)
+				FROM sale_order so
+				WHERE
+				so.invoice_status = 'invoiced'
+				AND so.partner_id = cs_id
+				AND so.state = 'done'
+				AND so.company_id = 2
+				AND so.date_order::DATE BETWEEN end_funct AND start_max
+				)))
+				FROM
+				(
+				WITH abc AS
+				(
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
@@ -2615,6 +2876,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				)
 				AS start_max
 				FROM abc
+				-- WHERE abc.sales_id
 				WHERE
 				date_order BETWEEN 
 				(SELECT (date_trunc('month', date(%s)))::DATE)
@@ -2624,9 +2886,22 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
 				WHERE ket_customer = 'lama'
+				)
+				SELECT * FROM abc				
+				)
+				AS datas
+				)AS datas
 				"""
 				cr= self.env.cr
-				cr.execute(query_cs_sub_old,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
+				cr.execute(query_cs_sub_old,(
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to'],
+					self._context['date_to']
+					))
 				result_cs_sub_old= cr.dictfetchall()
 				valsw = {
 				'id': 'old_customer_sub',
@@ -3290,7 +3565,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 			if not line_id:
 				domain = [('active','=',True),('members','in',self.env.user.id)]
 				leaders = self.sudo().with_context(force_company=[1,2]).env['crm.team'].search(domain)
-				sales_person = "AND sales_id in %s" % str(tuple([y.id for y in leaders.members])) if len([y.id for y in leaders.members])>1 else "AND sales_id = %s" % str([y.id for y in leaders.members][0])
+				sales_person = "WHERE sales_pertama in %s" % str(tuple([y.id for y in leaders.members])) if len([y.id for y in leaders.members])>1 else "AND sales_id = %s" % str([y.id for y in leaders.members][0])
 				query_count_new = """
 				with abc as (
 				SELECT 
@@ -3371,6 +3646,27 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new= cr.fetchone()
 				query_cs_new = """
+				SELECT * FROM
+				(
+				SELECT *
+				,
+				(SELECT user_id AS sales_pertama
+				FROM sale_order
+				WHERE id IN
+				(
+				(SELECT min(id)
+				FROM sale_order so
+				WHERE
+				so.invoice_status = 'invoiced'
+				AND so.partner_id = cs_id
+				AND so.state = 'done'
+				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN end_funct AND start_max
+				)))
+				FROM
+				(
+				WITH abc AS
+				(
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
@@ -3459,6 +3755,11 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
 				WHERE ket_customer = 'baru'
+				)
+				SELECT * FROM abc				
+				)
+				AS datas
+				)AS datas
 				"""+sales_person+"""
 				"""
 				cr= self.env.cr
@@ -3500,6 +3801,27 @@ class report_my_target_pencapaian(models.AbstractModel):
 					}
 					lines.append(valsx)
 				query_cs_old = """
+				SELECT * FROM
+				(
+				SELECT *
+				,
+				(SELECT user_id AS sales_pertama
+				FROM sale_order
+				WHERE id IN
+				(
+				(SELECT min(id)
+				FROM sale_order so
+				WHERE
+				so.invoice_status = 'invoiced'
+				AND so.partner_id = cs_id
+				AND so.state = 'done'
+				AND so.company_id = 1
+				AND so.date_order::DATE BETWEEN end_funct AND start_max
+				)))
+				FROM
+				(
+				WITH abc AS
+				(
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
@@ -3578,6 +3900,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				)
 				AS start_max
 				FROM abc
+				-- WHERE abc.sales_id
 				WHERE
 				date_order BETWEEN 
 				(SELECT (date_trunc('month', date(%s)))::DATE)
@@ -3587,6 +3910,11 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
 				WHERE ket_customer = 'lama'
+				)
+				SELECT * FROM abc				
+				)
+				AS datas
+				)AS datas
 				"""+sales_person+"""
 				"""
 				cr= self.env.cr
@@ -3707,6 +4035,27 @@ class report_my_target_pencapaian(models.AbstractModel):
 				cr.execute(query_count_new_sub,(self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to'],self._context['date_to']))
 				result_count_new_sub= cr.fetchone()
 				query_cs_sub_new = """
+				SELECT * FROM
+				(
+				SELECT *
+				,
+				(SELECT user_id AS sales_pertama
+				FROM sale_order
+				WHERE id IN
+				(
+				(SELECT min(id)
+				FROM sale_order so
+				WHERE
+				so.invoice_status = 'invoiced'
+				AND so.partner_id = cs_id
+				AND so.state = 'done'
+				AND so.company_id = 2
+				AND so.date_order::DATE BETWEEN end_funct AND start_max
+				)))
+				FROM
+				(
+				WITH abc AS
+				(
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
@@ -3785,6 +4134,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				)
 				AS start_max
 				FROM abc
+				-- WHERE abc.sales_id
 				WHERE
 				date_order BETWEEN 
 				(SELECT (date_trunc('month', date(%s)))::DATE)
@@ -3794,6 +4144,11 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
 				WHERE ket_customer = 'baru'
+				)
+				SELECT * FROM abc				
+				)
+				AS datas
+				)AS datas
 				"""+sales_person+"""
 				"""
 				cr= self.env.cr
@@ -3835,6 +4190,27 @@ class report_my_target_pencapaian(models.AbstractModel):
 					}
 					lines.append(valsx)
 				query_cs_sub_old = """
+				SELECT * FROM
+				(
+				SELECT *
+				,
+				(SELECT user_id AS sales_pertama
+				FROM sale_order
+				WHERE id IN
+				(
+				(SELECT min(id)
+				FROM sale_order so
+				WHERE
+				so.invoice_status = 'invoiced'
+				AND so.partner_id = cs_id
+				AND so.state = 'done'
+				AND so.company_id = 2
+				AND so.date_order::DATE BETWEEN end_funct AND start_max
+				)))
+				FROM
+				(
+				WITH abc AS
+				(
 				with abc as (
 				SELECT 
 				DISTINCT ON (so.partner_id)
@@ -3913,6 +4289,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				)
 				AS start_max
 				FROM abc
+				-- WHERE abc.sales_id
 				WHERE
 				date_order BETWEEN 
 				(SELECT (date_trunc('month', date(%s)))::DATE)
@@ -3922,6 +4299,11 @@ class report_my_target_pencapaian(models.AbstractModel):
 				ORDER BY
 				abc.cs_name)AS datas)AS datas) AS datas)AS datas)AS datas
 				WHERE ket_customer = 'lama'
+				)
+				SELECT * FROM abc				
+				)
+				AS datas
+				)AS datas
 				"""+sales_person+"""
 				"""
 				cr= self.env.cr
