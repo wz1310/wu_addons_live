@@ -829,7 +829,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
-				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
+				OR tgl_create_cs = (SELECT(to_char(date(start_max), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -1004,7 +1004,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
-				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
+				OR tgl_create_cs = (SELECT(to_char(date(start_max), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -1258,7 +1258,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
-				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
+				OR tgl_create_cs = (SELECT(to_char(date(start_max), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -1433,7 +1433,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
-				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
+				OR tgl_create_cs = (SELECT(to_char(date(start_max), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -2312,7 +2312,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
-				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
+				OR tgl_create_cs = (SELECT(to_char(date(start_max), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -2488,7 +2488,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
-				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
+				OR tgl_create_cs = (SELECT(to_char(date(start_max), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -2743,7 +2743,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
-				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
+				OR tgl_create_cs = (SELECT(to_char(date(start_max), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -2919,7 +2919,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
-				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
+				OR tgl_create_cs = (SELECT(to_char(date(start_max), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -3802,7 +3802,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
-				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
+				OR tgl_create_cs = (SELECT(to_char(date(start_max), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -3971,7 +3971,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
-				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
+				OR tgl_create_cs = (SELECT(to_char(date(start_max), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -4219,7 +4219,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
-				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
+				OR tgl_create_cs = (SELECT(to_char(date(start_max), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
@@ -4388,7 +4388,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				SELECT *,
 				CASE WHEN tgl_order_between <= (start_max - interval '365 day')::DATE
 				OR tgl_order_between IS NULL
-				OR tgl_create_cs = (SELECT(to_char(date(tgl_order_between), 'YYYY-MM')))
+				OR tgl_create_cs = (SELECT(to_char(date(start_max), 'YYYY-MM')))
 				THEN 'baru'
 				ELSE 'lama'
 				END AS ket_customer
