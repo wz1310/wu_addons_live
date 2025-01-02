@@ -45,7 +45,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 		-- WHERE so.company_id = 1
 		WHERE so.state = 'done'
 		AND so.invoice_status = 'invoiced'
-		AND so.date_order::DATE BETWEEN date(%s) - interval '7 hour'
+		AND so.date_order BETWEEN date(%s) - interval '7 hour'
 		AND date(%s) + interval '17 hour'
 		"""
 		cd= self.env.cr
