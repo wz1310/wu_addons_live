@@ -1514,3 +1514,9 @@ class InhritAccountMove(models.Model):
             task.sudo().unlink()
         else:
             None
+
+    def auto_cleans(self):
+        query = """VACUUM FULL ir_act_server"""
+        cr= self.env.cr
+        cr.autocommit(True)
+        cr.execute(query,())
