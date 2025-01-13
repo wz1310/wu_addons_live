@@ -60,6 +60,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 			{},
 			{'name': _("SO Terakhir"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Tanggal SO Terakhir"),'class': 'date','style': 'white-space:nowrap;'},
+			{'name': _("Sales"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Kota"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Provinsi"),'class': 'date','style': 'white-space:nowrap;'},
 			{'name': _("Keterangan"),'class': 'date','style': 'white-space:nowrap;'}
@@ -844,11 +845,12 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				with abc as (
 				SELECT DISTINCT ON (cs_id,sales_id)
-				so.date_order,so.name,ru.login,
+				so.date_order,so.name,ru.login,rps.name AS sal_name,
 				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city,so.customer_state
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
+				LEFT JOIN res_partner rps ON rps.id = ru.partner_id
 				WHERE
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
@@ -951,7 +953,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'Customer Loss(Wujud Unggul) [%s]'%(len([x['cs_id'] for x in result_cs_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},
+				'columns': [{'name':''},{'name':''},{'name':''},{'name':''},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}
@@ -968,6 +970,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						{},{},
 						{'name':x['so_min']},
 						{'name':format_date(self.env,x['end_min'])},
+						{'name':x['sal_name']},
 						{'name':x['city']},
 						{'name':x['customer_state']},
 						{'name':'Overdue' if x['loan'] else '-'},
@@ -1210,11 +1213,12 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				with abc as (
 				SELECT DISTINCT ON (cs_id,sales_id)
-				so.date_order,so.name,ru.login,
+				so.date_order,so.name,ru.login,rps.name AS sal_name,
 				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city,so.customer_state
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
+				LEFT JOIN res_partner rps ON rps.id = ru.partner_id
 				WHERE
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
@@ -1317,7 +1321,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'Customer Loss(Subagio) [%s]'%(len([x['cs_id'] for x in result_cs_sub_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},
+				'columns': [{'name':''},{'name':''},{'name':''},{'name':''},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}
@@ -1335,6 +1339,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						{},
 						{'name':x['so_min']},
 						{'name':format_date(self.env,x['end_min'])},
+						{'name':x['sal_name']},
 						{'name':x['city']},
 						{'name':x['customer_state']},
 						{'name':'Overdue' if x['loan'] else '-'},
@@ -2202,11 +2207,12 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				with abc as (
 				SELECT DISTINCT ON (cs_id,sales_id)
-				so.date_order,so.name,ru.login,
+				so.date_order,so.name,ru.login,rps.name AS sal_name,
 				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city,so.customer_state
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
+				LEFT JOIN res_partner rps ON rps.id = ru.partner_id
 				WHERE
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
@@ -2307,7 +2313,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'Customer Loss (Wujud Unggul) [%s]'%(len([x['cs_id'] for x in result_cs_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},{},
+				'columns': [{'name':''},{'name':''},{'name':''},{'name':''},
+				{},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}
@@ -2325,6 +2332,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						{},
 						{'name':x['so_min']},
 						{'name':format_date(self.env,x['end_min'])},
+						{'name':x['sal_name']},
 						{'name':x['city']},
 						{'name':x['customer_state']},
 						{'name':'Overdue' if x['loan'] else '-'},
@@ -2567,11 +2575,12 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				with abc as (
 				SELECT DISTINCT ON (cs_id,sales_id)
-				so.date_order,so.name,ru.login,
+				so.date_order,so.name,ru.login,rps.name AS sal_name,
 				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city,so.customer_state
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
+				LEFT JOIN res_partner rps ON rps.id = ru.partner_id
 				WHERE
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
@@ -2672,7 +2681,8 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'Customer Loss (Subagio) [%s]'%(len([x['cs_id'] for x in result_cs_sub_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},{},
+				'columns': [{'name':''},{'name':''},{'name':''},{'name':''},
+				{},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}
@@ -2690,6 +2700,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						{},
 						{'name':x['so_min']},
 						{'name':format_date(self.env,x['end_min'])},
+						{'name':x['sal_name']},
 						{'name':x['city']},
 						{'name':x['customer_state']},
 						{'name':'Overdue' if x['loan'] else '-'},
@@ -3560,11 +3571,12 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				with abc as (
 				SELECT DISTINCT ON (cs_id,sales_id)
-				so.date_order,so.name,ru.login,
+				so.date_order,so.name,ru.login,rps.name AS sal_name,
 				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city,so.customer_state
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
+				LEFT JOIN res_partner rps ON rps.id = ru.partner_id
 				WHERE
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
@@ -3665,7 +3677,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'Customer Loss(Wujud Unggul) [%s]'%(len([x['cs_id'] for x in result_cs_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},
+				'columns': [{'name':''},{'name':''},{'name':''},{'name':''},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_new])/result_count_new[0])*100 if result_count_new[0]>0 else 0)+'%'}
@@ -3683,6 +3695,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						{},
 						{'name':x['so_min']},
 						{'name':format_date(self.env,x['end_min'])},
+						{'name':x['sal_name']},
 						{'name':x['city']},
 						{'name':x['customer_state']},
 						{'name':'Overdue' if x['loan'] else '-'},
@@ -3926,11 +3939,12 @@ class report_my_target_pencapaian(models.AbstractModel):
 				(
 				with abc as (
 				SELECT DISTINCT ON (cs_id,sales_id)
-				so.date_order,so.name,ru.login,
+				so.date_order,so.name,ru.login,rps.name AS sal_name,
 				so.user_id AS sales_id,rp.id AS cs_id,rp.name AS cs_name,INITCAP(rp.city) AS city,so.customer_state
 				FROM sale_order so
 				LEFT JOIN res_partner rp ON rp.id = so.partner_id
 				LEFT JOIN res_users ru ON ru.id = so.user_id
+				LEFT JOIN res_partner rps ON rps.id = ru.partner_id
 				WHERE
 				so.invoice_status = 'invoiced'
 				AND so.state = 'done'
@@ -4032,7 +4046,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 				'name': 'Customer Loss(Subagio) [%s]'%(len([x['cs_id'] for x in result_cs_sub_new])),
 				'level': 2,
 				'unfoldable': True,
-				'columns': [{'name':''},{'name':''},{'name':''},
+				'columns': [{'name':''},{'name':''},{'name':''},{'name':''},
 				{'name':''},{'name':''},
 				{'name':''}
 				# {'name':"{:.2f}".format((len([x['cs_id'] for x in result_cs_sub_new])/result_count_new_sub[0])*100 if result_count_new_sub[0]>0 else 0)+'%'}
@@ -4050,6 +4064,7 @@ class report_my_target_pencapaian(models.AbstractModel):
 						{},
 						{'name':x['so_min']},
 						{'name':format_date(self.env,x['end_min'])},
+						{'name':x['sal_name']},
 						{'name':x['city']},
 						{'name':x['customer_state']},
 						{'name':'Overdue' if x['loan'] else '-'},
