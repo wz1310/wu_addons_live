@@ -364,6 +364,11 @@ class DOApiPr(http.Controller):
         db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
         usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
         usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
+        restrictions = request.env['ir.config_parameter'].sudo().search([('key','=','restrictions_notif')]).value
+        if restrictions:
+            restric = "AND sp.location_id NOT in (%s)" % str(restrictions)
+        else:
+            restric ="--"
         db=db_name.value
         login=usr_login.value
         password=usr_pass.value
@@ -385,6 +390,7 @@ class DOApiPr(http.Controller):
             AND spt.code = 'outgoing'
             AND sp.state = 'done'
             AND sp.name NOT SIMILAR TO %s
+            """+restric+"""
             UNION
             SELECT sjm.date_done::DATE,sjm.name AS "no_do",so.name,rp.name AS "customer",sw.name AS
             nama_warehouse,sw.id AS id_warehouse, NULL AS titipan
