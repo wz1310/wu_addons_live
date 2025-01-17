@@ -1,0 +1,1 @@
+from . import wu_inher_sjm
