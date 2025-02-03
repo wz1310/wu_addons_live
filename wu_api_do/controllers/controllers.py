@@ -101,12 +101,14 @@ class CustAPI(http.Controller):
         pd_key = payload.get("key")
         if pd_key == "@1QWPQv/{5ky#0VF#m%:(ih9.":
             query ="""
-            SELECT * FROM res_partner
-            WHERE create_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '1 day')::date and CURRENT_DATE
+            SELECT *,rcs.name AS state FROM res_partner rp
+            LEFT JOIN res_country_state rcs ON rcs.id = rp.state_id
+            WHERE rp.create_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '1 day')::date and CURRENT_DATE
             AND active = 't'
             UNION
-            SELECT * FROM res_partner
-            WHERE write_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '1 day')::date and CURRENT_DATE
+            SELECT *,rcs.name AS state FROM res_partner rp
+            LEFT JOIN res_country_state rcs ON rcs.id = rp.state_id
+            WHERE rp.write_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '1 day')::date and CURRENT_DATE
             AND active = 't'
             """
             # request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
