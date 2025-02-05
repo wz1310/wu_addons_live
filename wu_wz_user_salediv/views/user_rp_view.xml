@@ -1,0 +1,26 @@
+<odoo>
+
+        <record id="wz_rp_form_inherit" model="ir.ui.view">
+            <field name="name">wz_rp_form_inherit</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='company_ids']" position="after">
+                     <field name="division"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="wz_user_rp_form_inherit" model="ir.ui.view">
+            <field name="name">wz_user_rp_form_inherit</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='company_id']" position="after">
+                     <field name="sales"/>
+                     <field name="division"/>
+                </xpath>
+            </field>
+        </record>
+
+</odoo>
