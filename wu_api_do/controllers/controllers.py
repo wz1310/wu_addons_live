@@ -102,11 +102,11 @@ class CustAPI(http.Controller):
         if pd_key == "@1QWPQv/{5ky#0VF#m%:(ih9.":
             query ="""
             SELECT * FROM res_partner rp
-            WHERE rp.create_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '1 day')::date and CURRENT_DATE
+            WHERE rp.create_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '13 day')::date and CURRENT_DATE
             AND active = 't'
             UNION
             SELECT * FROM res_partner rp
-            WHERE rp.write_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '1 day')::date and CURRENT_DATE
+            WHERE rp.write_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '13 day')::date and CURRENT_DATE
             AND active = 't'
             """
             # request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
