@@ -14,6 +14,7 @@ class inherit_po(models.Model):
     tot_disc = fields.Float(compute='tot_discount',string="Discount")
 
     def tot_discount(self):
-        self.tot_disc = 0
-        self.tot_disc = sum([((x.product_qty*x.price_unit)*x.discount)/100 if x.discount > 0 else x.nrs_discount_rp
-            for x in self.order_line])
+    	for y in self:
+    		y.tot_disc = 0
+    		y.tot_disc = sum([((x.product_qty*x.price_unit)*x.discount)/100 if x.discount > 0 else x.nrs_discount_rp
+            for x in y.order_line])
