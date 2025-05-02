@@ -1,0 +1,16 @@
+<odoo>
+
+  <record model="ir.ui.view" id="inherited_view_order_sale_spk_form">
+    <field name="name">Inherited View Order Sale Spk Form</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_form" />
+    <field name="arch" type="xml">
+
+    <xpath expr="//field[@name='ns_manually_confirmed_overdue']" position="after">
+        <field name="log_spk" readonly="1"/>
+    </xpath>
+
+  </field>
+  </record>
+
+</odoo>
