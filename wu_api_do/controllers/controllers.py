@@ -22,6 +22,90 @@ def alternative_json_response(self, result=None, error=None):
          headers=[('Content-Type', mime), ('Content-Length', len(body))]
          )
 
+class CrsoAPI(http.Controller):
+
+    @http.route("/api/create_so_wuis", type="json",auth='none', methods=["POST"], csrf=False)
+    def create_so_wuis(self, **payload):
+        
+        request._json_response = alternative_json_response.__get__(request, JsonRequest)
+        db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
+        usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
+        usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
+        db=db_name.value
+        login=usr_login.value
+        password=usr_pass.value
+        request.session.authenticate(db,login,password)
+        payload = json.loads(request.httprequest.data)
+        pd_key = payload.get("key")
+        company_id = payload.get("company_id")
+        customer = payload.get("customer")
+        warehouse_id = payload.get("warehouse_id")
+        log_spk = payload.get("log_spk")
+        user_id = payload.get("user_id")
+        value = []
+        css = request.env['res.partner'].with_context(force_company=payload['company_id']).sudo().search([('id','=',customer)])
+        for x in payload.get("order_line"):
+            producs = request.env['product.product'].with_context(force_company=payload['company_id']).sudo().search([('default_code','=',x['product_code'])])
+            producs_c = request.env['product.product'].with_context(force_company=payload['company_id']).sudo().search([('default_code','=',x['product_code']),('company_id','=',company_id)]).id
+            aac =  request.env['product.product'].with_context(force_company=payload['company_id']).sudo().search([('id','=',producs.id if len([x.id for x in producs])==1 else producs_c)]).product_tmpl_id.analytic_account_id.id
+            value.append([0,0,{
+                'product_id':producs.id if len([x.id for x in producs])==1 else producs_c,
+                'product_uom_qty':x['product_uom_qty'],
+                'analytic_account_so':aac
+                }])
+        if pd_key == "@1QWPQv/{5ky#0VF#m%:(ih9.":
+            create_so = request.env['sale.order'].with_context(force_company=payload['company_id']).sudo().create({
+                'company_id':company_id,
+                'customer_state':css.state_id.name,
+                'customer_city':css.city,
+                'user_id':user_id,
+                'partner_id':customer,
+                'warehouse_id':warehouse_id,
+                'log_spk':log_spk,
+                'order_line':value
+                })
+            if create_so:
+                respond={'status_code':'00','data': create_so.name}
+            else:
+                respond={'status_code':'00','data': "Data tidak ditemukan"}
+        else:
+            respond={'status_code':'-99','status_message': "Key salah"}
+        return respond
+
+class ContAPI(http.Controller):
+
+    @http.route("/api/check_contact", type="json",auth='none', methods=["POST"], csrf=False)
+    def check_contact(self, **payload):
+        
+        request._json_response = alternative_json_response.__get__(request, JsonRequest)
+        db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
+        usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
+        usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
+        db=db_name.value
+        login=usr_login.value
+        password=usr_pass.value
+        request.session.authenticate(db,login,password)
+        payload = json.loads(request.httprequest.data)
+        pd_key = payload.get("key")
+        company_id = payload.get("company_id")
+        name = payload.get("name")
+        if pd_key == "@1QWPQv/{5ky#0VF#m%:(ih9.":
+            query ="""SELECT id,name FROM res_partner
+            WHERE company_id = %s
+            AND active = 't'
+            AND name ILIKE %s
+            ORDER BY name ASC"""
+            # request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
+            request.env.cr.execute(query,(company_id,'%'+name+'%'))
+            result  = request.env.cr.dictfetchall()
+            if result:
+                respond={'status_code':'00','data': result}
+            else:
+                respond={'status_code':'00','data': "Data tidak ditemukan"}
+        else:
+            respond={'status_code':'-99','status_message': "Key salah"}
+        return respond
+
 class PrdAPI(http.Controller):
 
     @http.route("/api/check_prd", type="json",auth='none', methods=["POST"], csrf=False)
