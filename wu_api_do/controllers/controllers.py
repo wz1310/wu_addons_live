@@ -37,8 +37,8 @@ class GetomsetAPI(http.Controller):
         request.session.authenticate(db,login,password)
         payload = json.loads(request.httprequest.data)
         pd_key = payload.get("key")
-        start = payload.get("start")
-        end = payload.get("end")
+        start = (datetime.strptime(str(payload.get("start")), "%d/%m/%Y").date()-timedelta(days=1)).strftime("%Y-%m-%d")
+        end = (datetime.strptime(str(payload.get("end")), "%d/%m/%Y").date()-timedelta(days=1)).strftime("%Y-%m-%d")
         if pd_key == "@1QWPQv/{5ky#0VF#m%:(ih9.":
             query ="""
             WITH datas AS
