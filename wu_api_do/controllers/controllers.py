@@ -22,6 +22,55 @@ def alternative_json_response(self, result=None, error=None):
          headers=[('Content-Type', mime), ('Content-Length', len(body))]
          )
 
+class GetomsetAPI(http.Controller):
+
+    @http.route("/api/get_omset", type="json",auth='none', methods=["POST"], csrf=False)
+    def get_omset(self, **payload):
+        
+        request._json_response = alternative_json_response.__get__(request, JsonRequest)
+        db_name = request.env['ir.config_parameter'].sudo().search([('key','=','api_db_name')])
+        usr_login = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_name')])
+        usr_pass = request.env['ir.config_parameter'].sudo().search([('key','=','api_login_pass')])
+        db=db_name.value
+        login=usr_login.value
+        password=usr_pass.value
+        request.session.authenticate(db,login,password)
+        payload = json.loads(request.httprequest.data)
+        pd_key = payload.get("key")
+        start = payload.get("start")
+        end = payload.get("end")
+        if pd_key == "@1QWPQv/{5ky#0VF#m%:(ih9.":
+            query ="""
+            WITH datas AS
+            (
+            SELECT so.customer_state,so.customer_city
+            FROM sale_order so
+            GROUP BY so.customer_state,so.customer_city
+            ORDER BY so.customer_state
+            ) SELECT *,
+            (
+            SELECT COALESCE(sum(sol.price_total),0) AS amount
+            FROM sale_order so
+            LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+            WHERE so.state = 'done'
+            AND so.invoice_status = 'invoiced'
+            AND so.date_order BETWEEN date(%s) - interval '7 hour'
+            AND date(%s) + interval '17 hour'
+            AND so.customer_city = datas.customer_city
+            )
+            FROM datas
+            """
+            # request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
+            request.env.cr.execute(query,(start,end))
+            result  = request.env.cr.dictfetchall()
+            if result:
+                respond={'status_code':'00','data': result}
+            else:
+                respond={'status_code':'00','data': "Data tidak ditemukan"}
+        else:
+            respond={'status_code':'-99','status_message': "Key salah"}
+        return respond
+
 class CrsoAPI(http.Controller):
 
     @http.route("/api/create_so_wuis", type="json",auth='none', methods=["POST"], csrf=False)
