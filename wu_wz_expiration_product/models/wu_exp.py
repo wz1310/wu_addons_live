@@ -16,6 +16,7 @@ class MasterExpPrd(models.Model):
     qty = fields.Float(compute='location_onchange',string='Quantity')
     location = fields.Many2one('stock.location',string='Location')
     expiration_date = fields.Date(string='Expiration Date')
+    divisi = fields.Char(string='Divisi')
 
 
     # @api.onchange('location')

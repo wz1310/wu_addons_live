@@ -11,6 +11,7 @@
         <field name="arch" type="xml">
             <tree editable="bottom" string="Master Expiration Product">
                 <field name="product"/>
+                <field name="divisi"/>
                 <field name="location"/>
                 <field name="qty"/>
                 <field name="expiration_date"/>
