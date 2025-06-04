@@ -39,6 +39,22 @@ class GetomsetAPI(http.Controller):
 		pd_key = payload.get("key")
 		start = (datetime.strptime(str(payload.get("start")), "%d/%m/%Y").date()-timedelta(days=1)).strftime("%Y-%m-%d")
 		end = (datetime.strptime(str(payload.get("end")), "%d/%m/%Y").date()-timedelta(days=1)).strftime("%Y-%m-%d")
+		whs = payload.get('warehouse')
+		divs = payload.get('divisi')
+		if whs != "ALL":
+			warehouses = "AND sw.name ILIKE %s"
+			farams =  '%'+str(whs)+'%'
+		else:
+			warehouses = "AND so.state = %s"
+			farams =  'done'
+
+		if divs != "ALL":
+			divisis = "AND aac.name ILIKE %s"
+			faramd =  '%'+str(divs)+'%'
+		else:
+			divisis = "AND so.state = %s"
+			faramd =  'done'
+
 		if pd_key == "@1QWPQv/{5ky#0VF#m%:(ih9.":
 			query ="""
 			WITH datas AS
@@ -52,16 +68,22 @@ class GetomsetAPI(http.Controller):
 			SELECT COALESCE(sum(sol.price_total),0) AS amount
 			FROM sale_order so
 			LEFT JOIN sale_order_line sol ON sol.order_id = so.id
+			LEFT JOIN account_analytic_account aac ON aac.id = sol.analytic_account_so
+			LEFT JOIN stock_warehouse sw ON sw.id = so.warehouse_id
 			WHERE so.state = 'done'
 			AND so.invoice_status = 'invoiced'
 			AND so.date_order BETWEEN date(%s) - interval '7 hour'
 			AND date(%s) + interval '17 hour'
 			AND so.customer_city = datas.customer_city
+			AND so.customer_state = datas.customer_state
+			"""+warehouses+"""
+			"""+divisis+"""
 			)
 			FROM datas
+			ORDER BY amount DESC
 			"""
 			# request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
-			request.env.cr.execute(query,(start,end))
+			request.env.cr.execute(query,(start,end,farams,faramd))
 			result  = request.env.cr.dictfetchall()
 			if result:
 				respond={'status_code':'00','data': result}
