@@ -48,13 +48,18 @@ class GetomsetAPI(http.Controller):
 			warehouses = "AND so.state = %s"
 			farams =  'done'
 
-		if divs != "ALL":
+		if divs != "ALL" and divs != "BMS" and divs != "ESN":
 			divisis = "AND aac.name ILIKE %s"
 			faramd =  '%'+str(divs)+'%'
+		elif divs == "BMS":
+			divisis = "AND aac.name ILIKE ANY (%s)"
+			faramd =  ['%' + 'Rhino' + '%', '%' + 'Koze' + '%', '%' + 'LED' + '%']
+		elif divs == "ESN":
+			divisis = "AND aac.name ILIKE ANY (%s)"
+			faramd =  ['%' + 'Epson' + '%', '%' + 'Fujifilm' + '%']
 		else:
 			divisis = "AND so.state = %s"
 			faramd =  'done'
-
 		if pd_key == "@1QWPQv/{5ky#0VF#m%:(ih9.":
 			query ="""
 			WITH datas AS
