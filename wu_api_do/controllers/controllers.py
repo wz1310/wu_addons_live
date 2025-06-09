@@ -1696,23 +1696,25 @@ class ScheduleTele(models.Model):
 	_inherit = 'exp.product'
 
 	def send_tele(self):
-		query = """
-		SELECT pp.barcode,pt.name,* FROM exp_product ep
-		LEFT JOIN product_product pp ON pp.id = ep.product
-		LEFT JOIN product_template pt ON pt.id = pp.product_tmpl_id
-		WHERE ep.expiration_date <= CURRENT_DATE + INTERVAL '6 month'
-		"""
-		self.env.cr.execute(query,())
-		result  = self.env.cr.dictfetchall()
-		# url_exp_tele = self.env['ir.config_parameter'].sudo().search([('key','=','url_tele_expiration')]).value
-		if result:
-			for x in result:
-				if x['divisi'] == "EPSON":
-					url_exp_tele = self.env['ir.config_parameter'].sudo().search([('key','=','url_tele_expiration_epson')]).value
-					chatid_epson = self.env['ir.config_parameter'].sudo().search([('key','=','chatid_epson')]).value
-					payload = json.dumps({
-						"text": "Produk %s %s akan expire pada tanggal %s"%(x['barcode'],x['name'],x['expiration_date']),
-						"chat_id": chatid_epson
-						})
-					headers = {'Content-Type': 'application/json'}
-					response = requests.request("POST", url_exp_tele,headers=headers, data=payload)
+		today = datetime.today()
+		if today.weekday() == 1 or today.weekday() == 4:
+			query = """
+			SELECT pp.barcode,pt.name,* FROM exp_product ep
+			LEFT JOIN product_product pp ON pp.id = ep.product
+			LEFT JOIN product_template pt ON pt.id = pp.product_tmpl_id
+			WHERE ep.expiration_date <= CURRENT_DATE + INTERVAL '6 month'
+			"""
+			self.env.cr.execute(query,())
+			result  = self.env.cr.dictfetchall()
+			# url_exp_tele = self.env['ir.config_parameter'].sudo().search([('key','=','url_tele_expiration')]).value
+			if result:
+				for x in result:
+					if x['divisi'] == "EPSON":
+						url_exp_tele = self.env['ir.config_parameter'].sudo().search([('key','=','url_tele_expiration_epson')]).value
+						chatid_epson = self.env['ir.config_parameter'].sudo().search([('key','=','chatid_epson')]).value
+						payload = json.dumps({
+							"text": "Produk %s %s akan expire pada tanggal %s"%(x['barcode'],x['name'],x['expiration_date']),
+							"chat_id": chatid_epson
+							})
+						headers = {'Content-Type': 'application/json'}
+						response = requests.request("POST", url_exp_tele,headers=headers, data=payload)
