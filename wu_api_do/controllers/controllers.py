@@ -1718,3 +1718,35 @@ class ScheduleTele(models.Model):
 							})
 						headers = {'Content-Type': 'application/json'}
 						response = requests.request("POST", url_exp_tele,headers=headers, data=payload)
+
+	def delete_dup(self):
+		self.env.cr.execute("""DELETE FROM nrs_komisi WHERE id IN (SELECT id
+			FROM (
+			SELECT id, ROW_NUMBER() OVER (PARTITION BY nrs_no_invoice, nrs_product_id, nrs_hpp, create_date, write_date
+			ORDER BY id) AS row_num
+			FROM nrs_komisi
+			WHERE (nrs_no_invoice, nrs_product_id, nrs_hpp, create_date, write_date) IN (
+			SELECT nrs_no_invoice, nrs_product_id, nrs_hpp, create_date, write_date
+			FROM nrs_komisi
+			GROUP BY nrs_no_invoice, nrs_product_id, nrs_hpp, create_date, write_date
+			HAVING COUNT(*) > 1
+			) AND nrs_invoice_date::DATE BETWEEN (SELECT (NOW() - INTERVAL '1 day')::DATE) AND NOW()::DATE AND company_id = 1
+			) AS subquery
+			WHERE row_num > 1
+			)
+			""")
+		self.env.cr.execute("""DELETE FROM nrs_komisi WHERE id IN (SELECT id
+			FROM (
+			SELECT id, ROW_NUMBER() OVER (PARTITION BY nrs_no_invoice, nrs_product_id, nrs_hpp, create_date, write_date
+			ORDER BY id) AS row_num
+			FROM nrs_komisi
+			WHERE (nrs_no_invoice, nrs_product_id, nrs_hpp, create_date, write_date) IN (
+			SELECT nrs_no_invoice, nrs_product_id, nrs_hpp, create_date, write_date
+			FROM nrs_komisi
+			GROUP BY nrs_no_invoice, nrs_product_id, nrs_hpp, create_date, write_date
+			HAVING COUNT(*) > 1
+			) AND nrs_invoice_date::DATE BETWEEN (SELECT (NOW() - INTERVAL '1 day')::DATE) AND NOW()::DATE AND company_id = 2
+			) AS subquery
+			WHERE row_num > 1
+			)
+			""")
