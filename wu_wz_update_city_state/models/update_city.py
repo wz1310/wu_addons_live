@@ -57,6 +57,8 @@ class SaleOrdervLine1(models.Model):
         return super(SaleOrdervLine1, self).action_confirm()
 
     def delete_qty(self):
+        if sum([x.qty_delivered for x in self.order_line])>0:
+            raise UserError("Cannot perform this operation because there are still some that have not been returned")
         self.env.cr.execute("""UPDATE sale_order SET amount_untaxed=0,amount_tax=0,amount_total=0 WHERE id=%s""",(self.id,))
         for x in self.order_line:
             # print("xxxxxxxxxxxxxx",x.id)
