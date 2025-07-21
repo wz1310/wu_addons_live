@@ -57,8 +57,11 @@ class SaleOrdervLine1(models.Model):
         return super(SaleOrdervLine1, self).action_confirm()
 
     def delete_qty(self):
+        self.env.cr.execute("""UPDATE sale_order SET amount_untaxed=0,amount_tax=0,amount_total=0 WHERE id=%s""",(self.id,))
         for x in self.order_line:
-            x.product_uom_qty = 0.0
+            # print("xxxxxxxxxxxxxx",x.id)
+            x.env.cr.execute("""UPDATE sale_order_line SET product_uom_qty=0,price_subtotal=0 WHERE id=%s""",(x.id,))
+            # x.product_uom_qty = 0.0
 
     @api.model
     def create(self, vals):
