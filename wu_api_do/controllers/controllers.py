@@ -197,13 +197,15 @@ class PrdAPI(http.Controller):
 		request.session.authenticate(db,login,password)
 		payload = json.loads(request.httprequest.data)
 		pd_key = payload.get("key")
+		p_date = (datetime.strptime(str(payload.get("date")), "%d/%m/%Y").date()).strftime("%Y-%m-%d")
 		if pd_key == "@1QWPQv/{5ky#0VF#m%:(ih9.":
 			query ="""SELECT pt.name,pp.barcode FROM product_template pt
 			LEFT JOIN product_product pp ON pp.product_tmpl_id = pt.id
-			WHERE pt.create_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '1 day')::date and CURRENT_DATE
+			-- WHERE pt.create_date::DATE BETWEEN (CURRENT_DATE - INTERVAL '1 day')::date and CURRENT_DATE
+			WHERE pt.create_date::DATE = %s
 			AND pt.active = 't'"""
 			# request.env.cr.execute(query,(before_date,till_date,'%SURABAYA',before_date,till_date,))
-			request.env.cr.execute(query,())
+			request.env.cr.execute(query,(p_date,))
 			result  = request.env.cr.dictfetchall()
 			if result:
 				respond={'status_code':'00','data': result}
