@@ -1,0 +1,7 @@
+<odoo>
+
+    <record id="group_akses_cost_prd" model="res.groups">
+        <field name="name">Akses HPP Produk</field>
+    </record>
+
+</odoo>
