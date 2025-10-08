@@ -10,7 +10,7 @@
             <field name="arch" type="xml">
               <data>
                 <xpath expr="//field[@name='location_id']" position="after">
-                       <field name="can_validate" invisible="0"/>
+                       <field name="can_validate" invisible="1"/>
                 </xpath>
                 <xpath expr="//button[@name='button_pre_validate']" position="attributes">
                     <attribute name="attrs">
