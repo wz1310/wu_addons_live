@@ -1,0 +1,27 @@
+<odoo>
+
+  <record model="ir.ui.view" id="inherited_view_order_sale_disc_form">
+    <field name="name">Inherited View Order Sale Disc Form</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_form" />
+    <field name="arch" type="xml">
+
+    <xpath expr="//field[@name='payment_term_id']" position="after">
+        <field name="cek_disc" invisible="1"/>
+        <field name="trust_disc" invisible="1"/>
+    </xpath>
+
+    <xpath expr="//button[@name='action_cancel']" position="after">
+        <button groups="wu_wz_discount.group_discount_approval" name="allow_disc" class="btn-success" string="Allow Discount" type="object" attrs="{'invisible': ['|',('trust_disc','!=',False),('cek_disc','=',False)]}"/>
+        <button groups="wu_wz_discount.group_discount_approval" name="cnc_disc" class="btn-danger" string="Cancel Discount" type="object" attrs="{'invisible': ['|',('trust_disc','=',False),('cek_disc','=',False)]}"/>
+    </xpath>
+
+  </field>
+  </record>
+
+
+  <record id="group_discount_approval" model="res.groups">
+        <field name="name">Discount Approval</field>
+    </record>
+
+</odoo>

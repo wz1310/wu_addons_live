@@ -1,0 +1,37 @@
+# -*- coding: utf-8 -*-
+from odoo import models, fields, api, SUPERUSER_ID, _
+from odoo.exceptions import UserError,ValidationError,RedirectWarning,AccessError
+from datetime import timedelta
+import re
+import datetime,json
+
+import logging,base64
+_logger = logging.getLogger(__name__)
+
+
+class Appdisc_so(models.Model):
+    _inherit = 'sale.order'
+
+    cek_disc = fields.Boolean(compute='check_disc', default=False)
+    trust_disc = fields.Boolean(default=False)
+
+    def action_confirm(self):
+        res = super(Appdisc_so, self).action_confirm()
+        for x in self:
+            if x.cek_disc and not x.trust_disc:
+                raise UserError(_('This process requires approval for the discount.'))
+        return res
+
+    def check_disc(self):
+        self.cek_disc = self.cek_disc
+        if any(line.ns_disc_total for line in self.order_line):
+            for x in self:
+                x.cek_disc = True
+
+    def allow_disc(self):
+        for x in self:
+            x.trust_disc = True
+
+    def cnc_disc(self):
+        for x in self:
+            x.trust_disc = False
