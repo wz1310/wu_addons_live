@@ -31,6 +31,7 @@ class Appdisc_so(models.Model):
     def allow_disc(self):
         for x in self:
             x.trust_disc = True
+            x.val_user(self.env.user.name)
 
     def cnc_disc(self):
         for x in self:
@@ -42,3 +43,8 @@ class Appdisc_so(models.Model):
         if 'trust_disc' not in default:
             default['trust_disc'] = False
         return super(Appdisc_so, self).copy_data(default)
+
+    def val_user(self,user):
+        msgs = []
+        msgs.append("%s has validated this record" %(user,))
+        self.message_post(body=msgs[0])
