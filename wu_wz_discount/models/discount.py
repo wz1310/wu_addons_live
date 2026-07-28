@@ -35,3 +35,10 @@ class Appdisc_so(models.Model):
     def cnc_disc(self):
         for x in self:
             x.trust_disc = False
+
+    def copy_data(self, default=None):
+        if default is None:
+            default = {}
+        if 'trust_disc' not in default:
+            default['trust_disc'] = False
+        return super(Appdisc_so, self).copy_data(default)
